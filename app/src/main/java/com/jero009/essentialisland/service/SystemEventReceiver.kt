@@ -22,6 +22,8 @@ import com.jero009.essentialisland.model.IslandEvent
 import com.jero009.essentialisland.model.IslandMode
 import com.jero009.essentialisland.model.IslandNotification
 import com.jero009.essentialisland.util.BtDeviceClassifier
+import com.jero009.essentialisland.util.BatteryAlertKind
+import com.jero009.essentialisland.util.BatteryAlertLatch
 import com.jero009.essentialisland.util.NotificationCooldownManager
 import com.jero009.essentialisland.util.runCatchingLogged
 
@@ -38,6 +40,10 @@ class SystemEventReceiver(
     private var chargingKnown: Boolean = false
     private var unpluggedCardUntil: Long = 0L
     private var pluggedInCardUntil: Long = 0L
+    // The battery-saver / low-battery card pops up once per discharge episode: the first threshold
+    // crossing only, never again for the percents that follow. A charge session or a recovered
+    // level re-arms it.
+    private val batteryAlertLatch = BatteryAlertLatch()
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     private var activeBluetoothAddress: String? = null
@@ -172,6 +178,7 @@ class SystemEventReceiver(
                     val alreadyAnnounced = chargingKnown && isCurrentlyCharging
                     chargingKnown = true
                     isCurrentlyCharging = true
+                    batteryAlertLatch.reset() // a charge session re-arms the low/saver alert
                     if (!alreadyAnnounced) {
                         updateBatteryIsland(context, intent, autoExpand = true, event = "plugged_in")
                     }
@@ -179,6 +186,7 @@ class SystemEventReceiver(
                 Intent.ACTION_POWER_DISCONNECTED -> {
                     chargingKnown = true
                     isCurrentlyCharging = false
+                    batteryAlertLatch.reset() // unplugging starts a fresh discharge episode
                     postUnplugged(context, intent)
                 }
                 Intent.ACTION_BATTERY_LOW -> {
@@ -206,8 +214,10 @@ class SystemEventReceiver(
                     } else if (charging != isCurrentlyCharging) {
                         isCurrentlyCharging = charging
                         if (charging) {
+                            batteryAlertLatch.reset() // a charge session re-arms the low/saver alert
                             updateBatteryIsland(context, intent, autoExpand = true, event = "plugged_in")
                         } else {
+                            batteryAlertLatch.reset() // unplugging starts a fresh discharge episode
                             postUnplugged(context, intent)
                         }
                     } else if (charging) {
@@ -292,8 +302,9 @@ class SystemEventReceiver(
 
         if (isPowerSave) {
             val title = "Battery Saver ON"
-            // A short warning: announced once per state, not again for every percent that follows.
-            if (!autoExpand && title == lastBatteryTitle) return
+            // One card per saver session: the first crossing only, silent for every percent
+            // that follows (see BatteryAlertLatch).
+            if (!batteryAlertLatch.shouldAnnounce(BatteryAlertKind.SAVER_ON, batteryPct, isCurrentlyCharging, isPowerSave)) return
             lastBatteryPct = batteryPct
             lastBatteryTitle = title
             scheduleWarningRemoval("battery_saver")
@@ -313,8 +324,9 @@ class SystemEventReceiver(
             )
         } else if (isLowBattery) {
             val title = "Low Battery"
-            // A short warning: announced once per state, not again for every percent that follows.
-            if (!autoExpand && title == lastBatteryTitle) return
+            // One card per discharge episode: the first crossing only, silent for every percent
+            // that follows. Re-arms on charging or once the level recovers above 20%.
+            if (!batteryAlertLatch.shouldAnnounce(BatteryAlertKind.LOW_BATTERY, batteryPct, isCurrentlyCharging, isPowerSave)) return
             lastBatteryPct = batteryPct
             lastBatteryTitle = title
             scheduleWarningRemoval("battery_low")
@@ -335,6 +347,8 @@ class SystemEventReceiver(
         } else {
             // A battery card that is open in the expanded island stays; the held timer clears it after it closes.
             if (isBatteryCardExpanded()) return
+            // Recovered: saver off and the level back above the threshold — both alert latches re-arm.
+            batteryAlertLatch.reset()
             lastBatteryPct = -1
             lastBatteryTitle = null
             notificationRepository.removeNotification("system_battery")

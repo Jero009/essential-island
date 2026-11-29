@@ -10,6 +10,8 @@ package com.jero009.essentialisland.ui
 import com.jero009.essentialisland.util.HotspotUtil
 import com.jero009.essentialisland.util.TimerStopwatchParser
 import com.jero009.essentialisland.ui.components.BatteryCutoutBadge
+import com.jero009.essentialisland.ui.components.BatteryGlyphBar
+import com.jero009.essentialisland.ui.components.BatteryGlyphStripRules
 import com.jero009.essentialisland.ui.components.batteryVisualColor
 import com.jero009.essentialisland.ui.components.rememberBatteryPulse
 import com.jero009.essentialisland.ui.components.BatteryVisual
@@ -297,9 +299,10 @@ fun IslandCollapsedContent(
                     BluetoothCollapsedRight(notification = notification, settings = settings)
                 }
                 IslandMode.Flashlight -> {
+                    // The torch's own colour, like every event's right-side value.
                     Text(
                         text = "ON",
-                        color = LocalIslandPalette.current.text,
+                        color = Color(settings.flashlightColor),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -362,22 +365,15 @@ private fun HotspotCollapsedRight(notification: IslandNotification?, settings: S
 internal fun BatteryCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings) {
     val pct = notification?.text?.replace("%", "")?.trim()?.toFloatOrNull() ?: 49f
     val visual = resolveBatteryVisual(notification?.category, notification?.title, pct)
-    // Nothing theme: no battery glyph in the pill — a tiny flat bar, same language as the expanded card.
+    // Nothing theme: no battery glyph in the pill — a tiny segmented light strip, the same language
+    // as the expanded card's glyph strip (fill from the left, red first segment when low).
     val pulse = rememberBatteryPulse(visual)
-    Box(
-        modifier = Modifier
-            .width(18.dp)
-            .height(4.dp)
-            .background(LocalIslandPalette.current.tint(0.12f), RoundedCornerShape(2.dp))
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth((pct / 100f).coerceIn(0f, 1f))
-                .height(4.dp)
-                .graphicsLayer { alpha = if (visual == BatteryVisual.Low) pulse.value else 1f }
-                .background(batteryVisualColor(visual, Color(settings.batteryColor)), RoundedCornerShape(2.dp))
-        )
-    }
+    BatteryGlyphBar(
+        progress = (pct / 100f).coerceIn(0f, 1f),
+        isLow = BatteryGlyphStripRules.isLow(pct),
+        isLight = LocalIslandPalette.current.isLight,
+        modifier = Modifier.graphicsLayer { alpha = if (visual == BatteryVisual.Low) pulse.value else 1f }
+    )
 }
 
 @Composable

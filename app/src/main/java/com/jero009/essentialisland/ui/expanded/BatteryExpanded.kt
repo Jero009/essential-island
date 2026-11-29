@@ -11,7 +11,6 @@ import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,16 +18,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.jero009.essentialisland.ui.IslandText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -37,8 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jero009.essentialisland.data.SmartIslandSettings
 import com.jero009.essentialisland.model.IslandNotification
+import com.jero009.essentialisland.ui.components.BatteryGlyphStrip
+import com.jero009.essentialisland.ui.components.BatteryGlyphStripRules
 import com.jero009.essentialisland.ui.components.BatteryVisual
-import com.jero009.essentialisland.ui.components.batteryVisualColor
 import com.jero009.essentialisland.ui.components.rememberBatteryPulse
 import com.jero009.essentialisland.ui.components.resolveBatteryVisual
 import com.jero009.essentialisland.util.runCatchingLogged
@@ -59,7 +56,6 @@ fun BatteryExpanded(
     val progress = (pct / 100f).coerceIn(0f, 1f)
 
     val visual = resolveBatteryVisual(notification.category, notification.title, pct)
-    val batteryColor = batteryVisualColor(visual, Color(settings.batteryColor))
     val pulse = rememberBatteryPulse(visual)
 
     val animatedProgress = remember { Animatable(0f) }
@@ -131,21 +127,15 @@ fun BatteryExpanded(
             )
         }
 
-        // Right: one flat bar. Track = faint white, fill = battery colour (red when low).
-        // Low battery pulses; everything else is still — mechanical, Nothing.
-        Box(
-            modifier = Modifier
-                .width(88.dp)
-                .height(6.dp)
-                .background(LocalIslandPalette.current.tint(0.12f), RoundedCornerShape(3.dp))
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(animatedProgress.value)
-                    .height(6.dp)
-                    .graphicsLayer { alpha = if (visual == BatteryVisual.Low) pulse.value else 1f }
-                    .background(batteryColor, RoundedCornerShape(3.dp))
-            )
-        }
+        // Right: the Nothing Phone glyph light strip — a vertical column of rounded segments with
+        // gaps, filling from the bottom. Lit segments glow white (ink on the light look), unlit stay
+        // dim gray, and the bottom segment turns red while the battery is low. Low battery pulses;
+        // everything else is still — mechanical, Nothing.
+        BatteryGlyphStrip(
+            progress = animatedProgress.value,
+            isLow = BatteryGlyphStripRules.isLow(pct),
+            isLight = LocalIslandPalette.current.isLight,
+            modifier = Modifier.graphicsLayer { alpha = if (visual == BatteryVisual.Low) pulse.value else 1f }
+        )
     }
 }

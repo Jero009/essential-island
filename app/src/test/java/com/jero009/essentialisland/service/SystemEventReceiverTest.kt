@@ -352,4 +352,88 @@ class SystemEventReceiverTest {
         receiver.onReceive(context, batteryIntent)
         assertEquals("Earbuds connected • 92%", repo.notifications.value.last { it.key == "system_bluetooth" }.text)
     }
+
+    /** Battery Saver announces once per saver session; the 1% steps that follow stay silent. */
+    @Test
+    fun testBatterySaverAnnouncesOncePerDischarge() {
+        val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
+        val receiver = SystemEventReceiver(repo)
+        val context = mockk<Context>()
+        val pm = mockk<PowerManager>(relaxed = true)
+        every { pm.isPowerSaveMode } returns true
+        every { context.getSystemService(Context.POWER_SERVICE) } returns pm
+
+        fun batteryIntent(level: Int) = mockk<Intent>().also {
+            every { it.action } returns Intent.ACTION_BATTERY_CHANGED
+            every { it.hasExtra(BatteryManager.EXTRA_LEVEL) } returns true
+            every { it.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) } returns level
+            every { it.getIntExtra(BatteryManager.EXTRA_SCALE, -1) } returns 100
+            every { it.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1) } returns 0
+            every { it.getIntExtra(BatteryManager.EXTRA_STATUS, -1) } returns BatteryManager.BATTERY_STATUS_DISCHARGING
+        }
+
+        // Saver turns on: one announcement.
+        receiver.onReceive(context, batteryIntent(20))
+        verify(exactly = 1) {
+            repo.postNotification(match { it.category == "battery_saver" }, any())
+        }
+        // Every percent that follows must not re-announce.
+        receiver.onReceive(context, batteryIntent(19))
+        receiver.onReceive(context, batteryIntent(18))
+        receiver.onReceive(context, batteryIntent(17))
+        verify(exactly = 1) {
+            repo.postNotification(match { it.category == "battery_saver" }, any())
+        }
+    }
+
+    /** A charge session re-arms the alert: the next low crossing announces again. */
+    @Test
+    fun testLowBatteryReannouncesAfterCharging() {
+        val repo = mockk<SmartIslandNotificationRepository>(relaxed = true)
+        val receiver = SystemEventReceiver(repo)
+        val context = mockk<Context>()
+        val pm = mockk<PowerManager>(relaxed = true)
+        every { pm.isPowerSaveMode } returns false
+        every { context.getSystemService(Context.POWER_SERVICE) } returns pm
+
+        fun batteryIntent(level: Int, plugged: Int, status: Int) = mockk<Intent>().also {
+            every { it.action } returns Intent.ACTION_BATTERY_CHANGED
+            every { it.hasExtra(BatteryManager.EXTRA_LEVEL) } returns true
+            every { it.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) } returns level
+            every { it.getIntExtra(BatteryManager.EXTRA_SCALE, -1) } returns 100
+            every { it.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1) } returns plugged
+            every { it.getIntExtra(BatteryManager.EXTRA_STATUS, -1) } returns status
+        }
+
+        // First crossing below the threshold announces once.
+        receiver.onReceive(context, batteryIntent(19, 0, BatteryManager.BATTERY_STATUS_DISCHARGING))
+        verify(exactly = 1) {
+            repo.postNotification(match { it.category == "battery_low" }, any())
+        }
+        // Steps that follow stay silent.
+        receiver.onReceive(context, batteryIntent(18, 0, BatteryManager.BATTERY_STATUS_DISCHARGING))
+        verify(exactly = 1) {
+            repo.postNotification(match { it.category == "battery_low" }, any())
+        }
+        // A charge session: while charging no low card shows even on the low-battery broadcast.
+        receiver.onReceive(context, batteryIntent(40, BatteryManager.BATTERY_PLUGGED_AC, BatteryManager.BATTERY_STATUS_CHARGING))
+        val lowWhileCharging = mockk<Intent>().also {
+            every { it.action } returns Intent.ACTION_BATTERY_LOW
+            every { it.hasExtra(BatteryManager.EXTRA_LEVEL) } returns true
+            every { it.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) } returns 19
+            every { it.getIntExtra(BatteryManager.EXTRA_SCALE, -1) } returns 100
+        }
+        receiver.onReceive(context, lowWhileCharging)
+        verify(exactly = 1) {
+            repo.postNotification(match { it.category == "battery_low" }, any())
+        }
+        // Unplug (the brief "Unplugged" card holds the battery slot for ~2 s) ...
+        receiver.onReceive(context, batteryIntent(39, 0, BatteryManager.BATTERY_STATUS_DISCHARGING))
+        // ... let that card's window pass, then the new discharge crossing announces once more.
+        Thread.sleep(com.jero009.essentialisland.util.IslandTimings.UNPLUGGED_CARD_MS + 200L)
+        receiver.onReceive(context, batteryIntent(19, 0, BatteryManager.BATTERY_STATUS_DISCHARGING))
+        verify(exactly = 2) {
+            repo.postNotification(match { it.category == "battery_low" }, any())
+        }
+    }
 }
