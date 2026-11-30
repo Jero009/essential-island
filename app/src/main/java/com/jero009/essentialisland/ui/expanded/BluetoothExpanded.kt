@@ -99,31 +99,50 @@ fun BluetoothExpanded(
         NothingAnc.isSupportedDevice(deviceName)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    // The rows render only from state that was known when the card composed: rows appearing mid-session
-    // grow the measured height under the expanded shell and freeze the expand morph (v1.12.0 regression).
-    // The store is pre-warmed by the connection monitor when the pill appears, so by tap time the data
-    // is normally there; a read that lands mid-session goes to the store for the NEXT expansion.
+    // Rows appearing while the card is on screen grow the measured height under the expanded shell and
+    // freeze the expand morph (v1.12.0 regression), so the visible row set locks at the first shown frame.
+    // This composable is PRE-COMPOSED while the island is collapsed (IslandCardHost's PrewarmedCard
+    // measures it before the tap), so while it is NOT drawn it follows the earbuds-state store: whatever
+    // the pill-time pre-warm read (BluetoothConnectionMonitor) learns lands in the session before the
+    // first visible frame — the first load is complete. The old one-shot read raced that pre-warm
+    // (EarbudsStateStore.refresh returned the stale cold snapshot to the second caller) and left the
+    // session blank forever, because nothing re-read after the data arrived.
     val storedAtCompose = remember(deviceName) { EarbudsStateStore.snapshot(deviceName) }
-    val storeColdAtCompose = storedAtCompose == null
     var ancMode by remember(deviceName) { mutableStateOf(storedAtCompose?.ancMode) }
     var ancBusy by remember { mutableStateOf(false) }
     var eqPreset by remember(deviceName) { mutableStateOf(storedAtCompose?.eqPreset) }
     var eqBusy by remember { mutableStateOf(false) }
     var inEarOn by remember(deviceName) { mutableStateOf(storedAtCompose?.inEarOn) }
     var inEarBusy by remember { mutableStateOf(false) }
+    val cardShown = com.jero009.essentialisland.ui.LocalCardShown.current
 
     // One RFCOMM session answers every initial read: opening two sockets to the same earbuds at once is flaky.
-    LaunchedEffect(deviceName, ancSupported) {
+    LaunchedEffect(deviceName, ancSupported, cardShown) {
         if (!ancSupported) return@LaunchedEffect
-        val read = EarbudsStateStore.refreshFromDevice(context, deviceName) ?: return@LaunchedEffect
-        val session = EarbudsStateStore.sessionLayoutAfterRead(
-            storeColdAtCompose,
-            EarbudsStateStore.Snapshot(ancMode, eqPreset, inEarOn),
-            read
-        ) ?: return@LaunchedEffect
-        ancMode = session.ancMode
-        eqPreset = session.eqPreset
-        inEarOn = session.inEarOn
+        if (cardShown) {
+            // The card is on screen: re-read the live state (the firmware may have changed since the
+            // card appeared) and update the SHOWN rows' values in place. Rows the session does not
+            // show stay off until the next expansion — never a mid-shown layout change.
+            val read = EarbudsStateStore.refreshFromDevice(context, deviceName) ?: return@LaunchedEffect
+            val session = EarbudsStateStore.rowsVisibleWhileShown(
+                EarbudsStateStore.Snapshot(ancMode, eqPreset, inEarOn),
+                read
+            ) ?: return@LaunchedEffect
+            ancMode = session.ancMode
+            eqPreset = session.eqPreset
+            inEarOn = session.inEarOn
+        } else {
+            // Not drawn (pre-composed for its height, or a neighbour probe's throw-away copy): follow
+            // the store so the first frame the user sees carries every row. An unplaced card draws
+            // nothing, so adopting state here changes no live layout.
+            EarbudsStateStore.states.collect { states ->
+                states[deviceName]?.let { snap ->
+                    ancMode = snap.ancMode
+                    eqPreset = snap.eqPreset
+                    inEarOn = snap.inEarOn
+                }
+            }
+        }
     }
 
     /**

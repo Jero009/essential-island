@@ -6,7 +6,10 @@
 
 package com.jero009.essentialisland.util
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,8 +22,10 @@ import org.junit.Test
  * The earbuds state store backs the expanded Bluetooth card: v1.12.0 froze the expand morph when the
  * ANC/EQ/in-ear read landed a couple of seconds after the card was shown (the arriving rows grew the
  * measured height mid-session). The rules pinned here: the store keeps answered reads per device, a
- * failed read never wipes known state, and a read landing mid-session on a cold store must NOT change
- * the session's layout — that is the expand-with-hidden-ANC-panel regression guard.
+ * failed read never wipes known state, a PARTIAL read never erases the fields it could not answer,
+ * concurrent callers share one in-flight read (the pill-time pre-warm vs. the pre-composed expanded
+ * card), and a read landing mid-shown must NOT change the session's row set — that is the
+ * expand-with-hidden-ANC-panel regression guard.
  */
 class EarbudsStateStoreTest {
 
@@ -73,6 +78,89 @@ class EarbudsStateStoreTest {
         assertEquals(EarbudsStateStore.Snapshot(7, 5, false), EarbudsStateStore.snapshot("Nothing Ear"))
     }
 
+    /**
+     * The partial-read poisoning guard: the earbuds answer the ANC read but time out on the EQ /
+     * in-ear reads (one socket, three sequential commands). The fields the read could not answer
+     * must keep their last known values — without this one flaky read blanked the Equalizer and
+     * in-ear rows until a full read happened to succeed.
+     */
+    @Test
+    fun partialReadKeepsTheFieldsItCouldNotAnswer() {
+        put("Nothing Ear (a)", ancMode = 1, eqPreset = 3, inEarOn = true)
+
+        val result = runBlocking(Dispatchers.Unconfined) {
+            EarbudsStateStore.refresh("Nothing Ear (a)") {
+                EarbudsStateStore.Snapshot(ancMode = 7, eqPreset = null, inEarOn = null)
+            }
+        }
+
+        assertEquals(EarbudsStateStore.Snapshot(7, 3, true), result)
+        assertEquals(EarbudsStateStore.Snapshot(7, 3, true), EarbudsStateStore.snapshot("Nothing Ear (a)"))
+    }
+
+    /**
+     * THE FIRST-LOAD FIX, store side: the connection monitor pre-warms the store at pill time and the
+     * pre-composed expanded card reads at the same moment. The second caller must await the in-flight
+     * read's result (and run the reader only once) — returning the stale cold snapshot instantly is
+     * what left the first load blank with nothing to re-render it.
+     */
+    @Test
+    fun concurrentRefreshesShareTheInFlightRead() = runBlocking {
+        val readStarted = CompletableDeferred<Unit>()
+        val releaseRead = CompletableDeferred<Unit>()
+        var readerRuns = 0
+
+        val first = launch(Dispatchers.Unconfined) {
+            EarbudsStateStore.refresh("Nothing Ear (a)") {
+                readerRuns++
+                readStarted.complete(Unit)
+                releaseRead.await()
+                EarbudsStateStore.Snapshot(ancMode = 1, eqPreset = 2, inEarOn = true)
+            }
+        }
+        readStarted.await()
+
+        // Second caller while the first read is still running: no reader of its own, same result.
+        val second = async(Dispatchers.Unconfined) {
+            EarbudsStateStore.refresh("Nothing Ear (a)") {
+                throw AssertionError("the in-flight read must be shared, not re-run")
+            }
+        }
+        releaseRead.complete(Unit)
+
+        assertEquals(EarbudsStateStore.Snapshot(1, 2, true), second.await())
+        first.join()
+        assertEquals(1, readerRuns)
+    }
+
+    /**
+     * THE REGRESSION GUARD: a read landing while the card is shown updates the values of rows the
+     * session already shows (in place, no row-set change), and a row the session does not show
+     * stays off until the next expansion — rows appearing mid-shown grow the card under the
+     * expanded shell and freeze the expand morph (v1.12.0).
+     */
+    @Test
+    fun readWhileShownUpdatesValuesOnlyNeverTheRowSet() {
+        val ancOnly = EarbudsStateStore.Snapshot(ancMode = 1, eqPreset = null, inEarOn = null)
+        val fullPanel = EarbudsStateStore.Snapshot(ancMode = 4, eqPreset = 0, inEarOn = true)
+
+        // The session shows only the ANC panel: the EQ / in-ear rows must NOT appear mid-shown…
+        val partial = EarbudsStateStore.rowsVisibleWhileShown(ancOnly, fullPanel)
+        assertEquals(EarbudsStateStore.Snapshot(4, null, null), partial)
+
+        // …while every shown row takes the read's fresh value.
+        val updated = EarbudsStateStore.rowsVisibleWhileShown(fullPanel, fullPanel.copy(ancMode = 7))
+        assertEquals(EarbudsStateStore.Snapshot(7, 0, true), updated)
+
+        // A failed read while shown keeps the current rows.
+        assertEquals(fullPanel, EarbudsStateStore.rowsVisibleWhileShown(fullPanel, null))
+
+        // A session that shows nothing (blank first load) adopts nothing mid-shown.
+        val blank = EarbudsStateStore.rowsVisibleWhileShown(EarbudsStateStore.Snapshot(null, null, null), fullPanel)
+        assertEquals(EarbudsStateStore.Snapshot(null, null, null), blank)
+        assertNull(EarbudsStateStore.rowsVisibleWhileShown(null, fullPanel))
+    }
+
     /** The remembered MAC address is what lets reads bypass the broken Android-17 device lookups. */
     @Test
     fun deviceAddressIsRememberedAndIsolatedPerDevice() {
@@ -83,28 +171,5 @@ class EarbudsStateStoreTest {
         // A blank address is not remembered (it would break getRemoteDevice).
         EarbudsStateStore.rememberDeviceAddress("CMF Buds 2", "")
         assertNull(EarbudsStateStore.addressOf("CMF Buds 2"))
-    }
-
-    /**
-     * THE REGRESSION GUARD: a read landing mid-session on a store that was cold at composition must
-     * leave the session layout untouched (the rows would grow the card under the expanded shell and
-     * freeze the expand morph). With a warm store the fresh read updates the values in place.
-     */
-    @Test
-    fun sessionLayoutIgnoresMidSessionReadsWhenTheStoreWasCold() {
-        val headerOnly = EarbudsStateStore.Snapshot(null, null, null)
-        val fullPanel = EarbudsStateStore.Snapshot(ancMode = 4, eqPreset = 0, inEarOn = true)
-
-        // Cold at compose (no answer yet): the late read must not add rows to the live session.
-        val cold = EarbudsStateStore.sessionLayoutAfterRead(coldAtCompose = true, before = headerOnly, read = fullPanel)
-        assertEquals(headerOnly, cold)
-
-        // Warm at compose (pre-warmed store): the fresh read updates the live values.
-        val warm = EarbudsStateStore.sessionLayoutAfterRead(coldAtCompose = false, before = headerOnly, read = fullPanel)
-        assertEquals(fullPanel, warm)
-
-        // A failed mid-session read on a warm store keeps the current rows.
-        val warmFailed = EarbudsStateStore.sessionLayoutAfterRead(coldAtCompose = false, before = fullPanel, read = null)
-        assertEquals(fullPanel, warmFailed)
     }
 }
