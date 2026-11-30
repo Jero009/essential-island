@@ -11,12 +11,14 @@ import androidx.compose.ui.graphics.Color
 import com.jero009.essentialisland.ui.components.BatterySegmentKind
 import com.jero009.essentialisland.ui.components.BatteryGlyphStripRules
 import com.jero009.essentialisland.ui.components.BatteryVisual
+import com.jero009.essentialisland.ui.components.DeviceBatteryLevel
 import com.jero009.essentialisland.ui.components.batterySegmentColor
 import com.jero009.essentialisland.ui.components.batteryVisualColor
 import com.jero009.essentialisland.ui.components.vivid
 import com.jero009.essentialisland.ui.components.resolveBatteryVisual
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -83,43 +85,48 @@ class BatteryVisualTest {
     }
 
     @Test
-    fun stripFillsFromTheBottom() {
-        // 87% on eight segments: the top segment is dark, the bottom seven are lit.
+    fun stripFillsFromTheLeft() {
+        // 87% on eight segments: the seven leading cells are lit, the far (last) segment is dark.
         assertEquals(
-            listOf(BatterySegmentKind.Unlit) + List(7) { BatterySegmentKind.Lit },
+            List(7) { BatterySegmentKind.Lit } + BatterySegmentKind.Unlit,
             BatteryGlyphStripRules.segmentStates(0.87f, isLow = false)
         )
     }
 
     @Test
-    fun lowBatteryTurnsTheBottomSegmentRed() {
-        // 20% on eight segments, low: two bottom cells within the level, the bottom one is the red accent.
+    fun lowBatteryTurnsTheLeadingSegmentRed() {
+        // 20% on eight segments, low: two cells within the level, the leading one is the red accent.
         val states = BatteryGlyphStripRules.segmentStates(0.20f, isLow = true)
         assertEquals(8, states.size)
-        assertEquals(BatterySegmentKind.Red, states.last())
-        assertEquals(BatterySegmentKind.Lit, states[6])
-        assertEquals(BatterySegmentKind.Unlit, states.first())
+        assertEquals(BatterySegmentKind.Red, states.first())
+        assertEquals(BatterySegmentKind.Lit, states[1])
+        assertEquals(BatterySegmentKind.Unlit, states.last())
         // Not low: the same level has no red accent.
-        assertEquals(BatterySegmentKind.Lit, BatteryGlyphStripRules.segmentStates(0.20f, isLow = false).last())
+        assertEquals(BatterySegmentKind.Lit, BatteryGlyphStripRules.segmentStates(0.20f, isLow = false).first())
     }
 
     @Test
-    fun belowEverySegmentTheBottomStaysADimRedAccent() {
-        // 1% lights exactly one cell, and low battery makes that bottom cell the red accent.
+    fun belowEverySegmentTheLeadingStaysTheRedAccent() {
+        // 1% lights exactly one cell, and low battery makes that leading cell the red accent.
         val states = BatteryGlyphStripRules.segmentStates(0.01f, isLow = true)
-        assertEquals(BatterySegmentKind.Red, states.last())
-        assertEquals(BatterySegmentKind.Unlit, states.first())
-        assertTrue(states.dropLast(1).all { it == BatterySegmentKind.Unlit })
+        assertEquals(BatterySegmentKind.Red, states.first())
+        assertEquals(BatterySegmentKind.Unlit, states.last())
+        assertTrue(states.drop(1).all { it == BatterySegmentKind.Unlit })
+        // No charge at all: the leading cell stays a dim red accent, never a lit white one.
+        assertEquals(
+            BatterySegmentKind.RedDim,
+            BatteryGlyphStripRules.segmentStates(0f, isLow = true).first()
+        )
     }
 
     @Test
     fun miniStripUsesItsOwnSegmentCount() {
-        // The collapsed pill reads five segments; 49% lights two of them, filling from the low end.
+        // The collapsed pill reads five segments; 49% lights two of them, filling from the leading edge.
         val states = BatteryGlyphStripRules.segmentStates(0.49f, isLow = false, segments = 5)
         assertEquals(5, states.size)
         assertEquals(2, states.count { it == BatterySegmentKind.Lit })
-        assertEquals(BatterySegmentKind.Unlit, states.first())
-        assertEquals(BatterySegmentKind.Lit, states.last())
+        assertEquals(BatterySegmentKind.Lit, states.first())
+        assertEquals(BatterySegmentKind.Unlit, states.last())
     }
 
     @Test
@@ -147,5 +154,36 @@ class BatteryVisualTest {
             batterySegmentColor(BatterySegmentKind.Red, isLight = false).copy(alpha = 0.40f),
             batterySegmentColor(BatterySegmentKind.RedDim, isLight = false)
         )
+    }
+
+    // --- The connected device's battery (Bluetooth card indicator) ---
+
+    @Test
+    fun deviceBatteryResolvesFromTheCardProgress() {
+        // The adapter's read: progress 1..100 with a 100 scale wins outright.
+        assertEquals(82, DeviceBatteryLevel.resolve(82, 100, "Earbuds connected"))
+        assertEquals(1, DeviceBatteryLevel.resolve(1, 100, null))
+    }
+
+    @Test
+    fun deviceBatteryFallsBackToThePercentInTheText() {
+        assertEquals(64, DeviceBatteryLevel.resolve(0, 0, "Earbuds connected • 64%"))
+        assertEquals(64, DeviceBatteryLevel.resolve(-1, 0, "Headphones connected • 64%"))
+    }
+
+    @Test
+    fun deviceBatteryWithNoLevelIsOmittedNotZero() {
+        // No progress, no percent in the text: the indicator is not shown at all.
+        assertNull(DeviceBatteryLevel.resolve(0, 0, "Earbuds connected"))
+        assertNull(DeviceBatteryLevel.resolve(0, 0, null))
+        assertNull(DeviceBatteryLevel.resolve(0, 0, ""))
+        // Progress 0 with no scale is the monitors' "unknown" placeholder, not a real 0%.
+        assertNull(DeviceBatteryLevel.resolve(0, 100, "Earbuds connected"))
+    }
+
+    @Test
+    fun deviceBatteryClampsOutOfRangeTextPercents() {
+        assertEquals(100, DeviceBatteryLevel.resolve(0, 0, "connected • 250%"))
+        assertEquals(0, DeviceBatteryLevel.resolve(0, 0, "connected • 0%"))
     }
 }

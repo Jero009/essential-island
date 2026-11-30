@@ -107,6 +107,12 @@ class IslandEventTest {
     }
 
     @Test
+    fun modeCardCategoriesMapToTheirEvent() {
+        assertEquals(IslandEvent.VIBRATION, IslandEvent.forNotification(notif(IslandMode.Bluetooth, "vibration")))
+        assertEquals(IslandEvent.DND, IslandEvent.forNotification(notif(IslandMode.Bluetooth, "dnd")))
+    }
+
+    @Test
     fun everyEventHasAShortLabelThatFitsATile() {
         IslandEvent.entries.forEach { event ->
             assertTrue("${event.id} short label is blank", event.shortLabel.isNotBlank())

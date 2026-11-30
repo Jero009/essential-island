@@ -140,6 +140,7 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     private var connectivityMonitor: com.jero009.essentialisland.util.ConnectivityEventMonitor? = null
     private var bluetoothConnectionMonitor: com.jero009.essentialisland.util.BluetoothConnectionMonitor? = null
+    private var modeCardMonitor: com.jero009.essentialisland.util.ModeCardMonitor? = null
     private var audioDeviceCallback: android.media.AudioDeviceCallback? = null
     private var wiredDeviceMonitor: com.jero009.essentialisland.util.WiredDeviceEventMonitor? = null
     private var transferSpeedMonitor: com.jero009.essentialisland.util.TransferSpeedMonitor? = null
@@ -882,6 +883,15 @@ class SmartIslandOverlayService : AccessibilityService() {
             settingsProvider = { viewModel.displaySettings.value }
         ).also { it.start() }
 
+        // The vibration and Do Not Disturb mode cards: ringer mode + interruption filter, no
+        // permissions, collapsed-only cards that follow the device-state card rules.
+        modeCardMonitor = com.jero009.essentialisland.util.ModeCardMonitor(
+            context = this,
+            scope = serviceScope,
+            repository = notificationRepository,
+            settingsProvider = { viewModel.displaySettings.value }
+        ).also { it.start() }
+
         // AudioManager reports audio device add/remove reliably on every skin, unlike the ACL broadcasts:
         // connect a device and the card appears at once (not at the next 15 s poll), following the device
         // that was just added; a disconnect hands the card to a device that is still connected.
@@ -1266,6 +1276,8 @@ class SmartIslandOverlayService : AccessibilityService() {
         connectivityMonitor = null
         bluetoothConnectionMonitor?.stop()
         bluetoothConnectionMonitor = null
+        modeCardMonitor?.stop()
+        modeCardMonitor = null
         audioDeviceCallback?.let { callback ->
             runCatchingLogged(TAG, "unregisterAudioDeviceCallback failed") {
                 (getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager)

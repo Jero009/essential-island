@@ -55,7 +55,11 @@ object DemoEvents {
         if (event == IslandEvent.FACE_UNLOCK) return
         val card = build(context, event) ?: return
         dismissJobs.remove(card.key)?.cancel()
-        repo.postNotification(card, autoExpand = autoExpand)
+        // Mode cards (vibration, DND) are collapsed-only: the demo respects the same rule as the real card.
+        repo.postNotification(
+            card,
+            autoExpand = autoExpand && ModeCardRules.mayExpand(card.mode, card.category)
+        )
         val lifetime = lifetimeMs(event, batteryWarningMs)
         if (lifetime > 0L) {
             dismissJobs[card.key] = scope.launch {
@@ -125,6 +129,17 @@ object DemoEvents {
             IslandEvent.FULLY_CHARGED -> battery("battery_full", "Fully charged", "100%")
             IslandEvent.LOW_BATTERY -> battery("battery_low", "Low Battery", "15%")
             IslandEvent.BATTERY_SAVER -> battery("battery_saver", "Battery Saver", "18%")
+
+            IslandEvent.VIBRATION -> IslandNotification(
+                key = key, packageName = "com.android.systemui", appName = "Sound",
+                title = "Vibration", text = "Vibrate mode", category = "vibration",
+                mode = IslandMode.Bluetooth, timeMillis = now
+            )
+            IslandEvent.DND -> IslandNotification(
+                key = key, packageName = "com.android.systemui", appName = "Sound",
+                title = "Do Not Disturb", text = "Only priority interruptions", category = "dnd",
+                mode = IslandMode.Bluetooth, timeMillis = now
+            )
 
             IslandEvent.WIFI -> IslandNotification(
                 key = key, packageName = "com.android.systemui", appName = "Wi-Fi",

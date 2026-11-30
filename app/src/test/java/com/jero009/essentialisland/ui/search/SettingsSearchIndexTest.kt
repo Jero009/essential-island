@@ -131,7 +131,11 @@ class SettingsSearchIndexTest {
     fun englishAliasesFindTheRightRows() {
         val items = index.map { it.item }
         fun first(query: String) = SettingsSearch.search(items, query).firstOrNull()?.id
-        assertEquals("np.show_during_dnd", first("dnd"))
+        fun ids(query: String) = SettingsSearch.search(items, query).map { it.id }
+        // "dnd" now hits the DND event card first (its toggle is the primary intent), with the
+        // "show the island during DND" setting still right behind it.
+        assertEquals("event.dnd", first("dnd"))
+        assertTrue(ids("dnd").contains("np.show_during_dnd"))
         assertEquals("backup.export", first("json export"))
         assertEquals("perm.shizuku", first("shizuku"))
         assertEquals("diag.screen", first("debug"))

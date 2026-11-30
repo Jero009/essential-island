@@ -53,6 +53,8 @@ import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.BluetoothConnected
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
@@ -110,6 +112,8 @@ internal fun iconFor(event: IslandEvent): ImageVector = when (event) {
     IslandEvent.FULLY_CHARGED -> Icons.Rounded.BatteryFull
     IslandEvent.LOW_BATTERY -> Icons.Rounded.BatteryAlert
     IslandEvent.BATTERY_SAVER -> Icons.Rounded.BatterySaver
+    IslandEvent.VIBRATION -> Icons.Rounded.Vibration
+    IslandEvent.DND -> Icons.Rounded.DoNotDisturbOn
     IslandEvent.WIFI -> Icons.Rounded.Wifi
     IslandEvent.VPN -> Icons.Rounded.VpnKey
     IslandEvent.WIFI_DISCONNECTED -> Icons.Rounded.WifiOff

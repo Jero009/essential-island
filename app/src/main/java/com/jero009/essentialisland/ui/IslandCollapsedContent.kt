@@ -12,6 +12,7 @@ import com.jero009.essentialisland.util.TimerStopwatchParser
 import com.jero009.essentialisland.ui.components.BatteryCutoutBadge
 import com.jero009.essentialisland.ui.components.BatteryGlyphBar
 import com.jero009.essentialisland.ui.components.BatteryGlyphStripRules
+import com.jero009.essentialisland.ui.components.DeviceBatteryLevel
 import com.jero009.essentialisland.ui.components.batteryVisualColor
 import com.jero009.essentialisland.ui.components.rememberBatteryPulse
 import com.jero009.essentialisland.ui.components.BatteryVisual
@@ -1140,13 +1141,7 @@ fun BluetoothCollapsedRight(
     settings: SmartIslandSettings
 ) {
     val batteryLevel = remember(notification?.text, notification?.progress) {
-        notification?.let { notif ->
-            if (notif.progress in 1..100 && notif.progressMax == 100) notif.progress
-            else {
-                val match = Regex("""(\d{1,3})%""").find(notif.text)
-                match?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(0, 100)
-            }
-        }
+        DeviceBatteryLevel.resolve(notification?.progress ?: 0, notification?.progressMax ?: 0, notification?.text)
     }
 
     if (notification?.category == "wifi" || notification?.category == "wifi_disconnected") {
@@ -1167,6 +1162,15 @@ fun BluetoothCollapsedRight(
             tint = com.jero009.essentialisland.ui.expanded.connectivityAccent(notification?.category, LocalIslandPalette.current.text),
             slashed = com.jero009.essentialisland.ui.expanded.isUnpluggedWired(notification?.category),
             modifier = Modifier.size(20.dp)
+        )
+    } else if (notification?.category == "vibration" || notification?.category == "dnd") {
+        // The vibration / Do Not Disturb mode cards: device-state cards with one value — the ink
+        // glyph sits in the pill's left slot, a plain muted "ON" here. Red stays signal-only.
+        Text(
+            text = "ON",
+            color = LocalIslandPalette.current.text,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold
         )
     } else if (!settings.showBluetoothBattery || batteryLevel == null) {
         Image(
@@ -1200,20 +1204,18 @@ fun BluetoothCollapsedRight(
             if (isBatteryState) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     val batteryColor = if (batteryLevel <= 20) LocalIslandPalette.current.danger else LocalIslandPalette.current.text
-                    val batteryIcon = when {
-                        batteryLevel >= 80 -> Icons.Rounded.BatteryFull
-                        batteryLevel >= 40 -> Icons.Rounded.Battery5Bar
-                        batteryLevel >= 20 -> Icons.Rounded.BatteryChargingFull
-                        else -> Icons.Rounded.BatteryAlert
-                    }
-                    Icon(
-                        imageVector = batteryIcon,
-                        contentDescription = "Battery",
-                        tint = batteryColor,
-                        modifier = Modifier.size(13.dp)
+                    // The device's battery as the same segmented glyph strip the phone's battery
+                    // uses, read at pill size: fill from the leading edge, red leading segment
+                    // when the device is low. No level reported: the branch is never reached.
+                    BatteryGlyphBar(
+                        progress = (batteryLevel / 100f).coerceIn(0f, 1f),
+                        isLow = BatteryGlyphStripRules.isLow(batteryLevel.toFloat()),
+                        isLight = LocalIslandPalette.current.isLight,
+                        width = 16.dp,
+                        height = 4.dp
                     )
                     Text(
                         text = "$batteryLevel%",

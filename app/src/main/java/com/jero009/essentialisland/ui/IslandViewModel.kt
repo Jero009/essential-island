@@ -1243,7 +1243,9 @@ class IslandViewModel(
 
     private fun currentCardMayExpand(): Boolean {
         val card = visibleNotifications.value.getOrNull(selectedIndex.value) ?: return true
-        return AppEventRules.mayExpandCard(settings.value.noExpandPackages, card.packageName, card.mode)
+        // The vibration / DND mode cards are collapsed-only; every other card keeps its own rules.
+        return com.jero009.essentialisland.util.ModeCardRules.mayExpand(card.mode, card.category) &&
+            AppEventRules.mayExpandCard(settings.value.noExpandPackages, card.packageName, card.mode)
     }
 
     private fun requestShadeImport() {
@@ -1552,6 +1554,7 @@ class IslandViewModel(
          */
         internal fun liveMayTimeOut(n: IslandNotification, isLandscape: Boolean): Boolean =
             n.key != CONNECTION_CARD_KEY &&
+                n.key != MODE_VIBRATION_CARD_KEY && n.key != MODE_DND_CARD_KEY &&
                 !IslandPriority.canIdleOut(n) && n.mode != IslandMode.IncomingCall &&
                 // Navigation stays until the trip ends or the user puts it away; it never times out by itself.
                 n.mode != IslandMode.Navigation &&
@@ -1560,6 +1563,12 @@ class IslandViewModel(
 
         /** The Bluetooth connection card's repository key — a state card, exempt from idle put-aways. */
         const val CONNECTION_CARD_KEY = "system_bluetooth"
+
+        /** The vibration mode card's key — a state card, exempt from idle put-aways. */
+        const val MODE_VIBRATION_CARD_KEY = "system_vibration"
+
+        /** The Do Not Disturb mode card's key — a state card, exempt from idle put-aways. */
+        const val MODE_DND_CARD_KEY = "system_dnd"
 
         private const val AUTO_COLLAPSE_DELAY_MS = 5000L
         private const val OUTSIDE_CLOSE_DELAY_MS = 800L

@@ -18,6 +18,9 @@ enum class IslandEvent(val id: String, val label: String, val shortLabel: String
     LOW_BATTERY("battery_low", "Low battery", "Low battery", "Power"),
     BATTERY_SAVER("battery_saver", "Battery saver", "Saver", "Power"),
 
+    VIBRATION("vibration", "Vibration mode (card while the ringer vibrates)", "Vibration", "Modes"),
+    DND("dnd", "Do Not Disturb (card while the mode is on)", "DND", "Modes"),
+
     WIFI("wifi", "Wi-Fi connected (shows network name)", "Wi-Fi", "Connectivity"),
     VPN("vpn", "VPN connected (shows location)", "VPN", "Connectivity"),
     WIFI_DISCONNECTED("wifi_disconnected", "Wi-Fi disconnected", "Wi-Fi lost", "Connectivity"),
@@ -50,9 +53,10 @@ enum class IslandEvent(val id: String, val label: String, val shortLabel: String
 
     /**
      * True when the event has its own auto-expand switch on the Home tab. Calls always open the island, so they have
-     * none.
+     * none. The vibration and Do Not Disturb cards are never expanded cards, so the switch would do nothing.
      */
-    val canSwitchAutoExpand: Boolean get() = this != CALL && this != FACE_UNLOCK
+    val canSwitchAutoExpand: Boolean
+        get() = this != CALL && this != FACE_UNLOCK && this != VIBRATION && this != DND
 
     /**
      * True when the event has its own "hide on the lock screen" switch. Calls never do: a ringing call must stay
@@ -121,6 +125,8 @@ enum class IslandEvent(val id: String, val label: String, val shortLabel: String
                 "usb_disconnected" -> USB_DISCONNECTED
                 "headphones_connected" -> HEADPHONES_CONNECTED
                 "headphones_disconnected" -> HEADPHONES_DISCONNECTED
+                "vibration" -> VIBRATION
+                "dnd" -> DND
                 else -> BLUETOOTH
             }
             IslandMode.Flashlight -> FLASHLIGHT

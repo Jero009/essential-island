@@ -32,10 +32,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Usb
-import androidx.compose.material.icons.rounded.Battery5Bar
-import androidx.compose.material.icons.rounded.BatteryAlert
-import androidx.compose.material.icons.rounded.BatteryChargingFull
-import androidx.compose.material.icons.rounded.BatteryFull
+import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.BluetoothConnected
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material.icons.rounded.VpnKeyOff
@@ -60,6 +58,9 @@ import androidx.compose.ui.unit.sp
 import com.jero009.essentialisland.R
 import com.jero009.essentialisland.data.SmartIslandSettings
 import com.jero009.essentialisland.model.IslandNotification
+import com.jero009.essentialisland.ui.components.BatteryGlyphBar
+import com.jero009.essentialisland.ui.components.BatteryGlyphStripRules
+import com.jero009.essentialisland.ui.components.DeviceBatteryLevel
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -84,25 +85,13 @@ fun BluetoothExpanded(
     val statusText = notification?.text?.ifBlank { null } ?: "Connected"
 
     val batteryLevel = remember(notification?.text, notification?.progress) {
-        notification?.let { notif ->
-            if (notif.progress in 1..100 && notif.progressMax == 100) notif.progress
-            else {
-                val match = Regex("""(\d{1,3})%""").find(notif.text)
-                match?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(0, 100)
-            }
-        }
+        DeviceBatteryLevel.resolve(notification?.progress ?: 0, notification?.progressMax ?: 0, notification?.text)
     }
 
     // Wi-Fi / VPN "disconnected" reuse this card with a warning accent, a red or amber status dot and no battery chip.
     val lost = isConnectionLost(notification?.category)
     val accent = connectivityAccent(notification?.category, LocalIslandPalette.current.text)
     val batteryColor = if ((batteryLevel ?: 100) <= 20) LocalIslandPalette.current.danger else LocalIslandPalette.current.text
-    val batteryIcon = when {
-        (batteryLevel ?: 100) >= 80 -> Icons.Rounded.BatteryFull
-        (batteryLevel ?: 100) >= 40 -> Icons.Rounded.Battery5Bar
-        (batteryLevel ?: 100) >= 20 -> Icons.Rounded.BatteryChargingFull
-        else -> Icons.Rounded.BatteryAlert
-    }
 
     // ANC on/off (Nothing / CMF audio only): reads the live mode over the vendor RFCOMM channel on open,
     // toggles ANC <-> Off on tap. Hidden entirely for unsupported devices.
@@ -288,17 +277,21 @@ fun BluetoothExpanded(
                     if (!lost && settings.showBluetoothBattery && batteryLevel != null) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(batteryColor.copy(alpha = 0.15f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
-                            Icon(
-                                imageVector = batteryIcon,
-                                contentDescription = null,
-                                tint = batteryColor,
-                                modifier = Modifier.size(12.dp)
+                            // The device's battery as the same segmented glyph strip the phone's
+                            // battery uses, at chip size: leading-edge fill, red while the device
+                            // is low. No level reported: the chip is not composed at all.
+                            BatteryGlyphBar(
+                                progress = (batteryLevel / 100f).coerceIn(0f, 1f),
+                                isLow = BatteryGlyphStripRules.isLow(batteryLevel.toFloat()),
+                                isLight = LocalIslandPalette.current.isLight,
+                                width = 18.dp,
+                                height = 4.dp
                             )
                             Text(
                                 text = "$batteryLevel%",
@@ -393,12 +386,14 @@ fun BluetoothExpanded(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            Icon(
-                                imageVector = batteryIcon,
-                                contentDescription = "Battery Level",
-                                tint = batteryColor,
-                                modifier = Modifier.size(18.dp)
+                            BatteryGlyphBar(
+                                progress = (batteryLevel / 100f).coerceIn(0f, 1f),
+                                isLow = BatteryGlyphStripRules.isLow(batteryLevel.toFloat()),
+                                isLight = LocalIslandPalette.current.isLight,
+                                width = 20.dp,
+                                height = 4.dp
                             )
+                            Spacer(Modifier.height(3.dp))
                             Text(
                                 text = "$batteryLevel%",
                                 color = batteryColor,
@@ -614,6 +609,8 @@ internal fun connectivityIcon(category: String?): androidx.compose.ui.graphics.v
     "headphones_disconnected" -> Icons.Rounded.Headphones
     "bt_earbuds" -> com.jero009.essentialisland.ui.EarbudsGlyph
     "bt_headphones" -> Icons.Rounded.Headphones
+    "vibration" -> Icons.Rounded.Vibration
+    "dnd" -> Icons.Rounded.DoNotDisturbOn
     else -> Icons.Rounded.BluetoothConnected
 }
 

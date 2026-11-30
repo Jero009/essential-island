@@ -8,6 +8,7 @@
 package com.jero009.essentialisland.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -21,25 +22,27 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 /**
- * The state of one segment of the battery light strip, as drawn top-to-bottom (the last slot is the
- * bottom of the strip — the low-battery red accent).
+ * The state of one segment of the battery light strip, as drawn left-to-right (the first slot is
+ * the leading edge of the strip — the low-battery red accent).
  */
 enum class BatterySegmentKind { Lit, Unlit, Red, RedDim }
 
 /**
- * The Nothing Phone glyph light strip as a battery gauge: a vertical column of small rounded
- * segments with gaps; the level fills from the bottom, the lit segments glow bright white (ink on
- * the light look), the unlit ones stay dim gray, and the bottom segment turns red when the battery
- * is low. Pure decision logic, unit tested in [com.jero009.essentialisland.ui.BatteryVisualTest].
+ * The Nothing Phone glyph light strip as a battery gauge: a horizontal row of small rounded
+ * segments with gaps; the level fills from the left (the leading edge), the lit segments glow
+ * bright white (ink on the light look), the unlit ones stay dim gray, and the leading segment
+ * turns red when the battery is low. Pure decision logic, unit tested in
+ * [com.jero009.essentialisland.ui.BatteryVisualTest]. The same rules size the mini strip in the
+ * collapsed pill and the small strip on the Bluetooth device card.
  */
 object BatteryGlyphStripRules {
     /** Segments of the expanded card's strip (the reference strip has eight). */
     const val SEGMENTS = 8
 
-    /** Segments of the collapsed pill's mini strip. */
+    /** Segments of the collapsed pill's mini strip and the Bluetooth card's small strip. */
     const val MINI_SEGMENTS = 5
 
-    /** At or below this level the bottom segment is the red low-battery accent. */
+    /** At or below this level the leading segment is the red low-battery accent. */
     const val LOW_PCT = 20
 
     /**
@@ -53,18 +56,17 @@ object BatteryGlyphStripRules {
     }
 
     /**
-     * The draw order of the strip: the first slot is the top (the far end), the last is the bottom.
-     * The level fills from the bottom; when the battery is low the bottom slot becomes the red
-     * accent (bright red while it is lit, dim red below the level).
+     * The draw order of the strip: the first slot is the leading (left) edge, the last is the far
+     * (right) end. The level fills from the leading edge; when the battery is low the leading slot
+     * becomes the red accent (bright red while it is lit, dim red below the level).
      */
     fun segmentStates(progress: Float, isLow: Boolean, segments: Int = SEGMENTS): List<BatterySegmentKind> {
         val lit = litSegments(progress, segments)
         return (0 until segments).map { slot ->
-            val fromBottom = segments - slot
-            val isLit = fromBottom <= lit
-            val isBottom = slot == segments - 1
+            val isLit = slot < lit
+            val isLeading = slot == 0
             when {
-                isBottom && isLow -> if (isLit) BatterySegmentKind.Red else BatterySegmentKind.RedDim
+                isLeading && isLow -> if (isLit) BatterySegmentKind.Red else BatterySegmentKind.RedDim
                 isLit -> BatterySegmentKind.Lit
                 else -> BatterySegmentKind.Unlit
             }
@@ -90,8 +92,28 @@ fun batterySegmentColor(kind: BatterySegmentKind, isLight: Boolean): Color = whe
 }
 
 /**
- * The vertical light strip for the expanded battery card. Each lit segment draws twice: a blurred
- * copy underneath for the soft bloom, then the crisp rounded segment on top.
+ * The battery level of a connected device (Bluetooth earbuds, headphones), read from the card the
+ * connection monitor keeps refreshed — pure so the graceful-omission decision ("no level reported
+ * → no indicator, never a placeholder") is unit tested.
+ *
+ * The level comes from the card's progress (the adapter's battery read; 1..100 only, 0 is the
+ * "unknown" placeholder the monitors post), falling back to a percent in the card's text. Null
+ * when the device reports no battery at all.
+ */
+object DeviceBatteryLevel {
+    private val pctInText = Regex("""(\d{1,3})%""")
+
+    fun resolve(progress: Int, progressMax: Int, text: String?): Int? {
+        if (progress in 1..100 && progressMax == 100) return progress
+        return pctInText.find(text.orEmpty())?.groupValues?.get(1)?.toIntOrNull()?.coerceIn(0, 100)
+    }
+}
+
+/**
+ * The horizontal light strip: rounded segments with gaps, filling left-to-right, lit cells glowing
+ * white with a soft bloom, dim gray unlit cells and a red leading segment while the battery is low.
+ * The caller sizes the strip through [modifier] (the expanded battery card spans it under the
+ * percentage like a progress bar); the height comes from [height].
  */
 @Composable
 fun BatteryGlyphStrip(
@@ -99,44 +121,42 @@ fun BatteryGlyphStrip(
     isLow: Boolean,
     isLight: Boolean,
     modifier: Modifier = Modifier,
-    width: Dp = 16.dp,
-    height: Dp = 56.dp,
-    gap: Dp = 2.dp,
+    height: Dp = 6.dp,
+    gap: Dp = 3.dp,
     segments: Int = BatteryGlyphStripRules.SEGMENTS
 ) {
     val kinds = remember(progress, isLow, segments) {
         BatteryGlyphStripRules.segmentStates(progress, isLow, segments)
     }
-    Canvas(modifier = modifier.size(width, height)) {
+    Canvas(modifier = modifier.height(height)) {
         val gapPx = gap.toPx()
-        val segmentHeight = (size.height - gapPx * (segments - 1)) / segments
-        val segmentWidth = size.width
-        val corner = CornerRadius(minOf(segmentHeight, 2.4.dp.toPx()) / 2f)
+        val segmentWidth = (size.width - gapPx * (segments - 1)) / segments
+        val corner = CornerRadius(minOf(size.height, 2.4.dp.toPx()) / 2f)
         kinds.forEachIndexed { slot, kind ->
-            val top = slot * (segmentHeight + gapPx)
+            val left = slot * (segmentWidth + gapPx)
             val color = batterySegmentColor(kind, isLight)
             if (kind == BatterySegmentKind.Lit || kind == BatterySegmentKind.Red) {
                 // The bloom: two soft, larger copies of the segment under the crisp cell — the glow
                 // that bleeds around the lit strip in the reference. Layers, not a blur, so the draw
                 // stays cheap and works on every Compose version.
-                val spread = segmentHeight * 0.45f
+                val spread = size.height * 0.45f
                 drawRoundRect(
                     color = color.copy(alpha = 0.10f),
-                    topLeft = Offset(-spread, top - spread),
-                    size = Size(segmentWidth + 2 * spread, segmentHeight + 2 * spread),
+                    topLeft = Offset(left - spread, -spread),
+                    size = Size(segmentWidth + 2 * spread, size.height + 2 * spread),
                     cornerRadius = corner
                 )
                 drawRoundRect(
                     color = color.copy(alpha = 0.22f),
-                    topLeft = Offset(-spread / 2f, top - spread / 2f),
-                    size = Size(segmentWidth + spread, segmentHeight + spread),
+                    topLeft = Offset(left - spread / 2f, -spread / 2f),
+                    size = Size(segmentWidth + spread, size.height + spread),
                     cornerRadius = corner
                 )
             }
             drawRoundRect(
                 color = color,
-                topLeft = Offset(0f, top),
-                size = Size(segmentWidth, segmentHeight),
+                topLeft = Offset(left, 0f),
+                size = Size(segmentWidth, size.height),
                 cornerRadius = corner
             )
         }
@@ -144,9 +164,9 @@ fun BatteryGlyphStrip(
 }
 
 /**
- * The mini strip for the collapsed pill: the same language read at 4 dp — small rounded segments
- * with gaps, filled from the left (the left end is the strip's bottom, so the low accent sits
- * first). No bloom: it is too small to read.
+ * The mini strip for the collapsed pill and the Bluetooth device card: the same language read at
+ * 4 dp — small rounded segments with gaps, filled from the leading (left) edge, the low accent on
+ * the first segment. No bloom: it is too small to read.
  */
 @Composable
 fun BatteryGlyphBar(
@@ -166,9 +186,9 @@ fun BatteryGlyphBar(
         val gapPx = gap.toPx()
         val segmentWidth = (size.width - gapPx * (segments - 1)) / segments
         val corner = CornerRadius(size.height / 2f)
-        // The fill starts at the left end, so the list (top-to-bottom) is drawn reversed.
-        kinds.asReversed().forEachIndexed { position, kind ->
-            val left = position * (segmentWidth + gapPx)
+        // The fill starts at the leading edge, and the list is already in draw order (slot 0 = left).
+        kinds.forEachIndexed { slot, kind ->
+            val left = slot * (segmentWidth + gapPx)
             drawRoundRect(
                 color = batterySegmentColor(kind, isLight),
                 topLeft = Offset(left, 0f),

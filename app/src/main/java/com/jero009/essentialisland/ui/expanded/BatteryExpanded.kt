@@ -12,9 +12,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,7 +22,6 @@ import com.jero009.essentialisland.ui.IslandText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -100,16 +98,13 @@ fun BatteryExpanded(
         }
     }
 
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
             .padding(start = 18.dp, top = 20.dp, end = 18.dp, bottom = bottomPadding)
-            .height(72.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: the percentage, big and quiet; one muted status line under it.
+        // The percentage, big and quiet; one muted status line under it.
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = "${pct.toInt()}%",
@@ -127,15 +122,18 @@ fun BatteryExpanded(
             )
         }
 
-        // Right: the Nothing Phone glyph light strip — a vertical column of rounded segments with
-        // gaps, filling from the bottom. Lit segments glow white (ink on the light look), unlit stay
-        // dim gray, and the bottom segment turns red while the battery is low. Low battery pulses;
-        // everything else is still — mechanical, Nothing.
+        // The Nothing Phone glyph light strip under the percentage, like a progress bar: a horizontal
+        // row of rounded segments with gaps, filling from the left. Lit segments glow white (ink on
+        // the light look), unlit stay dim gray, and the leading segment turns red while the battery
+        // is low. Low battery pulses; everything else is still — mechanical, Nothing.
+        Spacer(Modifier.height(14.dp))
         BatteryGlyphStrip(
             progress = animatedProgress.value,
             isLow = BatteryGlyphStripRules.isLow(pct),
             isLight = LocalIslandPalette.current.isLight,
-            modifier = Modifier.graphicsLayer { alpha = if (visual == BatteryVisual.Low) pulse.value else 1f }
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer { alpha = if (visual == BatteryVisual.Low) pulse.value else 1f }
         )
     }
 }
