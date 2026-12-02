@@ -137,8 +137,9 @@ private fun CallControlButton(
 ) {
     val context = LocalContext.current
     val (background, tint, icon) = when (control.role) {
-        CallActionRole.HangUp -> Triple(LocalIslandPalette.current.danger, Color.White, Icons.Rounded.CallEnd)
-        CallActionRole.Answer -> Triple(LocalIslandPalette.current.readableCardColor(settings.callColor), Color.White, Icons.Rounded.Call)
+        // Deliberate colour exception (Jernej): green accept, red decline, on both looks.
+        CallActionRole.HangUp -> Triple(LocalIslandPalette.current.callDecline, Color.White, Icons.Rounded.CallEnd)
+        CallActionRole.Answer -> Triple(LocalIslandPalette.current.callAccept, Color.White, Icons.Rounded.Call)
         CallActionRole.Mute -> toggleStyle(control.active, Icons.Rounded.MicOff, Icons.Rounded.Mic)
         else -> toggleStyle(control.active, Icons.Rounded.VolumeUp, Icons.Rounded.VolumeUp)
     }

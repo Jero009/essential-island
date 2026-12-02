@@ -42,6 +42,27 @@ class IslandPaletteReadabilityTest {
     }
 
     @Test
+    fun callActionColoursKeepTheirHueOnBothLooksAndRead() {
+        // Deliberate exception (Jernej): green accept / red decline stay coloured through the
+        // monochrome pass and clear the 3:1 surface bar on each look.
+        assertEquals(dark.callAccept, dark.readableCardColor(dark.callAccept.toArgbLong()))
+        assertEquals(light.callAccept, light.readableCardColor(light.callAccept.toArgbLong()))
+        assertEquals(dark.callDecline, dark.readableCardColor(dark.callDecline.toArgbLong()))
+        assertEquals(light.callDecline, light.readableCardColor(light.callDecline.toArgbLong()))
+        assertTrue(dark.contrastRatio(dark.callAccept, dark.surface) >= IslandPalette.MIN_ACCENT_CONTRAST)
+        assertTrue(dark.contrastRatio(dark.callDecline, dark.surface) >= IslandPalette.MIN_ACCENT_CONTRAST)
+        assertTrue(light.contrastRatio(light.callAccept, light.surface) >= IslandPalette.MIN_ACCENT_CONTRAST)
+        assertTrue(light.contrastRatio(light.callDecline, light.surface) >= IslandPalette.MIN_ACCENT_CONTRAST)
+    }
+
+    /** A Compose colour back to its 0xAARRGGBB long, for round-tripping through readableCardColor (no android.graphics on the JVM). */
+    private fun Color.toArgbLong(): Long =
+        ((alpha * 255).toInt().toLong() shl 24) or
+            ((red * 255).toInt().toLong() shl 16) or
+            ((green * 255).toInt().toLong() shl 8) or
+            (blue * 255).toInt().toLong()
+
+    @Test
     fun contrastRatioIsMonotonicAndSymmetric() {
         val black = Color.Black
         val white = Color.White

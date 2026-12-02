@@ -51,6 +51,13 @@ class IslandPalette private constructor(val isLight: Boolean) {
     /** Formerly a cyan accent — now monochrome ink: Nothing keeps icons single-colour (white on dark, black on light). */
     val accentCyan: Color = if (isLight) Color(0xFF0A0A0A) else Color(0xFFFFFFFF)
     /**
+     * The call action colours: green accept, red decline — a deliberate, explicit exception to the
+     * monochrome pass (Jernej): the same way the colour migration keeps deliberate picks, these
+     * tokens keep their hue on both looks. Both pass the 3:1 surface contrast on each look.
+     */
+    val callAccept: Color = pick(Color(0xFF10B981), Color(0xFF047857))
+    val callDecline: Color = pick(Color(0xFFD71921), Color(0xFFB91C1C))
+    /**
      * The semantic trio is monochrome too (Jernej, 2026-12): the island carries no colour until it is set
      * explicitly. The tokens stay separate so each can be given its hue back with one line.
      */
