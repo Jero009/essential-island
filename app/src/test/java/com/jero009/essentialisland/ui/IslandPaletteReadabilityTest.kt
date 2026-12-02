@@ -62,6 +62,68 @@ class IslandPaletteReadabilityTest {
             ((green * 255).toInt().toLong() shl 8) or
             (blue * 255).toInt().toLong()
 
+    // --- The standing "no black on black" rule (Jernej): no text, icon or chip may render in a
+    // --- colour unreadable against its background, on either look. The app theme's foreground /
+    // --- background pairs and the island palette's tokens are swept below; the notification rows
+    // --- (demo and history) draw exactly these onSurface / onSurfaceVariant pairs.
+
+    /** Composite [fg] over [bg] respecting alpha — what drawing the pair actually produces. */
+    private fun composited(fg: Color, bg: Color): Color = Color(
+        red = fg.red * fg.alpha + bg.red * (1f - fg.alpha),
+        green = fg.green * fg.alpha + bg.green * (1f - fg.alpha),
+        blue = fg.blue * fg.alpha + bg.blue * (1f - fg.alpha),
+        alpha = 1f
+    )
+
+    /** The general readability floor: below 2:1 a colour is effectively invisible on its surface. */
+    private val MIN_TEXT_CONTRAST = 2f
+
+    private fun assertReadable(label: String, fg: Color, bg: Color) {
+        val ratio = dark.contrastRatio(composited(fg, bg), bg)
+        assertTrue("$label reads on its background (got $ratio:1)", ratio >= MIN_TEXT_CONTRAST)
+    }
+
+    @Test
+    fun everyAppSchemePairReadsOnBothLooks() {
+        // The "no black on black" standing rule: sweep every foreground / background pair the app
+        // composes with, in both the dark and the light scheme. Any new pair added to a screen must
+        // go through these tokens, so this sweep covers it too.
+        listOf(true, false).forEach { isDark ->
+            val s = nothingColorScheme(isDark)
+            val look = if (isDark) "dark" else "light"
+            assertReadable("$look onSurface/surface", s.onSurface, s.surface)
+            assertReadable("$look onSurface/background", s.onBackground, s.background)
+            assertReadable("$look onSurfaceVariant/surface", s.onSurfaceVariant, s.surface)
+            assertReadable("$look onSurfaceVariant/surfaceContainer", s.onSurfaceVariant, s.surfaceContainer)
+            assertReadable("$look onSurfaceVariant/surfaceContainerHigh", s.onSurfaceVariant, s.surfaceContainerHigh)
+            assertReadable("$look onPrimaryContainer/primaryContainer", s.onPrimaryContainer, s.primaryContainer)
+            assertReadable("$look onSecondaryContainer/secondaryContainer", s.onSecondaryContainer, s.secondaryContainer)
+            assertReadable("$look onTertiaryContainer/tertiaryContainer", s.onTertiaryContainer, s.tertiaryContainer)
+            assertReadable("$look onErrorContainer/errorContainer", s.onErrorContainer, s.errorContainer)
+            assertReadable("$look onPrimary/primary", s.onPrimary, s.primary)
+            assertReadable("$look onSecondary/secondary", s.onSecondary, s.secondary)
+            assertReadable("$look onTertiary/tertiary", s.onTertiary, s.tertiary)
+            assertReadable("$look onError/error", s.onError, s.error)
+            // Filled controls must also be visible against the page.
+            assertReadable("$look primary/surface", s.primary, s.surface)
+        }
+    }
+
+    @Test
+    fun islandTextTokensReadOnTheirLookSurface() {
+        // The island's own text hierarchy on its surface (black pill on the dark look, pale card on light).
+        listOf(dark, light).forEach { p ->
+            assertReadable("text/surface", p.text, p.surface)
+            assertReadable("textSecondary/surface", p.textSecondary, p.surface)
+            assertReadable("textTertiary/surface", p.textTertiary, p.surface)
+            assertReadable("textMuted/surface", p.textMuted, p.surface)
+            assertReadable("accentCyan/surface", p.accentCyan, p.surface)
+            // The action chip pair.
+            assertReadable("chipText/chipFill", p.chipText, p.chipFill)
+        }
+    }
+
+
     @Test
     fun contrastRatioIsMonotonicAndSymmetric() {
         val black = Color.Black
