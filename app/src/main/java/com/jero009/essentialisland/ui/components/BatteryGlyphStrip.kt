@@ -86,9 +86,10 @@ object BatteryGlyphStripRules {
 fun batterySegmentColor(kind: BatterySegmentKind, isLight: Boolean): Color = when (kind) {
     BatterySegmentKind.Lit -> if (isLight) Color(0xFF0A0A0A) else Color.White
     BatterySegmentKind.Unlit -> if (isLight) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.20f)
-    BatterySegmentKind.Red -> if (isLight) Color(0xFFB91C1C) else Color(0xFFD71921)
+    // Monochrome (Jernej, 2026-12): the low-battery accent is ink at the lit/dim strengths, not red.
+    BatterySegmentKind.Red -> if (isLight) Color(0xFF0A0A0A) else Color.White
     BatterySegmentKind.RedDim ->
-        (if (isLight) Color(0xFFB91C1C) else Color(0xFFD71921)).copy(alpha = 0.40f)
+        (if (isLight) Color(0xFF0A0A0A) else Color.White).copy(alpha = 0.40f)
 }
 
 /**

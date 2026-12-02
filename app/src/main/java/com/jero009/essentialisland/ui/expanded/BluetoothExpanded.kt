@@ -650,15 +650,10 @@ internal fun isWiredCategory(category: String?): Boolean =
         category == "headphones_connected" || category == "headphones_disconnected"
 
 /**
- * The colour of a Wi-Fi / VPN / Bluetooth card: the Bluetooth colour from the settings for the connected cards, full-
- * strength red (the same red the Bluetooth card uses for a low battery) for a lost Wi-Fi or VPN.
+ * The colour of a Wi-Fi / VPN / Bluetooth card: the connectivity colour from the settings for the connected cards,
+ * ink for a lost one. Monochrome (Jernej, 2026-12): nothing on the island carries a hue until it is set explicitly.
  */
-internal fun connectivityAccent(category: String?, ink: Color): Color = when (category) {
-    // Nothing: every connectivity accent collapses to ink — only a lost connection keeps red.
-    "usb_connected", "usb_disconnected" -> ink
-    "headphones_connected", "headphones_disconnected" -> ink
-    else -> if (isConnectionLost(category)) CONNECTION_LOST_RED else ink
-}
+internal fun connectivityAccent(category: String?, ink: Color): Color = ink
 
 /** USB and headphones are drawn as the plain icon with a slash through it when unplugged. */
 internal fun isUnpluggedWired(category: String?): Boolean =
@@ -685,8 +680,6 @@ internal fun SlashableIcon(
         }
     }
 }
-
-internal val CONNECTION_LOST_RED = Color(0xFFD71921)
 
 /**
  * The three Nothing X ANC mode glyphs, drawn on canvas so they match the reference exactly:

@@ -2237,12 +2237,13 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     }
 
     private fun forceCancelNotification(key: String) {
-        // This is an explicit user action, so the island copy must disappear as well.
-        // A handler still working on an older post of this key (slow picture read) must not bring the card back.
+        // The user dismissed the card ON THE ISLAND: the island copy goes away, but the notification itself stays
+        // in the default shade — its real copy when it was never suppressed, the silent ghost otherwise
+        // (Jernej, 2026-12). A handler still working on an older post of this key (slow picture read) must not
+        // bring the card back.
         callPostGuard.noteRemoved(key, System.currentTimeMillis())
         latePictureJobs.remove(key)?.cancel()
         clearSuppressed(key)
-        runCatchingLogged(TAG, "forceCancel failed") { cancelNotification(key) }
         notificationRepository.removeNotification(key)
     }
 

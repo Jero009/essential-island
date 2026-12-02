@@ -109,7 +109,7 @@ class LedTickTest {
         assertEquals(LedTick.STYLE_SMOOTH, LedTick.normalizeStyle(null))
         assertEquals(LedTick.STYLE_SMOOTH, LedTick.normalizeStyle("blink"))
         assertEquals(LedTick.STYLE_LED, LedTick.normalizeStyle("led"))
-        assertEquals(LedTick.COLOR_RED, LedTick.normalizeColor("purple"))
+        assertEquals(LedTick.COLOR_WHITE, LedTick.normalizeColor("purple"))
         assertEquals(LedTick.COLOR_AMBER, LedTick.normalizeColor("amber"))
     }
 
@@ -206,7 +206,7 @@ class LedTickTest {
         val restored = SmartIslandSettings.fromJson(messy.toJson(appVersion = "7.0.0"))
         assertEquals("9", restored.ledTickPattern)
         assertEquals(LedTick.MAX_PACE_MS, restored.ledTickPaceMs)
-        assertEquals(LedTick.COLOR_RED, restored.ledTickColor)
+        assertEquals(LedTick.COLOR_WHITE, restored.ledTickColor)
         assertEquals(LedTick.STYLE_SMOOTH, restored.idleTickStyle)
     }
 
@@ -217,7 +217,7 @@ class LedTickTest {
         assertEquals("4, 5, 4", defaults.ledTickPattern)
         assertEquals(LedTick.DEFAULT_PACE_MS, defaults.ledTickPaceMs)
         assertEquals(LedTick.FONT_BUILTIN, defaults.ledTickFont)
-        assertEquals(LedTick.COLOR_RED, defaults.ledTickColor)
+        assertEquals(LedTick.COLOR_WHITE, defaults.ledTickColor)
         assertTrue(defaults.ledTickStagger)
     }
 

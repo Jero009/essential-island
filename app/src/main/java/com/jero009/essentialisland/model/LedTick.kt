@@ -94,7 +94,10 @@ object LedTick {
     const val COLOR_WHITE = "white"
     val VALID_COLORS = listOf(COLOR_RED, COLOR_AMBER, COLOR_GREEN, COLOR_WHITE)
 
-    fun normalizeColor(id: String?): String = id?.takeIf { it in VALID_COLORS } ?: COLOR_RED
+    /** Monochrome default (Jernej, 2026-12): the LEDs start white; red stays a choice in the settings. */
+    const val DEFAULT_COLOR = COLOR_WHITE
+
+    fun normalizeColor(id: String?): String = id?.takeIf { it in VALID_COLORS } ?: DEFAULT_COLOR
 
     /**
      * With the stagger on, the right slot (usually the value) starts half a pace after the left (usually the glyph),
@@ -113,7 +116,7 @@ data class LedTickConfig(
     val pattern: List<Int> = LedTick.parsePattern(LedTick.DEFAULT_PATTERN),
     val paceMs: Int = LedTick.DEFAULT_PACE_MS,
     val fontId: String = LedTick.FONT_BUILTIN,
-    val colorId: String = LedTick.COLOR_RED,
+    val colorId: String = LedTick.DEFAULT_COLOR,
     /** The right slot steps half a pace after the left (see [LedTick.staggerMs]). */
     val stagger: Boolean = true
 )

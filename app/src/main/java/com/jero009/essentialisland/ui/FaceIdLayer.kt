@@ -67,7 +67,7 @@ private const val SQUARE_SIDE_OF_CUT_W = 2f / 3f
 private const val FACE_FILL = 0.56f
 
 private const val FACE_HEAD_DP_AT_SCALE_1 = 88f
-internal val FACE_ID_NAVY = Color(0xFF22346C)
+internal val FACE_ID_INK = Color(0xFFF2F2F2)
 
 /** Accept timings in ms at 1x animation speed. */
 internal const val FACE_TO_TICK_MS = 300
@@ -157,7 +157,7 @@ internal fun DrawScope.drawEye(cx: Float, open: Float, alpha: Float = 1f) {
         right = cx + FACE_ID_EYE_R + 1f,
         bottom = cy + FACE_ID_EYE_R + 1f
     ) {
-        drawCircle(FACE_ID_NAVY.copy(alpha = alpha), radius = FACE_ID_EYE_R, center = Offset(cx, cy))
+        drawCircle(FACE_ID_INK.copy(alpha = alpha), radius = FACE_ID_EYE_R, center = Offset(cx, cy))
     }
 }
 
@@ -451,7 +451,7 @@ private fun FaceIdCard(
                     faceT()
                     scale(headScale, headScale, pivot = headPivot)
                 }) {
-                    if (headAlpha > 0f) drawPath(disc, FACE_ID_NAVY.copy(alpha = headAlpha))
+                    if (headAlpha > 0f) drawPath(disc, FACE_ID_INK.copy(alpha = headAlpha))
                 }
                 val sp = splitT.value
                 if (sp >= 1f) {

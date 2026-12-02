@@ -17,6 +17,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -257,6 +258,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val HideOnLockScreenPackages = stringSetPreferencesKey("hide_on_lock_screen_packages")
         /** Set once the landscape shape was moved to the top-middle pill. */
         val LandscapePillMigrated = booleanPreferencesKey("landscape_pill_migrated_l2")
+        /** Set once the old design-pass card colours were rewritten to the monochrome defaults. */
+        val MonochromeColorsMigrated = booleanPreferencesKey("monochrome_colors_migrated_l1")
     }
 
     private suspend fun migrateLandscapeShapeOnce() {
@@ -269,8 +272,38 @@ class SmartIslandSettingsRepository(private val context: Context) {
         }
     }
 
+    /** Stored per-card colour keys carrying the old design-pass default (a deliberate pick can equal it, but almost never does). */
+    private val legacyCardColors: List<Pair<Preferences.Key<Long>, Long>> = listOf(
+        Pair(Keys.BatteryColor, 0xFF10B981L),
+        Pair(Keys.HotspotColor, 0xFFFFC700L),
+        Pair(Keys.CallColor, 0xFF10B981L),
+        Pair(Keys.NavigationColor, 0xFF10B981L),
+        Pair(Keys.BluetoothColor, 0xFF10B981L),
+        Pair(Keys.FlashlightColor, 0xFFFFC700L),
+        Pair(Keys.ScreenRecordingColor, 0xFFD71921L)
+    )
+
+    /**
+     * One-shot monochrome pass (Jernej, 2026-12): a stored card colour that equals the old design-pass default is
+     * rewritten to the neutral; everything else was a user choice and is kept.
+     */
+    private suspend fun migrateMonochromeColorsOnce() {
+        val prefs = runCatching { context.smartIslandDataStore.data.first() }.getOrNull() ?: return
+        if (prefs[Keys.MonochromeColorsMigrated] == true) return
+        editSafely {
+            if (it[Keys.MonochromeColorsMigrated] == true) return@editSafely
+            legacyCardColors.forEach { (key, legacy) ->
+                if (it[key] == legacy) it[key] = SmartIslandSettings.DEFAULT_CARD_COLOR
+            }
+            it[Keys.MonochromeColorsMigrated] = true
+        }
+    }
+
     val settings: Flow<SmartIslandSettings> = context.smartIslandDataStore.data
-        .onStart { migrateLandscapeShapeOnce() }
+        .onStart {
+            migrateLandscapeShapeOnce()
+            migrateMonochromeColorsOnce()
+        }
         .catch { error ->
             if (error is IOException) {
                 Log.e(TAG, "Unable to read settings; using safe defaults", error)

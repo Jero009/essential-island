@@ -17,7 +17,6 @@ import com.jero009.essentialisland.ui.components.batteryVisualColor
 import com.jero009.essentialisland.ui.components.vivid
 import com.jero009.essentialisland.ui.components.resolveBatteryVisual
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -45,14 +44,13 @@ class BatteryVisualTest {
     }
 
     @Test
-    fun unpluggedLowAndSaverUseTheirOwnColours() {
+    fun everyBatteryStateDrawsTheUserColourMonochrome() {
         val user = Color(0xFF10B981)
-        // PluggedIn and Full show the user's colour, brightened (see vividKeepsHueAndRaisesBrightness).
-        assertEquals(vivid(user), batteryVisualColor(BatteryVisual.PluggedIn, user))
-        assertEquals(vivid(user), batteryVisualColor(BatteryVisual.Full, user))
-        assertNotEquals(user, batteryVisualColor(BatteryVisual.PluggedOut, user))
-        assertNotEquals(user, batteryVisualColor(BatteryVisual.Low, user))
-        assertNotEquals(user, batteryVisualColor(BatteryVisual.Saver, user))
+        // Monochrome (Jernej, 2026-12): the state is told by the icon and the pulse, not by a hue,
+        // so every state takes the user's colour, brightened.
+        BatteryVisual.entries.forEach { visual ->
+            assertEquals(vivid(user), batteryVisualColor(visual, user))
+        }
     }
 
     @Test
@@ -147,9 +145,9 @@ class BatteryVisualTest {
         // Unlit cells are dim in both looks, clearly quieter than the lit ink.
         assertTrue(batterySegmentColor(BatterySegmentKind.Unlit, isLight = false).alpha < 1f)
         assertTrue(batterySegmentColor(BatterySegmentKind.Unlit, isLight = true).alpha < 1f)
-        // The low accent is the danger red in both looks; the dim variant keeps the hue, drops the alpha.
-        assertEquals(Color(0xFFD71921), batterySegmentColor(BatterySegmentKind.Red, isLight = false))
-        assertEquals(Color(0xFFB91C1C), batterySegmentColor(BatterySegmentKind.Red, isLight = true))
+        // The low accent is monochrome now: the same ink as a lit cell; the dim variant only drops the alpha.
+        assertEquals(batterySegmentColor(BatterySegmentKind.Lit, isLight = false), batterySegmentColor(BatterySegmentKind.Red, isLight = false))
+        assertEquals(batterySegmentColor(BatterySegmentKind.Lit, isLight = true), batterySegmentColor(BatterySegmentKind.Red, isLight = true))
         assertEquals(
             batterySegmentColor(BatterySegmentKind.Red, isLight = false).copy(alpha = 0.40f),
             batterySegmentColor(BatterySegmentKind.RedDim, isLight = false)

@@ -68,16 +68,12 @@ fun resolveBatteryVisual(category: String?, title: String?, pct: Float): Battery
     }
 }
 
-/** The two semantic battery colours: the one red (urgent) and the one green (positive), nothing in between. */
-private val LowRed = Color(0xFFD71921)
-private val SaverGreen = Color(0xFF10B981)
-
-/** Battery colours are shown vivid: the user's colour pushed to (nearly) full brightness, hue kept. */
-fun batteryVisualColor(visual: BatteryVisual, userColor: Color): Color = when (visual) {
-    BatteryVisual.Saver -> vivid(SaverGreen)
-    BatteryVisual.Low, BatteryVisual.PluggedOut -> LowRed
-    else -> vivid(userColor)
-}
+/**
+ * The card colour for a battery state. Monochrome (Jernej, 2026-12): every state draws the user's colour and the
+ * state itself is told by the icon and the pulse, not by a hue. The [visual] parameter stays so a state can be given
+ * its own colour back with one `when` branch.
+ */
+fun batteryVisualColor(visual: BatteryVisual, userColor: Color): Color = vivid(userColor)
 
 /** [color] with its hue kept, a touch more saturated and brightness raised to at least [minValue] (HSV). Alpha is kept. */
 fun vivid(color: Color, minValue: Float = 0.96f): Color {

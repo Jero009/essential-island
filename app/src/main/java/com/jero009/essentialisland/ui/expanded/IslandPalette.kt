@@ -49,10 +49,16 @@ class IslandPalette private constructor(val isLight: Boolean) {
 
     /** Formerly a cyan accent — now monochrome ink: Nothing keeps icons single-colour (white on dark, black on light). */
     val accentCyan: Color = if (isLight) Color(0xFF0A0A0A) else Color(0xFFFFFFFF)
-    /** The one urgent/destructive red (Nothing's recording red); green ([success]) is its positive twin. */
-    val danger: Color = if (isLight) Color(0xFFB91C1C) else Color(0xFFD71921)
-    val success: Color = if (isLight) Color(0xFF047857) else Color(0xFF10B981)
-    val warning: Color = if (isLight) Color(0xFFA04A08) else Color(0xFFF59E0B)
+    /**
+     * The semantic trio is monochrome too (Jernej, 2026-12): the island carries no colour until it is set
+     * explicitly. The tokens stay separate so each can be given its hue back with one line.
+     */
+    val danger: Color = ink()
+    val success: Color = ink()
+    val warning: Color = ink()
+
+    /** The island's ink: white on the dark look, near-black on the light one. */
+    private fun ink(): Color = if (isLight) Color(0xFF0A0A0A) else Color.White
 
     /** How much stronger the island's shadow is: a pale card over a pale page needs more of it to lift off (1.5x on light). */
     val shadowScale: Float = if (isLight) 1.5f else 1f

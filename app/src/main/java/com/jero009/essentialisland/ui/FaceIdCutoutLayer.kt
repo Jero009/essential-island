@@ -281,7 +281,7 @@ internal fun FaceIdCutoutCard(
             }) {
                 val sp = splitT.value
                 val fpi = fpIn.value
-                drawPath(disc, FACE_ID_NAVY.copy(alpha = (1f - sp) * (1f - fpi)))
+                drawPath(disc, FACE_ID_INK.copy(alpha = (1f - sp) * (1f - fpi)))
                 if (sp <= 0f) drawPath(hole, Color.White.copy(alpha = 1f - fpi))
                 if (fpi > 0f && sp < 1f) {
                     withTransform({ scale(FP_CUTOUT_SCALE, FP_CUTOUT_SCALE, pivot = Offset(FACE_ID_HEAD_CX, FACE_ID_HEAD_CY)) }) {

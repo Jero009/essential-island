@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 
 /**
@@ -70,10 +71,11 @@ fun <T> NothingSegmented(
                 ),
                 label = "segmentThumb"
             )
-            // The gliding thumb, drawn behind all segments.
+            // The gliding thumb, drawn behind all segments. The lambda offset overload defers the
+            // animated read to the placement phase, so the row does not recompose per frame.
             Box(
                 modifier = Modifier
-                    .offset(x = thumbX)
+                    .offset { IntOffset(x = thumbX.roundToPx(), y = 0) }
                     .width(segmentWidth)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(50))

@@ -352,7 +352,7 @@ private fun DateIslandBody(frame: IdleWidgetFrame) {
             val whenText = (if (sameCalendarDay(at, frame.data.nowMs)) "" else weekdayName.format(Date(at)) + " ") + timeFormat.format(Date(at))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(imageVector = Icons.Rounded.Event, contentDescription = null, tint = RED, modifier = Modifier.size(14.dp))
+                    Icon(imageVector = Icons.Rounded.Event, contentDescription = null, tint = SOFT_WHITE, modifier = Modifier.size(14.dp))
                     Text(
                         text = CalendarRules.shortTitle(event.title, 22) + " \u00B7 " + whenText,
                         color = Color.White,
@@ -515,11 +515,7 @@ private fun BatteryIslandBody(frame: IdleWidgetFrame, metric: String) {
     } else {
         null
     }
-    val percentColor = when {
-        data.charging -> GREEN
-        data.batteryPercent in 0..15 -> RED
-        else -> Color.White
-    }
+    val percentColor = SOFT_WHITE
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             IdleWidgetIcon(IdleWidgetKind.Battery, frame, size = 18.dp)
@@ -609,10 +605,10 @@ private fun SpeedIslandBody(frame: IdleWidgetFrame) {
         // Android's Data Saver, only while it is switched on.
         if (data.dataSaver) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(imageVector = Icons.Rounded.DataSaverOn, contentDescription = null, tint = GREEN, modifier = Modifier.size(12.dp))
+                Icon(imageVector = Icons.Rounded.DataSaverOn, contentDescription = null, tint = SOFT_WHITE, modifier = Modifier.size(12.dp))
                 Text(
                     text = stringResource(R.string.net_island_data_saver),
-                    color = GREEN,
+                    color = SOFT_WHITE,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -766,9 +762,7 @@ private const val IDLE_WIDGET_MIN_DP = 20f
 /** Cutouts up to this wide (dp) count as the small circle. The narrowest portrait pill is wider (76 dp). */
 internal const val IDLE_WIDGET_COMPACT_MAX_DP = 60f
 
-// The palette's semantic pair: green for positive widget states, red for the urgent one.
-private val GREEN = Color(0xFF10B981)
-private val RED = Color(0xFFD71921)
+// Monochrome idle widgets (Jernej, 2026-12): one ink for every widget state; states are told by the icon and the value.
 private val SOFT_WHITE = Color(0xFFE5E7EB)
 
 /**
@@ -1584,11 +1578,7 @@ internal fun IdleWidgetValue(kind: IdleWidgetKind, frame: IdleWidgetFrame, compa
         IdleWidgetKind.Battery -> {
             val pct = data.batteryPercent
             text = if (pct < 0) "--" else if (compact) "$pct" else "$pct%"
-            color = when {
-                data.charging -> GREEN
-                pct in 0..15 -> RED
-                else -> Color.White
-            }
+            color = SOFT_WHITE
         }
         IdleWidgetKind.NextAlarm -> {
             val at = data.nextAlarmMs
@@ -1643,8 +1633,8 @@ internal fun weatherIcon(look: WeatherLook, isDay: Boolean): Pair<ImageVector, C
 }
 
 private fun batteryIcon(percent: Int, charging: Boolean): Pair<ImageVector, Color> = when {
-    charging -> Icons.Rounded.BatteryChargingFull to GREEN
-    percent in 0..15 -> Icons.Rounded.BatteryAlert to RED
+    charging -> Icons.Rounded.BatteryChargingFull to SOFT_WHITE
+    percent in 0..15 -> Icons.Rounded.BatteryAlert to SOFT_WHITE
     percent >= 90 -> Icons.Rounded.BatteryFull to SOFT_WHITE
     else -> Icons.Rounded.Battery5Bar to SOFT_WHITE
 }

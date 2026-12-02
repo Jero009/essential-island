@@ -25,17 +25,18 @@ data class SmartIslandSettings(
     val cornerRadius: Float = 22f,
     val opacity: Float = 1f,
     val pillColor: Long = 0xFF000000L,
-    val batteryColor: Long = 0xFF10B981L,
+    // Monochrome defaults (Jernej, 2026-12): the island carries no colour until it is set explicitly.
+    val batteryColor: Long = DEFAULT_CARD_COLOR,
     val notificationDotColor: Long = 0xFFF2F2F2L,
     val musicVisualizerColor: Long = 0xFFE5E5E5L,
-    val hotspotColor: Long = 0xFFFFC700L,
-    val callColor: Long = 0xFF10B981L,
+    val hotspotColor: Long = DEFAULT_CARD_COLOR,
+    val callColor: Long = DEFAULT_CARD_COLOR,
     val liveActivityColor: Long = 0xFFE5E5E5L,
     val transferColor: Long = 0xFFE5E5E5L,
-    val navigationColor: Long = 0xFF10B981L,
-    val bluetoothColor: Long = 0xFF10B981L,
-    val flashlightColor: Long = 0xFFFFC700L,
-    val screenRecordingColor: Long = 0xFFD71921L,
+    val navigationColor: Long = DEFAULT_CARD_COLOR,
+    val bluetoothColor: Long = DEFAULT_CARD_COLOR,
+    val flashlightColor: Long = DEFAULT_CARD_COLOR,
+    val screenRecordingColor: Long = DEFAULT_CARD_COLOR,
     val timerColor: Long = 0xFFE5E5E5L,
     val stopwatchColor: Long = 0xFFE5E5E5L,
     val enableAppShortcuts: Boolean = true,
@@ -336,7 +337,7 @@ data class SmartIslandSettings(
     /** Font of the LED text: empty = the built-in dot font, else any island font id (drawn as dots). */
     val ledTickFont: String = com.jero009.essentialisland.model.LedTick.FONT_BUILTIN,
     /** Colour of the LEDs: red, amber, green or white. */
-    val ledTickColor: String = com.jero009.essentialisland.model.LedTick.COLOR_RED,
+    val ledTickColor: String = com.jero009.essentialisland.model.LedTick.DEFAULT_COLOR,
     /** The value slot steps half a pace after the glyph slot (footsteps) instead of both together. */
     val ledTickStagger: Boolean = true,
     val animSpeedPortrait: String = AnimationSpeed.ID_RELAXED,
@@ -762,6 +763,28 @@ data class SmartIslandSettings(
     companion object {
         const val DEFAULT_ACCENT_COLOR = 0xFFFFC700L
 
+        /** The neutral card colour the monochrome island starts from (light grey, matches the never-coloured cards). */
+        const val DEFAULT_CARD_COLOR = 0xFFE5E5E5L
+
+        /**
+         * The per-card colours the old design pass shipped as defaults. A stored or backed-up value equal to one of
+         * these was almost certainly that old default rather than a deliberate pick, so [migratedCardColor] rewrites
+         * it to [DEFAULT_CARD_COLOR]; everything else is a user choice and is kept.
+         */
+        val LEGACY_CARD_COLORS: Map<String, Long> = mapOf(
+            "batteryColor" to 0xFF10B981L,
+            "callColor" to 0xFF10B981L,
+            "navigationColor" to 0xFF10B981L,
+            "bluetoothColor" to 0xFF10B981L,
+            "hotspotColor" to 0xFFFFC700L,
+            "flashlightColor" to 0xFFFFC700L,
+            "screenRecordingColor" to 0xFFD71921L
+        )
+
+        /** [stored] with the old design-pass default of [key] replaced by the neutral [DEFAULT_CARD_COLOR]. */
+        fun migratedCardColor(key: String, stored: Long): Long =
+            if (stored == LEGACY_CARD_COLORS[key]) DEFAULT_CARD_COLOR else stored
+
         const val EXPANDED_THEME_DARK = "dark"
         const val EXPANDED_THEME_LIGHT = "light"
         const val EXPANDED_THEME_SYSTEM = "system"
@@ -905,17 +928,17 @@ data class SmartIslandSettings(
                 cornerRadius = safeFloat("cornerRadius", defaults.cornerRadius, MIN_CORNER_RADIUS, MAX_CORNER_RADIUS),
                 opacity = safeFloat("opacity", defaults.opacity, MIN_OPACITY, MAX_OPACITY),
                 pillColor = safeColor("pillColor", defaults.pillColor),
-                batteryColor = safeColor("batteryColor", defaults.batteryColor),
+                batteryColor = migratedCardColor("batteryColor", safeColor("batteryColor", defaults.batteryColor)),
                 notificationDotColor = safeColor("notificationDotColor", defaults.notificationDotColor),
                 musicVisualizerColor = safeColor("musicVisualizerColor", defaults.musicVisualizerColor),
-                hotspotColor = safeColor("hotspotColor", defaults.hotspotColor),
-                callColor = safeColor("callColor", defaults.callColor),
+                hotspotColor = migratedCardColor("hotspotColor", safeColor("hotspotColor", defaults.hotspotColor)),
+                callColor = migratedCardColor("callColor", safeColor("callColor", defaults.callColor)),
                 liveActivityColor = safeColor("liveActivityColor", defaults.liveActivityColor),
                 transferColor = safeColor("transferColor", defaults.transferColor),
-                navigationColor = safeColor("navigationColor", defaults.navigationColor),
-                bluetoothColor = safeColor("bluetoothColor", defaults.bluetoothColor),
-                flashlightColor = safeColor("flashlightColor", defaults.flashlightColor),
-                screenRecordingColor = safeColor("screenRecordingColor", defaults.screenRecordingColor),
+                navigationColor = migratedCardColor("navigationColor", safeColor("navigationColor", defaults.navigationColor)),
+                bluetoothColor = migratedCardColor("bluetoothColor", safeColor("bluetoothColor", defaults.bluetoothColor)),
+                flashlightColor = migratedCardColor("flashlightColor", safeColor("flashlightColor", defaults.flashlightColor)),
+                screenRecordingColor = migratedCardColor("screenRecordingColor", safeColor("screenRecordingColor", defaults.screenRecordingColor)),
                 timerColor = safeColor("timerColor", defaults.timerColor),
                 stopwatchColor = safeColor("stopwatchColor", defaults.stopwatchColor),
                 enableAppShortcuts = obj.optBoolean("enableAppShortcuts", defaults.enableAppShortcuts),

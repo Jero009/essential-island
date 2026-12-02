@@ -15,6 +15,34 @@ import org.junit.Test
 
 class SmartIslandSettingsTest {
     @Test
+    fun monochromePassReplacesOldDesignPassColoursAndKeepsUserChoices() {
+        val neutral = SmartIslandSettings.DEFAULT_CARD_COLOR
+        // Every colour the old design pass shipped as a default is rewritten to the neutral.
+        SmartIslandSettings.LEGACY_CARD_COLORS.forEach { (key, legacy) ->
+            assertEquals(neutral, SmartIslandSettings.migratedCardColor(key, legacy))
+        }
+        // A deliberate pick (not one of the old defaults) is kept, on every card colour key.
+        SmartIslandSettings.LEGACY_CARD_COLORS.keys.forEach { key ->
+            assertEquals(0xFF123456L, SmartIslandSettings.migratedCardColor(key, 0xFF123456L))
+        }
+        // An unknown key never rewrites.
+        assertEquals(0xFF10B981L, SmartIslandSettings.migratedCardColor("notACardColour", 0xFF10B981L))
+    }
+
+    @Test
+    fun backupRestoreMigratesLegacyCardColours() {
+        // A backup made before the monochrome pass carries the old design-pass defaults: restore migrates them,
+        // while a value the user actually picked survives unchanged.
+        val legacyBackup = SmartIslandSettings.Default.copy(
+            batteryColor = 0xFF10B981L,
+            bluetoothColor = 0xFF6366F1L
+        )
+        val restored = SmartIslandSettings.fromJson(legacyBackup.toJson(appVersion = "1.22.0"))
+        assertEquals(SmartIslandSettings.DEFAULT_CARD_COLOR, restored.batteryColor)
+        assertEquals(0xFF6366F1L, restored.bluetoothColor)
+    }
+
+    @Test
     fun testDefaultSettings() {
         val settings = SmartIslandSettings.Default
         assertEquals(false, settings.enabled)
@@ -36,9 +64,9 @@ class SmartIslandSettingsTest {
         assertEquals(14f, settings.shadowElevation)
         assertEquals(true, settings.enableMusicArtworkBackground)
         assertEquals(true, settings.enableNotificationBackdrop)
-        assertEquals(0xFF10B981L, settings.bluetoothColor)
-        assertEquals(0xFFFFC700L, settings.flashlightColor)
-        assertEquals(0xFFD71921L, settings.screenRecordingColor)
+        assertEquals(0xFFE5E5E5L, settings.bluetoothColor)
+        assertEquals(0xFFE5E5E5L, settings.flashlightColor)
+        assertEquals(0xFFE5E5E5L, settings.screenRecordingColor)
         assertEquals(0xFFE5E5E5L, settings.timerColor)
         assertEquals(0xFFE5E5E5L, settings.stopwatchColor)
         assertEquals(true, settings.enableAppShortcuts)
@@ -97,7 +125,7 @@ class SmartIslandSettingsTest {
             notificationDotColor = 0xFF3B82F6L,
             musicVisualizerColor = 0xFFEC4899L,
             hotspotColor = 0xFFEAB308L,
-            callColor = 0xFF10B981L,
+            callColor = 0xFF22C55EL,
             liveActivityColor = 0xFFA855F7L,
             transferColor = 0xFF06B6D4L,
             navigationColor = 0xFF14B8A6L,
