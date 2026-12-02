@@ -933,23 +933,24 @@ internal fun clampCardHeightForMode(mode: IslandMode?, height: Dp): Dp = when (m
     else -> height.coerceIn(80.dp, 160.dp)
 }
 
-/** The colour a card's backdrop is built on (its mode's colour from the settings). */
+/** The colour a card's backdrop is built on (its mode's colour from the settings, readability-guarded per look). */
 @Composable
 internal fun cardAccentColor(notification: IslandNotification, settings: SmartIslandSettings): Color =
-    when (notification.mode) {
-        IslandMode.Battery -> Color(settings.batteryColor)
-        IslandMode.IncomingCall -> Color(settings.callColor)
-        IslandMode.LiveActivity -> Color(settings.liveActivityColor)
-        IslandMode.Navigation -> Color(settings.navigationColor)
-        IslandMode.DownloadUpload -> Color(settings.transferColor)
-        IslandMode.Hotspot -> Color(settings.hotspotColor)
-        IslandMode.Bluetooth -> connectivityAccent(notification.category, LocalIslandPalette.current.text)
-        IslandMode.Flashlight -> Color(settings.flashlightColor)
-        IslandMode.ScreenRecording, IslandMode.AudioRecording -> Color(settings.screenRecordingColor)
-        IslandMode.Timer -> Color(settings.timerColor)
-        IslandMode.Stopwatch -> Color(settings.stopwatchColor)
-        else -> Color(settings.notificationDotColor)
-    }
+    LocalIslandPalette.current.readableCardColor(
+        when (notification.mode) {
+            IslandMode.Battery -> settings.batteryColor
+            IslandMode.IncomingCall -> settings.callColor
+            IslandMode.LiveActivity -> settings.liveActivityColor
+            IslandMode.Navigation -> settings.navigationColor
+            IslandMode.DownloadUpload -> settings.transferColor
+            IslandMode.Hotspot -> settings.hotspotColor
+            IslandMode.Flashlight -> settings.flashlightColor
+            IslandMode.ScreenRecording, IslandMode.AudioRecording -> settings.screenRecordingColor
+            IslandMode.Timer -> settings.timerColor
+            IslandMode.Stopwatch -> settings.stopwatchColor
+            else -> settings.notificationDotColor
+        }
+    )
 
 /** One expanded card (backdrop plus the mode's own content), shared by the pager and the split layout. */
 @Composable

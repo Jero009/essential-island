@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.sp
 import com.jero009.essentialisland.data.SmartIslandSettings
 import com.jero009.essentialisland.model.IslandNotification
 import com.jero009.essentialisland.ui.bounceClick
-import com.jero009.essentialisland.util.LiveActivityParser
 
 @Composable
 fun LiveActivityExpanded(
@@ -58,12 +57,9 @@ fun LiveActivityExpanded(
 ) {
     val context = LocalContext.current
 
-    val brandColor = remember(notification?.packageName, settings.liveActivityColor) {
-        if (notification != null) {
-            Color(LiveActivityParser.getBrandColor(notification.packageName))
-        } else {
-            Color(settings.liveActivityColor)
-        }
+    val palette = LocalIslandPalette.current
+    val brandColor = remember(palette, settings.liveActivityColor) {
+        palette.readableCardColor(settings.liveActivityColor)
     }
 
     val (etaText, progressRatio, statusTitle, subStatusText) = remember(notification) {

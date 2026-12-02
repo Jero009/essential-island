@@ -153,7 +153,7 @@ fun IslandCollapsedContent(
                             modifier = Modifier
                                 .size(22.dp)
                                 .clip(CircleShape)
-                                .background(Color(settings.musicVisualizerColor)),
+                                .background(LocalIslandPalette.current.readableCardColor(settings.musicVisualizerColor)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -245,26 +245,26 @@ fun IslandCollapsedContent(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(Color(settings.notificationDotColor))
+                            .background(LocalIslandPalette.current.readableCardColor(settings.notificationDotColor))
                     )
                 }
                 IslandMode.IncomingCall -> {
                     if (notification?.isCallRinging == true || notification?.isCallConnecting == true) {
                         Text(
                             text = notification?.callStatusText?.takeIf { it.isNotBlank() } ?: "Ringing...",
-                            color = Color(settings.callColor),
+                            color = LocalIslandPalette.current.readableCardColor(settings.callColor),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
                     } else {
                         val time = notification?.timeMillis ?: System.currentTimeMillis()
-                        CallTimer(postTimeMillis = time, color = Color(settings.callColor))
+                        CallTimer(postTimeMillis = time, color = LocalIslandPalette.current.readableCardColor(settings.callColor))
                     }
                 }
                 IslandMode.Music -> {
                     AudioVisualizer(
                         isPlaying = notification?.mediaIsPlaying == true,
-                        color = Color(settings.musicVisualizerColor)
+                        color = LocalIslandPalette.current.readableCardColor(settings.musicVisualizerColor)
                     )
                 }
                 IslandMode.Battery -> {
@@ -275,7 +275,7 @@ fun IslandCollapsedContent(
                             notification?.title,
                             pctText.replace("%", "").toFloatOrNull() ?: 50f
                         ),
-                        Color(settings.batteryColor)
+                        LocalIslandPalette.current.readableCardColor(settings.batteryColor)
                     )
                     Text(
                         text = pctText,
@@ -303,19 +303,19 @@ fun IslandCollapsedContent(
                     // The torch's own colour, like every event's right-side value.
                     Text(
                         text = "ON",
-                        color = Color(settings.flashlightColor),
+                        color = LocalIslandPalette.current.readableCardColor(settings.flashlightColor),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 IslandMode.ScreenRecording, IslandMode.AudioRecording -> {
-                    RecordingTimerText(notification = notification, color = Color(settings.screenRecordingColor))
+                    RecordingTimerText(notification = notification, color = LocalIslandPalette.current.readableCardColor(settings.screenRecordingColor))
                 }
                 IslandMode.Timer -> {
-                    TimerCountdown(notification = notification, color = Color(settings.timerColor))
+                    TimerCountdown(notification = notification, color = LocalIslandPalette.current.readableCardColor(settings.timerColor))
                 }
                 IslandMode.Stopwatch -> {
-                    StopwatchTimer(notification = notification, color = Color(settings.stopwatchColor))
+                    StopwatchTimer(notification = notification, color = LocalIslandPalette.current.readableCardColor(settings.stopwatchColor))
                 }
                 IslandMode.Empty -> IdleWidgetSlot(idleWidget, right = true)
             }
@@ -331,7 +331,7 @@ fun IslandCollapsedContent(
 
 @Composable
 internal fun HotspotCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val hotspotColor = Color(settings.hotspotColor)
+    val hotspotColor = LocalIslandPalette.current.readableCardColor(settings.hotspotColor)
     Box(
         modifier = Modifier
             .size(22.dp)
@@ -356,7 +356,7 @@ private fun HotspotCollapsedRight(notification: IslandNotification?, settings: S
 
     Text(
         text = countText,
-        color = Color(settings.hotspotColor),
+        color = LocalIslandPalette.current.readableCardColor(settings.hotspotColor),
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold
     )
@@ -414,7 +414,7 @@ internal fun NotificationGlyph(notification: IslandNotification?, settings: Smar
             modifier = Modifier
                 .size(22.dp)
                 .clip(CircleShape)
-                .background(Color(settings.notificationDotColor)),
+                .background(LocalIslandPalette.current.readableCardColor(settings.notificationDotColor)),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -489,12 +489,9 @@ internal fun CallTimer(postTimeMillis: Long, color: Color) {
 
 @Composable
 internal fun LiveActivityCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val brandColor = remember(notification?.packageName, settings.liveActivityColor) {
-        if (notification != null) {
-            Color(com.jero009.essentialisland.util.LiveActivityParser.getBrandColor(notification.packageName))
-        } else {
-            Color(settings.liveActivityColor)
-        }
+    val palette = LocalIslandPalette.current
+    val brandColor = remember(palette, settings.liveActivityColor) {
+        palette.readableCardColor(settings.liveActivityColor)
     }
     val progress = remember(notification) {
         if (notification != null && notification.progressMax > 0) {
@@ -569,12 +566,9 @@ private fun SmoothCircularRingProgress(
 
 @Composable
 private fun LiveActivityCollapsedRight(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val brandColor = remember(notification?.packageName, settings.liveActivityColor) {
-        if (notification != null) {
-            Color(com.jero009.essentialisland.util.LiveActivityParser.getBrandColor(notification.packageName))
-        } else {
-            Color(settings.liveActivityColor)
-        }
+    val palette = LocalIslandPalette.current
+    val brandColor = remember(palette, settings.liveActivityColor) {
+        palette.readableCardColor(settings.liveActivityColor)
     }
     val etaText = remember(notification) {
         if (notification == null) return@remember "Active"
@@ -599,7 +593,7 @@ private fun LiveActivityCollapsedRight(notification: IslandNotification?, settin
 
 @Composable
 internal fun NavigationCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val navColor = Color(settings.liveActivityColor)
+    val navColor = LocalIslandPalette.current.readableCardColor(settings.navigationColor)
     val turnDirection = remember(notification) {
         val title = notification?.title.orEmpty()
         val text = notification?.text.orEmpty()
@@ -647,7 +641,7 @@ private fun NavigationCollapsedRight(notification: IslandNotification?, settings
 
     Text(
         text = distanceText,
-        color = Color(settings.liveActivityColor),
+        color = LocalIslandPalette.current.readableCardColor(settings.navigationColor),
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold
     )
@@ -718,7 +712,7 @@ private fun DownloadUploadCollapsedRight(
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
     val isUpload = notification?.transferKind?.pointsUp == true
-    val accentColor = Color(settings.transferColor)
+    val accentColor = LocalIslandPalette.current.readableCardColor(settings.transferColor)
 
     val progress = remember(notification) {
         if (notification != null && notification.progressMax > 0) {
@@ -787,7 +781,7 @@ internal fun ScreenRecordingCollapsedGlyph(settings: SmartIslandSettings = Smart
         label = "pulseAlpha"
     )
 
-    val recordingColor = Color(settings.screenRecordingColor)
+    val recordingColor = LocalIslandPalette.current.readableCardColor(settings.screenRecordingColor)
 
     Box(
         modifier = Modifier
@@ -818,7 +812,7 @@ internal fun AudioRecordingCollapsedGlyph(settings: SmartIslandSettings = SmartI
         ),
         label = "audioPulseAlpha"
     )
-    val color = Color(settings.screenRecordingColor)
+    val color = LocalIslandPalette.current.readableCardColor(settings.screenRecordingColor)
     Box(
         modifier = Modifier
             .size(22.dp)
@@ -839,7 +833,7 @@ internal fun AudioRecordingCollapsedGlyph(settings: SmartIslandSettings = SmartI
 
 @Composable
 internal fun TimerCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val timerColor = Color(settings.timerColor)
+    val timerColor = LocalIslandPalette.current.readableCardColor(settings.timerColor)
     val isPaused = remember(notification?.key, notification?.actionIntents, notification?.text, notification?.title) {
         val resumeKeywords = listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить")
         val pausedKeywords = listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено")
@@ -888,7 +882,7 @@ internal fun TimerCollapsedGlyph(notification: IslandNotification?, settings: Sm
 
 @Composable
 internal fun StopwatchCollapsedGlyph(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val stopwatchColor = Color(settings.stopwatchColor)
+    val stopwatchColor = LocalIslandPalette.current.readableCardColor(settings.stopwatchColor)
     val infiniteTransition = rememberInfiniteTransition(label = "stopwatchRotate")
     val rotation by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -1229,7 +1223,7 @@ fun BluetoothCollapsedRight(
                     modifier = Modifier
                         .size(20.dp)
                         .clip(CircleShape)
-                        .background(Color(settings.bluetoothColor).copy(alpha = 0.15f)),
+                        .background(LocalIslandPalette.current.readableCardColor(settings.bluetoothColor).copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

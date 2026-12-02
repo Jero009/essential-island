@@ -27,7 +27,7 @@ fun AudioRecordingExpanded(
         notification = notification,
         bottomPadding = bottomPadding,
         onCollapse = onCollapse,
-        accent = Color(settings.screenRecordingColor),
+        accent = LocalIslandPalette.current.readableCardColor(settings.screenRecordingColor),
         defaultTitle = "Audio recording",
         statusLabel = "Audio recording",
         leadingIcon = Icons.Rounded.Mic

@@ -95,7 +95,7 @@ private fun StopwatchExpandedMiui(
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
     val context = LocalContext.current
-    val stopwatchColor = Color(settings.stopwatchColor)
+    val stopwatchColor = LocalIslandPalette.current.readableCardColor(settings.stopwatchColor)
 
     val resumeKeywords = remember { listOf("resume", "start", "play", "unpause", "weiter", "reanudar") }
     val pauseKeywords = remember { listOf("pause", "pausa", "pausar", "sospendi", "रोकें", "暂停") }
@@ -382,7 +382,7 @@ private fun StopwatchExpandedCurrent(
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
     val context = LocalContext.current
-    val stopwatchColor = Color(settings.stopwatchColor)
+    val stopwatchColor = LocalIslandPalette.current.readableCardColor(settings.stopwatchColor)
 
     // The listener keeps the stopwatch clock: a paused card carries its frozen time, a running
     // one counts from its start. Nothing here is recomputed from the wall clock while paused.

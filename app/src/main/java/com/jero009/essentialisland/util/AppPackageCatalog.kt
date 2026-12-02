@@ -110,35 +110,4 @@ object AppPackageCatalog {
 
     fun isLiveActivityApp(packageName: String): Boolean = packageName in LIVE_ACTIVITY
 
-    /** Brand colour (ARGB) for a live-activity app, or null when there is no specific one. */
-    fun brandColor(packageName: String?): Long? = when (packageName) {
-        "com.application.zomato" -> 0xFFE23744L
-        "in.swiggy.android" -> 0xFFFC8019L
-        "com.grofers.customerapp" -> 0xFFF7C325L
-        "com.zepto.consumer" -> 0xFF7D2EC0L
-        "com.ubercab" -> 0xFF38BDF8L
-        "com.rapido.passenger" -> 0xFFFACC15L
-        "com.olacabs.customer" -> 0xFF84CC16L
-        "com.dunzo.user" -> 0xFF00B259L
-        "com.Dominos" -> 0xFF006491L
-        "com.ubercab.eats" -> 0xFF06C167L
-        "com.dd.doordash" -> 0xFFFF3008L
-        "me.lyft.android" -> 0xFFFF00BFL
-        "com.grabtaxi.passenger" -> 0xFF00B14FL
-        "com.gojek.app" -> 0xFF00AA13L
-        "ee.mtakso.client" -> 0xFF34D186L
-        "com.deliveroo.orderapp" -> 0xFF00CCBCL
-        "com.wolt.android" -> 0xFF009DE0L
-        "com.glovo" -> 0xFFFFC244L
-        "com.grubhub.android" -> 0xFFF63440L
-        "com.global.foodpanda.android" -> 0xFFD70F64L
-        "com.talabat" -> 0xFFFF5A00L
-        "com.careem.acma" -> 0xFF4BA82EL
-        "ru.yandex.taxi" -> 0xFFFFCC00L
-        "ru.yandex.eda" -> 0xFFFCE000L
-        "com.grability.rappi" -> 0xFFFF441FL
-        "br.com.brainweb.ifood" -> 0xFFEA1D2CL
-        "com.taxsee.taxsee" -> 0xFFFFC600L
-        else -> null
-    }
 }

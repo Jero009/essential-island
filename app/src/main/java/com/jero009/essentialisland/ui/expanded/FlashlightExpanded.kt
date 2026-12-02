@@ -66,7 +66,7 @@ fun FlashlightExpanded(
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
     val context = LocalContext.current
-    val torchColor = Color(settings.flashlightColor)
+    val torchColor = LocalIslandPalette.current.readableCardColor(settings.flashlightColor)
 
     // The breath: the halo and the LED dot swing between 0 and 1, slow and soft.
     val transition = rememberInfiniteTransition(label = "torchBreath")

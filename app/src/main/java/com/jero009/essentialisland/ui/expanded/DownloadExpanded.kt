@@ -61,7 +61,7 @@ fun DownloadExpanded(
     val isUpload = kind.pointsUp
 
     val state = notification.transferState
-    val baseAccent = Color(settings.transferColor)
+    val baseAccent = LocalIslandPalette.current.readableCardColor(settings.transferColor)
     // Paused/waiting turn amber and failed turns red so a stuck transfer reads at a glance.
     val accentColor = when (state) {
         com.jero009.essentialisland.model.TransferState.FAILED -> LocalIslandPalette.current.danger

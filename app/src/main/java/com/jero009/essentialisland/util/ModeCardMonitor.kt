@@ -49,6 +49,7 @@ class ModeCardMonitor(
 ) {
     private var job: Job? = null
     private var receiver: BroadcastReceiver? = null
+    private var ringerObserver: android.database.ContentObserver? = null
 
     private val vibrationDecider = ModeCardDecider()
     private val dndDecider = ModeCardDecider()
@@ -74,6 +75,22 @@ class ModeCardMonitor(
             }
             receiver = monitorReceiver
         }
+        // Several OEM skins (Nothing OS included) drop or delay RINGER_MODE_CHANGED for third-party
+        // receivers, which left the vibration card on screen until the next poll corrected it. The
+        // ringer mode is also persisted in Settings.Global (mode_ringer), whose observer fires at
+        // once on every skin — tick from there too (v1.22 bug report: card did not flip to OFF).
+        runCatchingLogged(TAG, "register mode-card observer failed") {
+            ringerObserver = object : android.database.ContentObserver(android.os.Handler(android.os.Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    runCatchingLogged(TAG, "mode-card observer tick failed") { tick() }
+                }
+            }
+            context.contentResolver.registerContentObserver(
+                android.provider.Settings.Global.getUriFor("mode_ringer"),
+                false,
+                ringerObserver!!
+            )
+        }
         job = scope.launch {
             while (isActive) {
                 runCatchingLogged(TAG, "mode-card poll failed") { tick() }
@@ -87,6 +104,8 @@ class ModeCardMonitor(
         job = null
         receiver?.let { r -> runCatchingLogged(TAG, "unregister mode-card receiver failed") { context.unregisterReceiver(r) } }
         receiver = null
+        ringerObserver?.let { o -> runCatchingLogged(TAG, "unregister mode-card observer failed") { context.contentResolver.unregisterContentObserver(o) } }
+        ringerObserver = null
         vibrationDecider.reset()
         dndDecider.reset()
         repository.removeNotification(KEY_VIBRATION)

@@ -24,7 +24,7 @@ fun ScreenRecordingExpanded(
         notification = notification,
         bottomPadding = bottomPadding,
         onCollapse = onCollapse,
-        accent = Color(settings.screenRecordingColor),
+        accent = LocalIslandPalette.current.readableCardColor(settings.screenRecordingColor),
         defaultTitle = "Screen recording",
         statusLabel = "Screen recording",
         leadingIcon = null

@@ -31,10 +31,6 @@ object LiveActivityParser {
     private val STATUS_STAGE_3 = listOf("arriving", "arrived", "reaching", "at location", "nearby", "delivered", "completed",
         "прибыл", "приехал", "доставлен", "llegando", "ha llegado", "entregado", "livré", "angekommen", "geliefert", "in arrivo", "consegnato", "已送达", "已到达", "司机已到", "配達完了", "배달 완료")
 
-    fun getBrandColor(packageName: String?): Long {
-        return AppPackageCatalog.brandColor(packageName) ?: 0xFF38BDF8L
-    }
-
     fun isSupportedApp(packageName: String): Boolean {
         return AppPackageCatalog.isLiveActivityApp(packageName)
     }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import com.jero009.essentialisland.data.SmartIslandSettings
 
@@ -63,6 +64,23 @@ class IslandPalette private constructor(val isLight: Boolean) {
     /** How much stronger the island's shadow is: a pale card over a pale page needs more of it to lift off (1.5x on light). */
     val shadowScale: Float = if (isLight) 1.5f else 1f
 
+    /**
+     * The card accent a stored per-card colour renders as. Hues are kept, but a stored value unreadably close to this
+     * look's surface — a dark pick on the black island, the neutral default on the pale one — draws as ink instead, so
+     * a stored colour can never render a card unreadable (v1.22 bug report: Download/VPN/Navigation dark-on-black).
+     */
+    fun readableCardColor(stored: Long): Color {
+        val color = Color(stored)
+        return if (contrastRatio(color, surface) < MIN_ACCENT_CONTRAST) accentCyan else color
+    }
+
+    /** W3C contrast ratio of two colours (1.0 = identical, 21.0 = black on white). */
+    internal fun contrastRatio(a: Color, b: Color): Float {
+        val la = a.luminance() + 0.05f
+        val lb = b.luminance() + 0.05f
+        return if (la > lb) la / lb else lb / la
+    }
+
     /** The colour of the scrim over a card's picture backdrop: black on dark, white on light (so the picture is washed, not dimmed). */
     val scrim: Color = if (isLight) Color.White else Color.Black
 
@@ -78,6 +96,8 @@ class IslandPalette private constructor(val isLight: Boolean) {
 
     companion object {
         private const val LIGHT_TINT_SCALE = 0.75f
+        /** Below this W3C contrast a stored card accent is unreadable on the surface and renders as ink (3:1 = the WCAG UI-component bar). */
+        const val MIN_ACCENT_CONTRAST = 3f
         val Dark = IslandPalette(isLight = false)
         val Light = IslandPalette(isLight = true)
         fun of(light: Boolean): IslandPalette = if (light) Light else Dark

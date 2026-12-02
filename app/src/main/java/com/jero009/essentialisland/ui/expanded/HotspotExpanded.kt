@@ -51,8 +51,8 @@ fun HotspotExpanded(
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
     val context = LocalContext.current
-    val accentColor = Color(settings.hotspotColor)
-    val badgeBg = Color(settings.hotspotColor).copy(alpha = 0.2f)
+    val accentColor = LocalIslandPalette.current.readableCardColor(settings.hotspotColor)
+    val badgeBg = accentColor.copy(alpha = 0.2f)
 
     val deviceCountText = remember(notification.text, notification.title) {
         val count = HotspotUtil.parseDeviceCount(notification.title, notification.text)

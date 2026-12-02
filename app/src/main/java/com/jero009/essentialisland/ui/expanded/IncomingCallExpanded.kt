@@ -110,7 +110,7 @@ fun IncomingCallExpanded(
                 // The app's own words are shown ("Calling...", "Ringing...", "Dialing").
                 Text(
                     text = notification.callStatusText,
-                    color = Color(settings.callColor),
+                    color = LocalIslandPalette.current.readableCardColor(settings.callColor),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -118,7 +118,7 @@ fun IncomingCallExpanded(
                 val time = notification?.timeMillis ?: System.currentTimeMillis()
                 com.jero009.essentialisland.ui.CallTimer(
                     postTimeMillis = time,
-                    color = Color(settings.callColor)
+                    color = LocalIslandPalette.current.readableCardColor(settings.callColor)
                 )
             }
         }
@@ -138,7 +138,7 @@ private fun CallControlButton(
     val context = LocalContext.current
     val (background, tint, icon) = when (control.role) {
         CallActionRole.HangUp -> Triple(LocalIslandPalette.current.danger, Color.White, Icons.Rounded.CallEnd)
-        CallActionRole.Answer -> Triple(Color(settings.callColor), Color.White, Icons.Rounded.Call)
+        CallActionRole.Answer -> Triple(LocalIslandPalette.current.readableCardColor(settings.callColor), Color.White, Icons.Rounded.Call)
         CallActionRole.Mute -> toggleStyle(control.active, Icons.Rounded.MicOff, Icons.Rounded.Mic)
         else -> toggleStyle(control.active, Icons.Rounded.VolumeUp, Icons.Rounded.VolumeUp)
     }

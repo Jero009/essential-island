@@ -98,7 +98,7 @@ private fun TimerExpandedMiui(
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
     val context = LocalContext.current
-    val timerColor = Color(settings.timerColor)
+    val timerColor = LocalIslandPalette.current.readableCardColor(settings.timerColor)
 
     val resumeKeywords = remember {
         listOf("resume", "start", "play", "continue", "unpause", "reanudar", "reprendre", "weiter", "riprendi", "continuar", "शुरू", "继续", "再開", "возобновить")
@@ -383,7 +383,7 @@ private fun TimerExpandedCurrent(
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
     val context = LocalContext.current
-    val timerColor = Color(settings.timerColor)
+    val timerColor = LocalIslandPalette.current.readableCardColor(settings.timerColor)
 
     val pausedKeywords = remember {
         listOf("paused", "pause", "en pause", "pausado", "pausada", "angehalten", "sospeso", "sospesa", "रोक दिया गया", "已暂停", "一時停止中", "приостановлено")

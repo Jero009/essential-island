@@ -59,7 +59,7 @@ fun NavigationExpanded(
     settings: SmartIslandSettings = SmartIslandSettings.Default
 ) {
     val context = LocalContext.current
-    val navColor = Color(settings.navigationColor)
+    val navColor = LocalIslandPalette.current.readableCardColor(settings.navigationColor)
 
     val card = remember(notification) {
         if (notification == null) {

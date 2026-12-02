@@ -255,7 +255,7 @@ fun NotificationExpanded(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(settings.notificationDotColor)),
+                        .background(LocalIslandPalette.current.readableCardColor(settings.notificationDotColor)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(notification?.appName?.firstOrNull()?.uppercase() ?: "S", color = Color.White, fontWeight = FontWeight.Bold)
