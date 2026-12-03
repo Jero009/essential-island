@@ -220,11 +220,6 @@ internal const val PILL_ENTER_FADE = 0.35f
 internal const val PILL_STRETCH_DAMPING = 0.72f
 internal const val PILL_STRETCH_STIFFNESS = 420f
 
-/** Arrival pulse of the collapsed pill: +12.5 % width (of the with-content width), out fast, back soft. The height does not change. */
-internal const val PILL_PULSE_WIDTH_FRACTION = 0.125f
-internal const val PILL_PULSE_OUT_STIFFNESS = 600f
-internal const val PILL_PULSE_BACK_STIFFNESS = 380f
-
 /**
  * The shell's height follow when the island stays expanded and the card's height changes (no overshoot; a little
  * stiffer than the card's own slide-in so the two end together).
@@ -267,9 +262,7 @@ internal fun rememberIslandLayout(
     /** True while a swipe's card swap is in flight: the shell's height then runs on the slide's own spring, so the two finish together. */
     cardSwitching: () -> Boolean = { false },
     /** Landscape: the pill stays on the island to carry the idle widgets, so a card arriving or leaving stretches / shrinks it in place. */
-    landscapePillStretch: Boolean = false,
-    /** The widget island is open or still shrinking into the cutout: a card arriving does not pulse the cutout. */
-    holdArrivalPulse: Boolean = false
+    landscapePillStretch: Boolean = false
 ): IslandLayout {
     val expandedWidth = calculateExpandedWidth(
         isLandscape = isLandscape,
@@ -614,25 +607,7 @@ internal fun rememberIslandLayout(
     val collapsedShownState = remember(collapsedAlphaState) { derivedStateOf { collapsedAlphaState.value > 0f } }
     val expandedShownState = remember(expandedAlphaState) { derivedStateOf { expandedAlphaState.value > 0.01f } }
 
-    // Arrival pulse: the pill grows by PILL_PULSE_WIDTH_FRACTION and settles back, added on top of the base width springs.
-    val pulse = remember { androidx.compose.animation.core.Animatable(0f) }
-    val lastPulseAt = remember { longArrayOf(-com.jero009.essentialisland.model.PillPulse.MIN_GAP_MS) }
-    val seenKeys = remember { HashSet<String>().apply { notifications.forEach { add(it.key) } } }
-    seenKeys.retainAll(notifications.map { it.key }.toSet())
-    val arrivalKey = notifications.firstOrNull { seenKeys.add(it.key) }?.key
-    LaunchedEffect(arrivalKey) {
-        if (arrivalKey == null || expanded || holdArrivalPulse || (isLandscape && !landscapePillStretch)) return@LaunchedEffect
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (!com.jero009.essentialisland.model.PillPulse.allowed(now, lastPulseAt[0])) return@LaunchedEffect
-        lastPulseAt[0] = now
-        pulse.snapTo(0f)
-        pulse.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = animSpeed.stiffness(PILL_PULSE_OUT_STIFFNESS)))
-        pulse.animateTo(0f, spring(dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy, stiffness = animSpeed.stiffness(PILL_PULSE_BACK_STIFFNESS)))
-    }
-    LaunchedEffect(expanded, holdArrivalPulse) { if (expanded || holdArrivalPulse) pulse.snapTo(0f) }
-    val pulseWidthState = remember(widthState, pulse, settings.width) {
-        derivedStateOf { widthState.value + (settings.width * PILL_PULSE_WIDTH_FRACTION * pulse.value).dp }
-    }
+    // The arrival pulse is retired: the pill stays solid when a card lands (Jernej: "i always want it solid").
 
     return IslandLayout(
         miniPillWidth = miniPillWidth,
@@ -656,7 +631,7 @@ internal fun rememberIslandLayout(
         singleExpandedWidth = singleExpandedWidth,
         pickerLeftFraction = pickerLeftFraction,
         pickerEdgeFraction = pickerEdgeFraction,
-        widthState = pulseWidthState,
+        widthState = widthState,
         heightState = heightState,
         radiusState = radiusState,
         topShiftState = topShiftState,

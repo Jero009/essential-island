@@ -506,9 +506,10 @@ internal fun Modifier.islandMainGestures(
                                 }
                             }
                             // Swipe down stretches the island downward with the finger (only where a swipe down means something).
-                            // An empty/idle pill (no cards, no idle widget) stays completely rigid: Jernej — swipes
-                            // on the empty pill must not lean, stretch or jiggle it at all. Actions still fire on lift.
-                            val pillEmpty = SwipeFeel.collapsedPillFrozen(
+                            // Every pill stays completely rigid: Jernej first had the empty pill frozen, then asked for
+                            // the same with a notification on it. Swipes never lean, stretch or jiggle the pill.
+                            // Actions still fire on lift.
+                            val pillFrozen = SwipeFeel.collapsedPillFrozen(
                                 hasCards = cb.currentNotifications.isNotEmpty(),
                                 widgetOnPill = ui.idleWidgetCycle != null && ui.idleFrameNow != null
                             )
@@ -516,7 +517,7 @@ internal fun Modifier.islandMainGestures(
                                 cb.currentSettings.enableSwipeActions && !pickerOpenAtStart &&
                                     (stepsActive || com.jero009.essentialisland.model.FIXED_EXPANDED_SWIPE_DOWN_ACTION != SwipeAction.None)
                             } else {
-                                !pillEmpty && !pillGestureTriggered && cb.currentSettings.enablePillSwipeActions &&
+                                !pillFrozen && !pillGestureTriggered && cb.currentSettings.enablePillSwipeActions &&
                                     com.jero009.essentialisland.model.FIXED_PILL_SWIPE_DOWN_ACTION != SwipeAction.None
                             } && sensitivity.isVertical(dragAccumulatorX, dragAccumulatorY)
                             ui.swipeDownPull = if (pullAllowed && stepMode != 1 && stepMode != -1) {
@@ -592,9 +593,9 @@ internal fun Modifier.islandMainGestures(
                                 }
                             } else {
                                 // An empty/idle pill stays rigid: no horizontal follow, no vertical lean, no content
-                                // slide, no arm swell (the gate is SwipeFeel.collapsedPillFrozen, see pillEmpty above).
+                                // slide, no arm swell (the gate is SwipeFeel.collapsedPillFrozen, see pillFrozen above).
                                 // The arming/commit logic below still runs, so configured actions still fire on lift.
-                                if (pillEmpty) {
+                                if (pillFrozen) {
                                     ui.pillDragOffsetX = 0f
                                     ui.dragOffset = 0f
                                     ui.pillContentDragX = 0f
@@ -606,7 +607,7 @@ internal fun Modifier.islandMainGestures(
                                 }
 
                                 val pillHorizontal = sensitivity.isHorizontal(dragAccumulatorX, dragAccumulatorY)
-                                ui.pillContentDragX = if (!pillEmpty && pillHorizontal) {
+                                ui.pillContentDragX = if (!pillFrozen && pillHorizontal) {
                                     softFollow(dragAccumulatorX, PILL_CONTENT_FOLLOW, maxSlidePx)
                                 } else 0f
                                 // A swipe on the pill keeps the secondary cutout's auto-merge timer (and the auto-
@@ -625,8 +626,8 @@ internal fun Modifier.islandMainGestures(
                                         holdJob.cancel()
                                         IslandHaptics.play(context, HapticStrength.fromId(cb.currentSettings.hapticStrength), HapticKind.Merge)
                                         val armed = pillArming.direction != null
-                                        // The arm swell is a visual: the empty pill must not pulse (armed or not).
-                                        if (!pillEmpty) {
+                                        // The arm swell is a visual: the pill must not swell (armed or not).
+                                        if (!pillFrozen) {
                                             scope.launch { ui.pillArm.animateTo(if (armed) 1f else 0f, swipeCalmSpring()) }
                                         }
                                     }
@@ -639,8 +640,8 @@ internal fun Modifier.islandMainGestures(
                             } else {
                                 !pillGestureTriggered && (cb.currentSettings.enablePillSwipeActions || idleWidgetSwipe()) && pillArming.direction != null
                             }
-                            // The dead-zone cue shrinks the island — also a movement the empty pill must not do.
-                            showDeadZone(!pillEmpty && !pillGestureTriggered && deadZoneCue(tapGuard.exceeded, liftFires, stepFollowsFinger(stepMode)))
+                            // The dead-zone cue shrinks the island: also movement the pill must not do.
+                            showDeadZone(!pillFrozen && !pillGestureTriggered && deadZoneCue(tapGuard.exceeded, liftFires, stepFollowsFinger(stepMode)))
                         }
                     }
                 }
@@ -784,7 +785,6 @@ private fun commitPillSwipe(
     // only the widgets asked for the swipe.
     if (!settings.enablePillSwipeActions) return
     if (sideways && swipeChangesCard(action)) {
-        ui.lastCardSwipeMs = System.currentTimeMillis()
         // Swiped left: the old card left to the left, the new one comes from the right (and the other way round).
         ui.pendingEnterSign = if (dragX < 0f) 1 else -1
         scope.launch {
@@ -809,9 +809,6 @@ internal const val EXPANDED_SWIPE_SLIDES_IN = true
 
 /** While a sideways swipe on the collapsed pill moves, the island's timers are restarted at most this often (ms). */
 internal const val PILL_SWIPE_TOUCH_GAP_MS = 250L
-
-/** A card switch this soon after a swipe is the swipe's own (the squash bounce skips it). */
-internal const val SWIPE_SWITCH_BOUNCE_SKIP_MS = 600L
 
 private fun expandedSideAction(settings: com.jero009.essentialisland.data.SmartIslandSettings, dragX: Float): SwipeAction =
     SwipeAction.fromId(if (dragX < 0f) settings.swipeLeftAction else settings.swipeRightAction, SwipeAction.None)
@@ -847,7 +844,6 @@ private fun commitExpandedSwipe(
     if (outcome != SwipeCardOutcome.Stays) {
         ui.pendingCardEnterSign = if (dragX < 0f) 1 else -1
         ui.pendingCardFromKey = notification?.key
-        ui.lastCardSwipeMs = System.currentTimeMillis()
         ui.cardSwipeSnap = true
         // Next / previous event may import from the shade first, so it gets longer to bring a card.
         val waitMs = if (outcome == SwipeCardOutcome.Unknown) CARD_ENTER_WAIT_EVENT_MS else CARD_ENTER_WAIT_MS

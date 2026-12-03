@@ -267,8 +267,7 @@ fun IslandOverlayView(
         screenCenter = screenCenter,
         snapGeometry = pillExit.snapGeometry,
         cardSwitching = { ui.cardSwipeSnap },
-        landscapePillStretch = widgetPill,
-        holdArrivalPulse = holdCutouts
+        landscapePillStretch = widgetPill
     )
     SideEffect {
         pillExit.record(
@@ -332,9 +331,7 @@ fun IslandOverlayView(
     LaunchedEffect(expanded, pickerSideBySide) {
         if (!expanded || pickerSideBySide) cb.currentOnExpandedSurfaceBounds(null)
     }
-    val switchScaleAnim = rememberSwitchScaleAnim(selectedIndex) {
-        System.currentTimeMillis() - ui.lastCardSwipeMs < SWIPE_SWITCH_BOUNCE_SKIP_MS
-    }
+    val switchScaleAnim = rememberSwitchScaleAnim()
     // The collapsed content fades in as the idle cutout grows into the pill when a card arrives.
     val collapsedContentFade = rememberCollapsedContentFade(
         activeNotification,

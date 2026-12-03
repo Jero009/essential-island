@@ -6,30 +6,31 @@
 
 package com.jero009.essentialisland.util
 
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The empty/idle pill must stay completely rigid under swipes (no lean, no stretch, no content slide, no
- * arm swell) — Jernej, after v1.12.x: "the island is bouncy when empty … make it fixed". A pill with
- * content, or the idle-widget pill, keeps its swipe feedback.
+ * Every collapsed pill must stay completely rigid under swipes, empty or with a card or the idle widget on it
+ * (no lean, no stretch, no content slide, no arm swell, no dead-zone cue). Jernej first had the empty pill
+ * frozen (v1.12.x: "the island is bouncy when empty … make it fixed"), then asked for the same with a
+ * notification on it: "i always want it solid". A swipe still arms and fires its configured action on lift;
+ * nothing visual moves.
  */
 class SwipeFeelTest {
 
     @Test
-    fun anEmptyPillWithNoWidgetIsFrozen() {
+    fun thePillIsFrozenEmpty() {
         assertTrue(SwipeFeel.collapsedPillFrozen(hasCards = false, widgetOnPill = false))
     }
 
     @Test
-    fun aPillWithCardsKeepsItsSwipeFeedback() {
-        assertFalse(SwipeFeel.collapsedPillFrozen(hasCards = true, widgetOnPill = false))
+    fun thePillIsFrozenWithCards() {
+        assertTrue(SwipeFeel.collapsedPillFrozen(hasCards = true, widgetOnPill = false))
     }
 
     @Test
-    fun anIdleWidgetPillKeepsItsSwipeFeedback() {
-        assertFalse(SwipeFeel.collapsedPillFrozen(hasCards = false, widgetOnPill = true))
-        assertFalse(SwipeFeel.collapsedPillFrozen(hasCards = true, widgetOnPill = true))
+    fun thePillIsFrozenWithTheIdleWidget() {
+        assertTrue(SwipeFeel.collapsedPillFrozen(hasCards = false, widgetOnPill = true))
+        assertTrue(SwipeFeel.collapsedPillFrozen(hasCards = true, widgetOnPill = true))
     }
 }

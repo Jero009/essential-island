@@ -7,48 +7,15 @@
 
 package com.jero009.essentialisland.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 
 /**
- * The small squash-and-bounce when the user switches between cards (not when a swipe's own slide did it, see
- * [skipBounce]); the pill and the cutouts multiply it into their scale.
+ * The card-switch squash is retired: the pill and the cutouts stay solid while the selected card changes
+ * (Jernej: "i always want it solid"). The Animatable stays because the render paths multiply its value into
+ * their scale; it simply never leaves 1f.
  */
 @Composable
-internal fun rememberSwitchScaleAnim(selectedIndex: Int, skipBounce: () -> Boolean = { false }): androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
-    val switchScaleAnim = remember { androidx.compose.animation.core.Animatable(1f) }
-    var isInitialComposition by remember { mutableStateOf(true) }
-    var lastSelectedIndex by remember { mutableIntStateOf(selectedIndex) }
-    LaunchedEffect(selectedIndex) {
-        if (isInitialComposition) {
-            isInitialComposition = false
-            lastSelectedIndex = selectedIndex
-            return@LaunchedEffect
-        }
-        if (lastSelectedIndex != selectedIndex) {
-            lastSelectedIndex = selectedIndex
-            // A card that slid in from a swipe already has its motion; the squash on top of it only muddies it.
-            if (skipBounce()) return@LaunchedEffect
-            switchScaleAnim.animateTo(
-                targetValue = com.jero009.essentialisland.util.SwipeFeel.SWITCH_SQUASH_SCALE,
-                animationSpec = tween(40, easing = FastOutSlowInEasing)
-            )
-            switchScaleAnim.animateTo(
-                targetValue = 1f,
-                animationSpec = spring(
-                    dampingRatio = com.jero009.essentialisland.util.SwipeFeel.SWITCH_RETURN_DAMPING_RATIO,
-                    stiffness = com.jero009.essentialisland.util.SwipeFeel.SWITCH_RETURN_STIFFNESS
-                )
-            )
-        }
-    }
-    return switchScaleAnim
+internal fun rememberSwitchScaleAnim(): androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
+    return remember { androidx.compose.animation.core.Animatable(1f) }
 }

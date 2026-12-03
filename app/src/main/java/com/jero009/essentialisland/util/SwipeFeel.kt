@@ -31,15 +31,10 @@ object SwipeFeel {
     const val PILL_LEAN_Y_MAX_DP = 6f
 
     /**
-     * True when the collapsed pill has nothing on it (no card and no idle widget) and must stay completely
-     * rigid under swipes: no lean, no stretch, no content slide, no arm swell — the gestures still arm and
-     * fire their configured actions on lift, but nothing visual moves. Jernej: "the island is bouncy when
-     * empty … make it fixed".
+     * The collapsed pill is ALWAYS completely rigid under swipes, empty or with a card or the idle widget on it:
+     * no lean, no stretch, no content slide, no arm swell, no dead-zone cue. The gestures still arm and fire their
+     * configured actions on lift, but nothing visual moves. First the empty pill went rigid (v1.12.x: "the island
+     * is bouncy when empty … make it fixed"); since then every pill is solid (Jernej: "i always want it solid").
      */
-    fun collapsedPillFrozen(hasCards: Boolean, widgetOnPill: Boolean): Boolean = !hasCards && !widgetOnPill
-
-    /** The small squash when a switch puts another card in the island: a shallow dip and an overshoot-free return. */
-    const val SWITCH_SQUASH_SCALE = 0.96f
-    const val SWITCH_RETURN_DAMPING_RATIO = 1f
-    const val SWITCH_RETURN_STIFFNESS = 600f
+    fun collapsedPillFrozen(hasCards: Boolean, widgetOnPill: Boolean): Boolean = true
 }

@@ -132,8 +132,6 @@ internal class IslandInteractionState {
      * flash at the old offset.
      */
     var pendingCardFromKey: String? = null
-    /** When the last swipe switched a card (pill or expanded). The squash bounce skips switches the swipe's own slide already shows. */
-    var lastCardSwipeMs: Long = 0L
     /** Largest sideways slide (px) of the expanded card; set at the start of every touch. */
     var cardSlideMaxPx by mutableFloatStateOf(0f)
     /** The ease-back and the "no card came" timer of the last expanded swipe; a new touch cancels them. */
