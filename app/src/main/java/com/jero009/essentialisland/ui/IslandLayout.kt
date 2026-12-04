@@ -125,6 +125,8 @@ internal fun CollapsedContentLayer(
     animSpeed: com.jero009.essentialisland.util.AnimationSpeed,
     /** The idle widgets are held off the pill (see [com.jero009.essentialisland.model.IdleWidgetOff]). */
     idleSuppressed: Boolean = false,
+    /** The camera hole in this pill's coordinates; the content slots stay clear of it (null = none). */
+    cutoutClearance: com.jero009.essentialisland.util.PillCutoutClearance? = null,
     modifier: Modifier = Modifier
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -198,7 +200,8 @@ internal fun CollapsedContentLayer(
             notification = fade.notification,
             collapsedAlpha = layout.collapsedAlpha,
             settings = settings,
-            idleWidget = idleFrame
+            idleWidget = idleFrame,
+            cutoutClearance = cutoutClearance
         )
     }
 }
@@ -354,6 +357,20 @@ internal fun rememberIslandLayout(
         compactGapDp = COMPACT_INDICATOR_GAP_DP,
         isLandscape = isLandscape
     )
+    // The camera hole punches through the top of the screen right where the expanded card anchors:
+    // the card's content region starts below the hole's bottom edge (hole top+height are screen dp;
+    // the overlay window sits at the pill's Y offset in portrait). Portrait only — the landscape
+    // card is centred and never crosses the side-mounted hole, and notch mode has no hole of its
+    // own (areaFor returns null there).
+    val cutoutArea = rememberCameraCutoutArea(settings, isLandscape)
+    val cutoutClearedTopOffset = if (!isLandscape && cutoutArea != null) {
+        com.jero009.essentialisland.util.CutoutClearanceRules.expandedTopBelowCutout(
+            baseTopDp = baseExpandedTopOffset,
+            holeBottomWindowDp = cutoutArea.topDp - settings.yOffset + cutoutArea.heightDp
+        )
+    } else {
+        baseExpandedTopOffset
+    }
     // Landscape: where the expanded card starts depends on where the collapsed pill sits.
     // - Pill in a corner (clear of the card): the card moves up to a small gap from the screen edge.
     // - Pill in the middle (it would sit on the card): the card moves down to just below the pill.
@@ -379,7 +396,7 @@ internal fun rememberIslandLayout(
             expandedHeightDp = expandedHeight.value
         ).dp
     } else {
-        baseExpandedTopOffset.dp
+        cutoutClearedTopOffset.dp
     }
     // The shortcuts window in landscape is the collapsed cutout grown (it has no cards, so no corner pill stays
     // beside it), and there is no camera strip to clear as in portrait: it sits just under the top edge instead of

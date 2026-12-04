@@ -68,8 +68,13 @@ enum class ModeCardAction { Post, Remove, Keep }
  * off-on-off-on flutter never flickers the card away and back — the coalescing rule — and removes
  * it once the off state has really settled. A mode that stays as it was decides [ModeCardAction.Keep]
  * (the caller may still refresh the card's content).
+ *
+ * [instantOff] drops the settle window for removals: the card goes the moment the mode turns off.
+ * Used by the vibration card — a ringer that leaves VIBRATE must clear the card at once (the
+ * broadcast and poll path re-post instantly, so a settle delay only ever delayed the removal).
  */
 class ModeCardDecider(
+    private val instantOff: Boolean = false,
     private val clock: () -> Long = { System.currentTimeMillis() }
 ) {
     private var active: Boolean? = null
@@ -89,13 +94,15 @@ class ModeCardDecider(
                 else -> ModeCardAction.Post
             }
             previous == true -> {
-                // Just went off: hold the card through the settle window, then remove it.
+                // Just went off: instant-off modes remove at once; the rest hold the card through
+                // the settle window and remove it afterwards.
+                if (instantOff) return ModeCardAction.Remove
                 wentOffAtMs = now
                 ModeCardAction.Keep
             }
             previous == false -> {
                 // Off and was already off: remove only once the settle window has passed.
-                if (now - wentOffAtMs >= ModeCardRules.HIDE_SETTLE_MS) ModeCardAction.Remove else ModeCardAction.Keep
+                if (instantOff || now - wentOffAtMs >= ModeCardRules.HIDE_SETTLE_MS) ModeCardAction.Remove else ModeCardAction.Keep
             }
             else -> {
                 // First read is off: nothing to show (a stale card from before the restart still goes).

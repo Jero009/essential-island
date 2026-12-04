@@ -14,6 +14,8 @@ import com.jero009.essentialisland.ui.components.BatteryGlyphBar
 import com.jero009.essentialisland.ui.components.BatteryGlyphStripRules
 import com.jero009.essentialisland.ui.components.DeviceBatteryLevel
 import com.jero009.essentialisland.ui.components.batteryVisualColor
+import com.jero009.essentialisland.util.PillCutoutClearance
+import kotlin.math.roundToInt
 import com.jero009.essentialisland.ui.components.rememberBatteryPulse
 import com.jero009.essentialisland.ui.components.BatteryVisual
 import com.jero009.essentialisland.ui.components.resolveBatteryVisual
@@ -98,7 +100,14 @@ fun IslandCollapsedContent(
     settings: SmartIslandSettings,
     modifier: Modifier = Modifier,
     /** The idle widget to draw while no card is on the island (mode Empty); null = nothing. See ui/IdleWidgets.kt. */
-    idleWidget: IdleWidgetFrame? = null
+    idleWidget: IdleWidgetFrame? = null,
+    /**
+     * The camera hole mapped into this pill's own coordinates (null = no cutout / not the primary
+     * pill). When set, the two content slots are clamped around the hole: a slot whose content is
+     * wider than its side segment moves to the opposite side of the pill from the cutout instead of
+     * crossing it — the pill's inline text never sits under the physical camera hole.
+     */
+    cutoutClearance: com.jero009.essentialisland.util.PillCutoutClearance? = null
 ) {
     val density = LocalDensity.current
     val maxTranslationPx = with(density) { COLLAPSED_TRANSLATION_MAX_DP.toPx() }
@@ -116,6 +125,7 @@ fun IslandCollapsedContent(
                 },
             contentAlignment = Alignment.Center
         ) {
+            CutoutSafeSlot(cutoutClearance, rightSide = false) {
             when (mode) {
                 IslandMode.Notification -> NotificationGlyph(notification = notification, settings = settings)
                 IslandMode.IncomingCall -> {
@@ -227,6 +237,7 @@ fun IslandCollapsedContent(
                 }
                 IslandMode.Empty -> IdleWidgetSlot(idleWidget, right = false)
             }
+            }
         }
 
         Row(
@@ -239,6 +250,7 @@ fun IslandCollapsedContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
         Box(contentAlignment = Alignment.Center) {
+            CutoutSafeSlot(cutoutClearance, rightSide = true) {
             when (mode) {
                 IslandMode.Notification -> {
                     Box(
@@ -275,7 +287,8 @@ fun IslandCollapsedContent(
                             notification?.title,
                             pctText.replace("%", "").toFloatOrNull() ?: 50f
                         ),
-                        LocalIslandPalette.current.readableCardColor(settings.batteryColor)
+                        LocalIslandPalette.current.readableCardColor(settings.batteryColor),
+                        signal = LocalIslandPalette.current.danger
                     )
                     Text(
                         text = pctText,
@@ -318,6 +331,7 @@ fun IslandCollapsedContent(
                     StopwatchTimer(notification = notification, color = LocalIslandPalette.current.readableCardColor(settings.stopwatchColor))
                 }
                 IslandMode.Empty -> IdleWidgetSlot(idleWidget, right = true)
+            }
             }
         }
         }
@@ -1241,3 +1255,43 @@ fun BluetoothCollapsedRight(
 private val COLLAPSED_TRANSLATION_MAX_DP = 32.dp
 private const val LEFT_SLOT_PADDING_START_DP = 8
 private const val RIGHT_SLOT_PADDING_END_DP = 12
+
+/**
+ * Keeps one pill content slot clear of the camera hole: the node is as wide as its safe side
+ * segment (hole edge minus the content gap), and content wider than that segment is placed on the
+ * opposite side of the hole instead of crossing it. A null clearance (no cutout, not the primary
+ * pill, or the hole above / below the pill band) measures and places exactly as before.
+ */
+@Composable
+private fun CutoutSafeSlot(
+    clearance: PillCutoutClearance?,
+    rightSide: Boolean,
+    content: @Composable () -> Unit
+) {
+    androidx.compose.ui.layout.Layout(content = { content() }) { measurables, constraints ->
+        val placeable = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val natural = placeable.width.toFloat()
+        val active = clearance != null && clearance.crossesBand
+        val safeWidth = if (!active) {
+            natural
+        } else if (rightSide) {
+            clearance!!.rightSlotWidthDp(natural)
+        } else {
+            clearance!!.leftSlotWidthDp(natural)
+        }
+        val nodeWidth = safeWidth.roundToInt().coerceIn(0, constraints.maxWidth)
+        val childX = if (!active) {
+            0f
+        } else if (rightSide) {
+            // The node hugs the pill's right padding, so its left edge is pillWidth - endPad - width.
+            clearance.rightContentLeftX(natural) -
+                (clearance.pillWidthDp - PillCutoutClearance.SLOT_END_PADDING_DP - nodeWidth)
+        } else {
+            // The node hugs the pill's left padding.
+            clearance.leftContentX(natural) - PillCutoutClearance.SLOT_START_PADDING_DP
+        }
+        layout(nodeWidth, placeable.height) {
+            placeable.placeRelative(childX.roundToInt(), 0)
+        }
+    }
+}

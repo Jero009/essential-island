@@ -32,9 +32,11 @@ fun SmartIslandSettings.forOrientation(
     state: OrientationState,
     hasContent: Boolean = false,
     /** A card is on the island (the pill may also be on it only to carry the idle widgets: [hasContent] without cards). */
-    hasCards: Boolean = hasContent
+    hasCards: Boolean = hasContent,
+    /** Portrait camera-hole width in dp ([CameraCutoutDetector.areaFor]); the content pill never covers it with slots. */
+    portraitCutoutHoleWidthDp: Float? = null
 ): SmartIslandSettings {
-    if (!state.isLandscape) return if (hasContent) withContentPillWidth(state.screenWidthDp) else this
+    if (!state.isLandscape) return if (hasContent) withContentPillWidth(state.screenWidthDp, portraitCutoutHoleWidthDp) else this
 
     val base = copy(
         disabledEvents = disabledEventsLandscape,
@@ -110,11 +112,18 @@ fun SmartIslandSettings.forOrientation(
 
 /**
  * Portrait collapsed cutout with a card on it: the idle width stretched to
- * [SmartIslandSettings.contentPillWidthPercent], unless "same as idle" is on.
+ * [SmartIslandSettings.contentPillWidthPercent], unless "same as idle" is on — and never so narrow
+ * that the content slots beside the camera hole run over it
+ * ([com.jero009.essentialisland.util.CutoutClearanceRules] floor; the floor can only widen).
  */
-fun SmartIslandSettings.withContentPillWidth(screenWidthDp: Float): SmartIslandSettings {
+fun SmartIslandSettings.withContentPillWidth(screenWidthDp: Float, cutoutHoleWidthDp: Float? = null): SmartIslandSettings {
     val stretched = contentPillWidthDp(screenWidthDp)
-    return if (stretched == width) this else copy(width = stretched)
+    val floored = com.jero009.essentialisland.util.CutoutClearanceRules.contentPillWidthWithCutout(
+        wantedWidthDp = stretched,
+        holeWidthDp = cutoutHoleWidthDp?.takeIf { !enableNotchMode },
+        maxWidthDp = SmartIslandSettings.MAX_WIDTH
+    )
+    return if (floored == width) this else copy(width = floored)
 }
 
 fun SmartIslandSettings.contentPillWidthDp(screenWidthDp: Float): Float {

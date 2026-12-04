@@ -8,6 +8,9 @@ package com.jero009.essentialisland.ui
 
 import androidx.compose.ui.graphics.Color
 import com.jero009.essentialisland.ui.expanded.IslandPalette
+import com.jero009.essentialisland.ui.theme.DIM_FRACTION
+import com.jero009.essentialisland.ui.theme.PRESSED_FRACTION
+import com.jero009.essentialisland.ui.theme.darken
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -121,6 +124,61 @@ class IslandPaletteReadabilityTest {
             // The action chip pair.
             assertReadable("chipText/chipFill", p.chipText, p.chipFill)
         }
+    }
+
+    // --- The Nothing-spec accent roles (ui/theme/NothingColorTokens): every new coloured element
+    // --- sweeps both looks against the surface it composes on (the standing rule).
+
+    @Test
+    fun signalAccentReadsOnBothLookSurfaces() {
+        // The signal red is the low-battery / error / destructive accent; it composes directly on
+        // the card surface and as the glyph strip's low segment, in both looks.
+        listOf(dark, light).forEach { p ->
+            assertReadable("signal/surface", p.danger, p.surface)
+            assertReadable("error/surface", Color(p.roles.forLook(p.isLight).error), p.surface)
+        }
+    }
+
+    @Test
+    fun roleEncodingsReadOnBothLookSurfaces() {
+        // Data, positive and goal are data encodings; on the pale look they resolve to the spec's
+        // darkened twins so they never wash out. Each is guarded like a stored colour, so even a
+        // deliberately unreadable user pick draws as ink.
+        listOf(dark, light).forEach { p ->
+            assertReadable("success/surface", p.success, p.surface)
+            assertReadable("goal/surface", Color(p.roles.forLook(p.isLight).goal), p.surface)
+            assertReadable("data/surface", Color(p.roles.forLook(p.isLight).data), p.surface)
+        }
+    }
+
+    @Test
+    fun signalRampStepsReadOnBothLookSurfaces() {
+        // The dim / pressed ramp steps (used by the glyph strip's unlit red segment and press
+        // states) darken, never lighten, and still read against the surface.
+        listOf(dark, light).forEach { p ->
+            val signal = p.roles.forLook(p.isLight).signal
+            val dim = Color(darken(signal, DIM_FRACTION))
+            val pressed = Color(darken(signal, PRESSED_FRACTION))
+            assertTrue("press darkens", pressed.toArgbLong() < signal)
+            assertTrue("dim darkens", dim.toArgbLong() < signal)
+            assertReadable("signalDim/surface", dim, p.surface)
+            assertReadable("signalPressed/surface", pressed, p.surface)
+        }
+    }
+
+    @Test
+    fun unreadableUserRolePicksFallBackToInk() {
+        // A user pick that would go unreadable on a look's surface renders as ink (the readableCardColor
+        // guard inside the danger / success tokens): near-black on the dark look, near-surface pale on light.
+        listOf(dark, light).forEach { p ->
+            val unreadable = if (p.isLight) 0xFFF1F1F1L else 0xFF141414L
+            val guarded = IslandPalette.of(p.isLight, p.roles.copy(signal = unreadable))
+            assertEquals(p.accentCyan, guarded.danger)
+        }
+        // Positive on the dark look (the light look darkens custom picks first, so the guard reads
+        // the resolved value there).
+        val darkGuarded = IslandPalette.of(false, dark.roles.copy(positive = 0xFF141414L))
+        assertEquals(dark.accentCyan, darkGuarded.success)
     }
 
 

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.BluetoothConnected
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.PushPin
@@ -534,6 +535,16 @@ fun NotificationsAndPrivacySection(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                     }
                 }
+
+                ToggleRowItem(
+                    searchKey = "np.call_cards",
+                    title = stringResource(R.string.toggle_call_cards_title),
+                    subtitle = stringResource(R.string.toggle_call_cards_desc),
+                    icon = Icons.Rounded.Call,
+                    checked = settings.callCardEnabled,
+                    onCheckedChange = { scope.launch { repository.setCallCardEnabled(it) } }
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
 
                 ToggleRowItem(
                     searchKey = "np.hide_when_idle",

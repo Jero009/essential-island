@@ -789,6 +789,14 @@ class SmartIslandOverlayService : AccessibilityService() {
         lastConfigOrientation = resources.configuration.orientation
         refreshOrientation()
         registerRotationListener()
+        // The detected camera-hole width feeds the collapsed pill's content-width floor
+        // (CutoutClearanceRules): with a card on it, the pill never narrows over the hole.
+        viewModel.portraitCutoutHoleWidthDp.value =
+            com.jero009.essentialisland.util.CameraCutoutDetector.areaFor(
+                viewModel.settingsSnapshot(),
+                detectedCutout(),
+                isLandscape = false
+            )?.widthDp
         
         systemEventReceiver = SystemEventReceiver(
             notificationRepository,

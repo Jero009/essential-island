@@ -232,6 +232,15 @@
     <string name="color_timer_countdown_desc">Countdown ring, hourglass glyph and timer digits</string>
     <string name="color_stopwatch_laps">Stopwatch &amp; Laps</string>
     <string name="color_stopwatch_laps_desc">Rotating stopwatch icon and elapsed time timer</string>
+    <string name="accent_roles_title">Accent Colours (Nothing Spec)</string>
+    <string name="accent_roles_desc">The signal red alarms only (low battery, errors, destructive); the other roles encode data, never chrome</string>
+    <string name="accent_role_signal">Signal (alarm red)</string>
+    <string name="accent_role_data">Data encoding</string>
+    <string name="accent_role_positive">Positive</string>
+    <string name="accent_role_goal">Goal</string>
+    <string name="accent_role_error">Error (print red)</string>
+    <string name="accent_roles_reset">Reset to Nothing defaults</string>
+    <string name="accent_roles_reset_desc">Puts all five roles back on the Nothing OS design-spec values</string>
     <string name="color_pill_background">Pill Background Color</string>
     <string name="color_pill_background_desc">Base background color of the Essential Island container</string>
     <string name="color_hex_input">Hex Color Code</string>
@@ -356,6 +365,8 @@
     <string name="toggle_mirror_only_desc">Show notification only in Essential Island and hide from default notification shade</string>
     <string name="toggle_keep_silent_copy_title">Keep Silent Copy in System Shade</string>
     <string name="toggle_keep_silent_copy_desc">Keep a silent copy of island-only notifications in the system panel: still listed there, but never heads-up, sound or vibration. Copies stay until you swipe them away; at most the 10 newest per app are kept.</string>
+    <string name="toggle_call_cards_title">Call Cards</string>
+    <string name="toggle_call_cards_desc">Show island cards for incoming and ongoing calls. Off by default: the phone\'s own in-call UI handles calls, and the island stays out of the way.</string>
     <string name="toggle_auto_hide_idle_title">Auto-Hide Pill When Idle</string>
     <string name="toggle_auto_hide_idle_desc">Hide the pill completely when there are no active alerts, music, or dynamic events</string>
     <string name="toggle_auto_hide_pill_title">Auto-Hide Pill After Inactivity</string>

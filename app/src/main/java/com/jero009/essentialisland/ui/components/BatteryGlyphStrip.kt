@@ -17,8 +17,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.jero009.essentialisland.ui.theme.DIM_FRACTION
+import com.jero009.essentialisland.ui.theme.NothingSpec
+import com.jero009.essentialisland.ui.theme.darken
 import kotlin.math.roundToInt
 
 /**
@@ -79,17 +83,18 @@ object BatteryGlyphStripRules {
 
 /**
  * The colour of one segment. The lit cells follow the Nothing monochrome ink (white on dark, black
- * on light — the reference strip's "bright white with a bloom"); the low accent is the palette's
- * danger red in both looks. The user's battery colour is not used here: the glyph strip is the
- * monochrome light strip, like the reference.
+ * on light — the reference strip's "bright white with a bloom"); the low accent is the SIGNAL role
+ * (Nothing red by default, ui/theme/NothingColorTokens) in both looks — the spec's low-battery
+ * threshold signal. The user's battery colour is not used here: the glyph strip is the light
+ * strip, like the reference.
  */
-fun batterySegmentColor(kind: BatterySegmentKind, isLight: Boolean): Color = when (kind) {
+fun batterySegmentColor(kind: BatterySegmentKind, isLight: Boolean, signal: Color = Color(NothingSpec.SIGNAL_RED)): Color = when (kind) {
     BatterySegmentKind.Lit -> if (isLight) Color(0xFF0A0A0A) else Color.White
     BatterySegmentKind.Unlit -> if (isLight) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.20f)
-    // Monochrome (Jernej, 2026-12): the low-battery accent is ink at the lit/dim strengths, not red.
-    BatterySegmentKind.Red -> if (isLight) Color(0xFF0A0A0A) else Color.White
-    BatterySegmentKind.RedDim ->
-        (if (isLight) Color(0xFF0A0A0A) else Color.White).copy(alpha = 0.40f)
+    // The spec's signal accent on the leading low segment; the dim twin is the ramp's darkened
+    // step (press darkens, never lightens) so the unlit red still reads as red, not grey.
+    BatterySegmentKind.Red -> signal
+    BatterySegmentKind.RedDim -> Color(darken(signal.toArgb().toLong() and 0xFFFFFFFFL, DIM_FRACTION))
 }
 
 /**
@@ -129,13 +134,15 @@ fun BatteryGlyphStrip(
     val kinds = remember(progress, isLow, segments) {
         BatteryGlyphStripRules.segmentStates(progress, isLow, segments)
     }
+    // The signal role (Nothing red by default) resolved for the look this strip draws in.
+    val signal = Color(com.jero009.essentialisland.ui.expanded.LocalIslandPalette.current.roles.forLook(isLight).signal)
     Canvas(modifier = modifier.height(height)) {
         val gapPx = gap.toPx()
         val segmentWidth = (size.width - gapPx * (segments - 1)) / segments
         val corner = CornerRadius(minOf(size.height, 2.4.dp.toPx()) / 2f)
         kinds.forEachIndexed { slot, kind ->
             val left = slot * (segmentWidth + gapPx)
-            val color = batterySegmentColor(kind, isLight)
+            val color = batterySegmentColor(kind, isLight, signal)
             if (kind == BatterySegmentKind.Lit || kind == BatterySegmentKind.Red) {
                 // The bloom: two soft, larger copies of the segment under the crisp cell — the glow
                 // that bleeds around the lit strip in the reference. Layers, not a blur, so the draw
@@ -183,6 +190,7 @@ fun BatteryGlyphBar(
     val kinds = remember(progress, isLow, segments) {
         BatteryGlyphStripRules.segmentStates(progress, isLow, segments)
     }
+    val signal = Color(com.jero009.essentialisland.ui.expanded.LocalIslandPalette.current.roles.forLook(isLight).signal)
     Canvas(modifier = modifier.size(width, height)) {
         val gapPx = gap.toPx()
         val segmentWidth = (size.width - gapPx * (segments - 1)) / segments
@@ -191,7 +199,7 @@ fun BatteryGlyphBar(
         kinds.forEachIndexed { slot, kind ->
             val left = slot * (segmentWidth + gapPx)
             drawRoundRect(
-                color = batterySegmentColor(kind, isLight),
+                color = batterySegmentColor(kind, isLight, signal),
                 topLeft = Offset(left, 0f),
                 size = Size(segmentWidth, size.height),
                 cornerRadius = corner

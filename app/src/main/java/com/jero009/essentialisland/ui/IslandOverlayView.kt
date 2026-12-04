@@ -468,6 +468,13 @@ fun IslandOverlayView(
                     ui = ui,
                     animSpeed = settings.animationSpeed(isLandscape),
                     idleSuppressed = idleWidgetsSuppressed || tickPillHold,
+                    cutoutClearance = com.jero009.essentialisland.util.PillCutoutClearance.of(
+                        area = rememberCameraCutoutArea(settings, isLandscape),
+                        pillWidthDp = layout.width.value,
+                        pillHeightDp = settings.height,
+                        pillCentreXDp = settings.xOffset,
+                        pillTopDp = settings.yOffset
+                    ),
                     modifier = Modifier.align(Alignment.TopCenter).then(pillContentFade)
                 )
                 // The clock widget's tick on the full hour, over whatever the pill shows (also while the idle widgets

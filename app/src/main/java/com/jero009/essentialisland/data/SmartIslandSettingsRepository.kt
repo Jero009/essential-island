@@ -77,6 +77,12 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val ShowNotificationActions = booleanPreferencesKey("show_notification_actions")
         val HideFromNotificationShade = booleanPreferencesKey("hide_from_notification_shade")
         val KeepSilentCopyInShade = booleanPreferencesKey("keep_silent_copy_in_shade")
+        val CallCardEnabled = booleanPreferencesKey("call_card_enabled")
+        val AccentSignalColor = stringPreferencesKey("accent_signal_color")
+        val AccentDataColor = stringPreferencesKey("accent_data_color")
+        val AccentPositiveColor = stringPreferencesKey("accent_positive_color")
+        val AccentGoalColor = stringPreferencesKey("accent_goal_color")
+        val AccentErrorColor = stringPreferencesKey("accent_error_color")
         val LiveActivitiesEnabled = booleanPreferencesKey("live_activities_enabled")
         val NavigationEnabled = booleanPreferencesKey("navigation_enabled")
         val DisabledNotificationPackages = stringSetPreferencesKey("disabled_notification_packages")
@@ -394,6 +400,13 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     ?: defaults.hideFromNotificationShade,
                 keepSilentCopyInShade = prefs[Keys.KeepSilentCopyInShade]
                     ?: defaults.keepSilentCopyInShade,
+                callCardEnabled = prefs[Keys.CallCardEnabled]
+                    ?: defaults.callCardEnabled,
+                accentSignalColor = prefs[Keys.AccentSignalColor] ?: defaults.accentSignalColor,
+                accentDataColor = prefs[Keys.AccentDataColor] ?: defaults.accentDataColor,
+                accentPositiveColor = prefs[Keys.AccentPositiveColor] ?: defaults.accentPositiveColor,
+                accentGoalColor = prefs[Keys.AccentGoalColor] ?: defaults.accentGoalColor,
+                accentErrorColor = prefs[Keys.AccentErrorColor] ?: defaults.accentErrorColor,
                 liveActivitiesEnabled = prefs[Keys.LiveActivitiesEnabled]
                     ?: defaults.liveActivitiesEnabled,
                 navigationEnabled = prefs[Keys.NavigationEnabled]
@@ -905,6 +918,21 @@ class SmartIslandSettingsRepository(private val context: Context) {
 
     suspend fun setKeepSilentCopyInShade(value: Boolean) = editSafely {
         it[Keys.KeepSilentCopyInShade] = value
+    }
+    suspend fun setCallCardEnabled(value: Boolean) = editSafely {
+        it[Keys.CallCardEnabled] = value
+    }
+    suspend fun setAccentSignalColor(value: String) = editSafely { it[Keys.AccentSignalColor] = value }
+    suspend fun setAccentDataColor(value: String) = editSafely { it[Keys.AccentDataColor] = value }
+    suspend fun setAccentPositiveColor(value: String) = editSafely { it[Keys.AccentPositiveColor] = value }
+    suspend fun setAccentGoalColor(value: String) = editSafely { it[Keys.AccentGoalColor] = value }
+    suspend fun setAccentErrorColor(value: String) = editSafely { it[Keys.AccentErrorColor] = value }
+    suspend fun resetAccentColors() = editSafely {
+        it[Keys.AccentSignalColor] = SmartIslandSettings.Default.accentSignalColor
+        it[Keys.AccentDataColor] = SmartIslandSettings.Default.accentDataColor
+        it[Keys.AccentPositiveColor] = SmartIslandSettings.Default.accentPositiveColor
+        it[Keys.AccentGoalColor] = SmartIslandSettings.Default.accentGoalColor
+        it[Keys.AccentErrorColor] = SmartIslandSettings.Default.accentErrorColor
     }
     suspend fun setDisabledNotificationPackages(value: Set<String>) = editSafely {
         it[Keys.DisabledNotificationPackages] = value
@@ -1507,6 +1535,12 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.ShowNotificationActions] = settings.showNotificationActions
         prefs[Keys.HideFromNotificationShade] = settings.hideFromNotificationShade
         prefs[Keys.KeepSilentCopyInShade] = settings.keepSilentCopyInShade
+        prefs[Keys.CallCardEnabled] = settings.callCardEnabled
+        prefs[Keys.AccentSignalColor] = settings.accentSignalColor
+        prefs[Keys.AccentDataColor] = settings.accentDataColor
+        prefs[Keys.AccentPositiveColor] = settings.accentPositiveColor
+        prefs[Keys.AccentGoalColor] = settings.accentGoalColor
+        prefs[Keys.AccentErrorColor] = settings.accentErrorColor
         prefs[Keys.LiveActivitiesEnabled] = settings.liveActivitiesEnabled
         prefs[Keys.NavigationEnabled] = settings.navigationEnabled
         prefs[Keys.DisabledNotificationPackages] = settings.disabledNotificationPackages

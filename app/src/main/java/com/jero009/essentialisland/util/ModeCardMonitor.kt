@@ -51,7 +51,9 @@ class ModeCardMonitor(
     private var receiver: BroadcastReceiver? = null
     private var ringerObserver: android.database.ContentObserver? = null
 
-    private val vibrationDecider = ModeCardDecider()
+    // Vibration removes INSTANTLY when the ringer leaves VIBRATE (ringer-mode broadcast / observer
+    // / poll all tick at once, so no settle window is needed); DND keeps the coalescing settle.
+    private val vibrationDecider = ModeCardDecider(instantOff = true)
     private val dndDecider = ModeCardDecider()
 
     fun start() {

@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.jero009.essentialisland.ui.theme.NothingSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
@@ -69,11 +70,12 @@ fun resolveBatteryVisual(category: String?, title: String?, pct: Float): Battery
 }
 
 /**
- * The card colour for a battery state. Monochrome (Jernej, 2026-12): every state draws the user's colour and the
- * state itself is told by the icon and the pulse, not by a hue. The [visual] parameter stays so a state can be given
- * its own colour back with one `when` branch.
+ * The card colour for a battery state. The LOW state is the spec's SIGNAL accent (Nothing red by
+ * default — colour as alarm on the low-battery threshold); every other state draws the user's
+ * colour and the state itself is told by the icon and the pulse, not by a hue.
  */
-fun batteryVisualColor(visual: BatteryVisual, userColor: Color): Color = vivid(userColor)
+fun batteryVisualColor(visual: BatteryVisual, userColor: Color, signal: Color = Color(NothingSpec.SIGNAL_RED)): Color =
+    if (visual == BatteryVisual.Low) signal else vivid(userColor)
 
 /** [color] with its hue kept, a touch more saturated and brightness raised to at least [minValue] (HSV). Alpha is kept. */
 fun vivid(color: Color, minValue: Float = 0.96f): Color {

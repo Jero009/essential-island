@@ -65,6 +65,23 @@ data class SmartIslandSettings(
      * When off, suppressing an island-only notification leaves no trace, exactly as before.
      */
     val keepSilentCopyInShade: Boolean = true,
+    /**
+     * Master switch for the island's call cards (system call notifications and the VoIP path).
+     * Default OFF: the phone's own in-call UI handles calls, and the island card interfered with
+     * it. When off, calls never produce a card and a live one is removed the moment this flips off.
+     */
+    val callCardEnabled: Boolean = false,
+    /**
+     * The Nothing-spec accent roles, user-changeable hex strings ("#RRGGBB"). Defaults are the
+     * spec values; parsing falls back per-field (see ui/theme/AccentRoles.parseHex). Signal = red
+     * (alarm), data = yellow (data encoding), positive/goal = the data encodings, error = the
+     * separate semantic print red.
+     */
+    val accentSignalColor: String = com.jero009.essentialisland.ui.theme.NothingSpec.SIGNAL_DEFAULT_HEX,
+    val accentDataColor: String = com.jero009.essentialisland.ui.theme.NothingSpec.DATA_DEFAULT_HEX,
+    val accentPositiveColor: String = com.jero009.essentialisland.ui.theme.NothingSpec.POSITIVE_DEFAULT_HEX,
+    val accentGoalColor: String = com.jero009.essentialisland.ui.theme.NothingSpec.GOAL_DEFAULT_HEX,
+    val accentErrorColor: String = com.jero009.essentialisland.ui.theme.NothingSpec.ERROR_DEFAULT_HEX,
     val liveActivitiesEnabled: Boolean = true,
     val navigationEnabled: Boolean = true,
     val disabledNotificationPackages: Set<String> = emptySet(),
@@ -480,6 +497,12 @@ data class SmartIslandSettings(
         settingsObj.put("showNotificationActions", showNotificationActions)
         settingsObj.put("hideFromNotificationShade", hideFromNotificationShade)
         settingsObj.put("keepSilentCopyInShade", keepSilentCopyInShade)
+        settingsObj.put("callCardEnabled", callCardEnabled)
+        settingsObj.put("accentSignalColor", accentSignalColor)
+        settingsObj.put("accentDataColor", accentDataColor)
+        settingsObj.put("accentPositiveColor", accentPositiveColor)
+        settingsObj.put("accentGoalColor", accentGoalColor)
+        settingsObj.put("accentErrorColor", accentErrorColor)
         settingsObj.put("liveActivitiesEnabled", liveActivitiesEnabled)
         settingsObj.put("navigationEnabled", navigationEnabled)
 
@@ -906,6 +929,13 @@ data class SmartIslandSettings(
                 } else default
             }
 
+            /** A "#RRGGBB" accent-role string; a missing or unparsable value keeps the spec default. */
+            fun safeColorHex(key: String, default: String): String {
+                val raw = obj.optString(key, default)
+                return com.jero009.essentialisland.ui.theme.AccentRoles.parseHex(raw, -1L)
+                    .let { if (it == -1L) default else "#" + java.lang.Long.toHexString(it and 0xFFFFFFL).uppercase().padStart(6, '0') }
+            }
+
             fun safeStringSet(key: String, default: Set<String>, maxItems: Int = Int.MAX_VALUE): Set<String> {
                 val arr = obj.optJSONArray(key) ?: return default
                 val result = mutableSetOf<String>()
@@ -960,6 +990,12 @@ data class SmartIslandSettings(
                 showNotificationActions = obj.optBoolean("showNotificationActions", defaults.showNotificationActions),
                 hideFromNotificationShade = obj.optBoolean("hideFromNotificationShade", defaults.hideFromNotificationShade),
                 keepSilentCopyInShade = obj.optBoolean("keepSilentCopyInShade", defaults.keepSilentCopyInShade),
+                callCardEnabled = obj.optBoolean("callCardEnabled", defaults.callCardEnabled),
+                accentSignalColor = safeColorHex("accentSignalColor", defaults.accentSignalColor),
+                accentDataColor = safeColorHex("accentDataColor", defaults.accentDataColor),
+                accentPositiveColor = safeColorHex("accentPositiveColor", defaults.accentPositiveColor),
+                accentGoalColor = safeColorHex("accentGoalColor", defaults.accentGoalColor),
+                accentErrorColor = safeColorHex("accentErrorColor", defaults.accentErrorColor),
                 liveActivitiesEnabled = obj.optBoolean("liveActivitiesEnabled", defaults.liveActivitiesEnabled),
                 navigationEnabled = obj.optBoolean("navigationEnabled", defaults.navigationEnabled),
                 disabledNotificationPackages = safeStringSet("disabledNotificationPackages", defaults.disabledNotificationPackages),

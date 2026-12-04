@@ -19,10 +19,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import com.jero009.essentialisland.data.SmartIslandSettings
+import com.jero009.essentialisland.ui.theme.AccentRoles
 
 /** Colours of the expanded island, in two looks. */
 @Immutable
-class IslandPalette private constructor(val isLight: Boolean) {
+class IslandPalette private constructor(val isLight: Boolean, val roles: AccentRoles = AccentRoles.DEFAULTS) {
     /** The island's surface colour in the light look (the dark look draws the pill colour from the settings). */
     val surface: Color = if (isLight) Color(0xFFF1EFF3) else Color.Black
 
@@ -58,11 +59,15 @@ class IslandPalette private constructor(val isLight: Boolean) {
     val callAccept: Color = pick(Color(0xFF10B981), Color(0xFF047857))
     val callDecline: Color = pick(Color(0xFFD71921), Color(0xFFB91C1C))
     /**
-     * The semantic trio is monochrome too (Jernej, 2026-12): the island carries no colour until it is set
-     * explicitly. The tokens stay separate so each can be given its hue back with one line.
+     * The semantic trio carries the Nothing-spec roles (ui/theme/NothingColorTokens): [danger] is
+     * the user's SIGNAL accent (low-battery thresholds, error/destructive — colour as alarm),
+     * [success] the positive data encoding, both resolved per look (light look gets the spec's
+     * darkened data twins). Each is guarded like a stored colour, so a user pick that would go
+     * unreadable on this look's surface draws as ink instead (the standing "no black on black"
+     * rule). [warning] has no spec role and stays ink.
      */
-    val danger: Color = ink()
-    val success: Color = ink()
+    val danger: Color get() = readableCardColor(roles.forLook(isLight).signal)
+    val success: Color get() = readableCardColor(roles.forLook(isLight).positive)
     val warning: Color = ink()
 
     /** The island's ink: white on the dark look, near-black on the light one. */
@@ -107,7 +112,8 @@ class IslandPalette private constructor(val isLight: Boolean) {
         const val MIN_ACCENT_CONTRAST = 3f
         val Dark = IslandPalette(isLight = false)
         val Light = IslandPalette(isLight = true)
-        fun of(light: Boolean): IslandPalette = if (light) Light else Dark
+        fun of(light: Boolean, roles: AccentRoles = AccentRoles.DEFAULTS): IslandPalette =
+            if (light) IslandPalette(isLight = true, roles = roles) else IslandPalette(isLight = false, roles = roles)
     }
 }
 
@@ -144,5 +150,9 @@ fun rememberSystemDark(): Boolean {
 fun rememberIslandPalette(settings: SmartIslandSettings): IslandPalette {
     val systemDark = rememberSystemDark()
     val light = ExpandedThemeRules.isLight(settings.themeMode, systemDark)
-    return remember(light) { IslandPalette.of(light) }
+    val roles = remember(
+        settings.accentSignalColor, settings.accentDataColor, settings.accentPositiveColor,
+        settings.accentGoalColor, settings.accentErrorColor
+    ) { AccentRoles.of(settings) }
+    return remember(light, roles) { IslandPalette.of(light, roles) }
 }

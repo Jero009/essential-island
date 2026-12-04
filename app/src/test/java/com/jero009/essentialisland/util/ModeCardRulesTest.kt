@@ -191,4 +191,45 @@ class ModeCardRulesTest {
         // After a reset the next decision starts from scratch: the card comes back.
         assertEquals(ModeCardAction.Post, decider.decide(active = true, cardShown = false))
     }
+
+    // --- Instant off: the vibration card never holds through the settle window ---
+
+    @Test
+    fun vibrationCardGoesTheInstantTheModeTurnsOff() {
+        var now = 0L
+        val decider = ModeCardDecider(instantOff = true) { now }
+        decider.decide(active = true, cardShown = false)
+        now = 10_000L
+        // Off: removed at once — nowhere near the settle window, and still removed.
+        assertEquals(ModeCardAction.Remove, decider.decide(active = false, cardShown = true))
+        // Off and already off: still Remove (a missed removal is corrected on the next tick).
+        now += 100
+        assertEquals(ModeCardAction.Remove, decider.decide(active = false, cardShown = true))
+    }
+
+    @Test
+    fun instantOffKeepsTheOnBehaviorAndRepostsAfterARemoval() {
+        var now = 0L
+        val decider = ModeCardDecider(instantOff = true) { now }
+        assertEquals(ModeCardAction.Post, decider.decide(active = true, cardShown = false))
+        now += 100
+        assertEquals(ModeCardAction.Keep, decider.decide(active = true, cardShown = true))
+        // Off removes instantly; on again afterwards means a fresh card.
+        now += 100
+        assertEquals(ModeCardAction.Remove, decider.decide(active = false, cardShown = true))
+        now += 100
+        assertEquals(ModeCardAction.Post, decider.decide(active = true, cardShown = false))
+    }
+
+    @Test
+    fun defaultDeciderStillSettlesTheRemoval() {
+        // The DND decider has no instantOff: the settle-window behavior is unchanged.
+        var now = 0L
+        val decider = ModeCardDecider { now }
+        decider.decide(active = true, cardShown = false)
+        now = 10_000L
+        assertEquals(ModeCardAction.Keep, decider.decide(active = false, cardShown = true))
+        now += ModeCardRules.HIDE_SETTLE_MS + 1
+        assertEquals(ModeCardAction.Remove, decider.decide(active = false, cardShown = true))
+    }
 }

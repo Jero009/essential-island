@@ -59,6 +59,14 @@ class IslandViewModel(
     /** Current display orientation; the overlay service keeps this up to date on rotation. */
     val orientation = MutableStateFlow(OrientationState())
 
+    /**
+     * Portrait camera-hole width in dp as detected by the overlay
+     * ([com.jero009.essentialisland.util.CameraCutoutDetector]); null when none was detected or the
+     * device has no cutout. The collapsed pill's with-content width never narrows below a cutout
+     * floor derived from it.
+     */
+    val portraitCutoutHoleWidthDp = MutableStateFlow<Float?>(null)
+
     /** True while the phone is turning and the island is hidden until the new orientation has settled (model/RotationVeil.kt). */
     val rotationVeil = MutableStateFlow(false)
 
@@ -516,10 +524,18 @@ class IslandViewModel(
         settingsRepo.settings,
         orientation,
         visibleNotifications,
-        landscapeWidgetPill
-    ) { raw, state, cards, widgetPill ->
+        landscapeWidgetPill,
+        portraitCutoutHoleWidthDp
+    ) { raw, state, cards, widgetPill, detectedHoleWidth ->
         // The landscape widget pill keeps the collapsed pill's geometry while no card is on the island.
-        raw.forOrientation(state, hasContent = pillOnIsland(cards.isNotEmpty(), widgetPill), hasCards = cards.isNotEmpty())
+        // Manual cutout coordinates replace the detected hole (Positions settings).
+        val holeWidth = if (raw.cameraCutoutManual && !raw.enableNotchMode) raw.cameraCutoutWidth else detectedHoleWidth
+        raw.forOrientation(
+            state,
+            hasContent = pillOnIsland(cards.isNotEmpty(), widgetPill),
+            hasCards = cards.isNotEmpty(),
+            portraitCutoutHoleWidthDp = holeWidth
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.Eagerly,

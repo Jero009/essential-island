@@ -16,6 +16,9 @@ import com.jero009.essentialisland.ui.components.batterySegmentColor
 import com.jero009.essentialisland.ui.components.batteryVisualColor
 import com.jero009.essentialisland.ui.components.vivid
 import com.jero009.essentialisland.ui.components.resolveBatteryVisual
+import com.jero009.essentialisland.ui.theme.DIM_FRACTION
+import com.jero009.essentialisland.ui.theme.NothingSpec
+import com.jero009.essentialisland.ui.theme.darken
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -44,13 +47,16 @@ class BatteryVisualTest {
     }
 
     @Test
-    fun everyBatteryStateDrawsTheUserColourMonochrome() {
+    fun everyBatteryStateDrawsTheUserColourExceptLow() {
         val user = Color(0xFF10B981)
-        // Monochrome (Jernej, 2026-12): the state is told by the icon and the pulse, not by a hue,
-        // so every state takes the user's colour, brightened.
-        BatteryVisual.entries.forEach { visual ->
+        // The state is told by the icon and the pulse, not by a hue — except LOW, which is the
+        // spec's SIGNAL accent (colour as alarm on the low-battery threshold).
+        BatteryVisual.entries.filter { it != BatteryVisual.Low }.forEach { visual ->
             assertEquals(vivid(user), batteryVisualColor(visual, user))
         }
+        assertEquals(Color(NothingSpec.SIGNAL_RED), batteryVisualColor(BatteryVisual.Low, user))
+        // A custom signal pick flows through.
+        assertEquals(Color(0xFF112233), batteryVisualColor(BatteryVisual.Low, user, signal = Color(0xFF112233)))
     }
 
     @Test
@@ -145,13 +151,15 @@ class BatteryVisualTest {
         // Unlit cells are dim in both looks, clearly quieter than the lit ink.
         assertTrue(batterySegmentColor(BatterySegmentKind.Unlit, isLight = false).alpha < 1f)
         assertTrue(batterySegmentColor(BatterySegmentKind.Unlit, isLight = true).alpha < 1f)
-        // The low accent is monochrome now: the same ink as a lit cell; the dim variant only drops the alpha.
-        assertEquals(batterySegmentColor(BatterySegmentKind.Lit, isLight = false), batterySegmentColor(BatterySegmentKind.Red, isLight = false))
-        assertEquals(batterySegmentColor(BatterySegmentKind.Lit, isLight = true), batterySegmentColor(BatterySegmentKind.Red, isLight = true))
-        assertEquals(
-            batterySegmentColor(BatterySegmentKind.Red, isLight = false).copy(alpha = 0.40f),
-            batterySegmentColor(BatterySegmentKind.RedDim, isLight = false)
-        )
+        // The low accent is the spec's SIGNAL role (Nothing red by default), kept red on both
+        // looks; the dim variant is the ramp's darkened step, still red (never grey ink).
+        assertEquals(Color(NothingSpec.SIGNAL_RED), batterySegmentColor(BatterySegmentKind.Red, isLight = false))
+        assertEquals(Color(NothingSpec.SIGNAL_RED), batterySegmentColor(BatterySegmentKind.Red, isLight = true))
+        val dim = batterySegmentColor(BatterySegmentKind.RedDim, isLight = false)
+        assertEquals(Color(darken(NothingSpec.SIGNAL_RED, DIM_FRACTION)), dim)
+        assertTrue("dim is darker than the lit red", dim != batterySegmentColor(BatterySegmentKind.Red, isLight = false))
+        // A custom signal pick flows through too.
+        assertEquals(Color(0xFF123456), batterySegmentColor(BatterySegmentKind.Red, isLight = true, signal = Color(0xFF123456)))
     }
 
     // --- The connected device's battery (Bluetooth card indicator) ---

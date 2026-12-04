@@ -120,6 +120,17 @@ private data class FeatureColorConfig(
     val onColorChange: suspend (Long) -> Unit
 )
 
+/** One Nothing-spec accent role row (ui/theme/NothingColorTokens): id, label, stored hex, setter. */
+private data class AccentRoleConfig(
+    val id: String,
+    val titleRes: Int,
+    val hex: String,
+    val onColorChange: suspend (String) -> Unit
+)
+
+/** Role ids the colour picker dialog writes back (the accent card's custom pick). */
+private val ACCENT_ROLE_IDS = setOf("signal", "data", "positive", "goal", "error")
+
 @Composable
 fun CustomizationsSection(
     settings: SmartIslandSettings,
@@ -167,6 +178,15 @@ fun CustomizationsSection(
                         repository.setPillColor(color)
                     } else if (currentColorTarget == "gradient") {
                         repository.setExpandedGradientColor(color)
+                    } else if (currentColorTarget in ACCENT_ROLE_IDS) {
+                        val hex = "#" + String.format("%06X", color and 0xFFFFFFL)
+                        when (currentColorTarget) {
+                            "signal" -> repository.setAccentSignalColor(hex)
+                            "data" -> repository.setAccentDataColor(hex)
+                            "positive" -> repository.setAccentPositiveColor(hex)
+                            "goal" -> repository.setAccentGoalColor(hex)
+                            "error" -> repository.setAccentErrorColor(hex)
+                        }
                     } else {
                         featureConfigs.find { it.id == currentColorTarget }?.onColorChange?.invoke(color)
                     }
@@ -508,6 +528,111 @@ fun CustomizationsSection(
 
                 if (index < featureConfigs.lastIndex) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.15f))
+                }
+            }
+        }
+
+        // The Nothing-spec accent roles (ui/theme/NothingColorTokens): the signal red is the alarm
+        // colour (low battery, errors, destructive), the rest are data encodings — never chrome.
+        // Every role is user-changeable, and one action puts the spec values back.
+        CollapsibleCard(
+            title = stringResource(R.string.accent_roles_title),
+            stateKey = "accent_roles",
+            summary = stringResource(R.string.accent_roles_desc),
+            icon = Icons.Rounded.Palette,
+            searchKeyPrefix = "accent.roles"
+        ) {
+            val roleConfigs = remember(settings) {
+                listOf(
+                    AccentRoleConfig("signal", R.string.accent_role_signal, settings.accentSignalColor) { repository.setAccentSignalColor(it) },
+                    AccentRoleConfig("data", R.string.accent_role_data, settings.accentDataColor) { repository.setAccentDataColor(it) },
+                    AccentRoleConfig("positive", R.string.accent_role_positive, settings.accentPositiveColor) { repository.setAccentPositiveColor(it) },
+                    AccentRoleConfig("goal", R.string.accent_role_goal, settings.accentGoalColor) { repository.setAccentGoalColor(it) },
+                    AccentRoleConfig("error", R.string.accent_role_error, settings.accentErrorColor) { repository.setAccentErrorColor(it) }
+                )
+            }
+            roleConfigs.forEachIndexed { index, role ->
+                val currentColor = com.jero009.essentialisland.ui.theme.AccentRoles.parseHex(role.hex, -1L)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    Color(if (currentColor != -1L) currentColor else 0xFF888888L).copy(alpha = 0.25f)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(if (currentColor != -1L) currentColor else 0xFF888888L))
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = stringResource(role.titleRes),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = role.hex.uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+
+                ColorPresetRow(
+                    selectedColor = currentColor,
+                    swatches = com.jero009.essentialisland.ui.theme.NothingSpec.PRESETS,
+                    onColorSelected = { newColor ->
+                        scope.launch {
+                            role.onColorChange("#" + String.format("%06X", newColor and 0xFFFFFFL))
+                        }
+                    },
+                    onCustomClicked = {
+                        currentColorTarget = role.id
+                        colorPickerTitle = context.getString(role.titleRes)
+                        initialColor = if (currentColor != -1L) currentColor else 0xFF888888L
+                        showDialog = true
+                    }
+                )
+
+                if (index < roleConfigs.lastIndex) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.15f))
+                }
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f), modifier = Modifier.padding(vertical = 4.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.accent_roles_reset_desc),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { scope.launch { repository.resetAccentColors() } }) {
+                    Text(stringResource(R.string.accent_roles_reset), fontWeight = FontWeight.Bold)
                 }
             }
         }

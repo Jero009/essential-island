@@ -111,8 +111,17 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         serviceScope.launch {
             runSuspendCatchingLogged(TAG, "Settings collector failed") {
                 var wasEnabled: Boolean? = null
+                var wereCallCardsEnabled: Boolean? = null
                 repository.settings.collect { settings ->
                     currentSettings = settings
+                    // Call cards switched off while a call card was live: remove it at once.
+                    if (wereCallCardsEnabled == true && !settings.callCardEnabled) {
+                        notificationRepository.notifications.value
+                            .filter { it.mode == IslandMode.IncomingCall }
+                            .forEach { notificationRepository.removeNotification(it.key) }
+                        clearVoipCards()
+                    }
+                    wereCallCardsEnabled = settings.callCardEnabled
                     // The island was switched on while the listener is already connected (it connects as soon as access is granted,
                     // long before the island is enabled): import the shade now.
                     if (settings.enabled && wasEnabled == false && isSystemConnected) {
@@ -254,16 +263,18 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             runSuspendCatchingLogged(TAG, "VoIP reconcile failed") {
                 val settings = currentSettings
                 val enabled = settings.enabled &&
+                    settings.callCardEnabled &&
                     settings.isEventEnabled(com.jero009.essentialisland.model.IslandEvent.CALL.id)
                 com.jero009.essentialisland.util.AppLogRecorder.i(
                     "VoipReconcile",
                     "signalActive=${com.jero009.essentialisland.util.VoipCallSignal.active}" +
                         " voiceCapture=${com.jero009.essentialisland.util.VoipCallSignal.voiceCapture}" +
-                        " islandEnabled=${settings.enabled} callEventEnabled=${settings.isEventEnabled(com.jero009.essentialisland.model.IslandEvent.CALL.id)}" +
+                        " islandEnabled=${settings.enabled} callCardEnabled=${settings.callCardEnabled}" +
+                        " callEventEnabled=${settings.isEventEnabled(com.jero009.essentialisland.model.IslandEvent.CALL.id)}" +
                         " listenerConnected=$isSystemConnected"
                 )
                 if (!com.jero009.essentialisland.util.VoipCallSignal.active || !enabled) {
-                    com.jero009.essentialisland.util.AppLogRecorder.i("VoipReconcile", "-> clearing VoIP cards (signal off or call event disabled)")
+                    com.jero009.essentialisland.util.AppLogRecorder.i("VoipReconcile", "-> clearing VoIP cards (signal off or call cards disabled)")
                     clearVoipCards()
                     return@runSuspendCatchingLogged
                 }
@@ -544,7 +555,11 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                     currentSettings.navigationEnabled,
                     currentSettings.deviceType
                 )
-                if (shouldHideFromShade(notification, modeQuick, sbn.packageName)) {
+                if (shouldHideFromShade(notification, modeQuick, sbn.packageName) &&
+                    // Call cards switched off: the island takes no ownership of calls, so the
+                    // notification keeps its normal shade behavior (no cancel, no ghost).
+                    !(modeQuick == IslandMode.IncomingCall && !currentSettings.callCardEnabled)
+                ) {
                     markSuppressed(sbn.key)
                     traceStage(sbn, "SHADE-CANCEL", "mode=$modeQuick (island-only, hidden from the system shade)")
                     runCatchingLogged(TAG, "Immediate cancel failed") { cancelNotification(sbn.key) }
@@ -1006,6 +1021,16 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             settings.deviceType
         )
         android.util.Log.d(TAG, "handleNotificationPosted: mode=$mode key=${sbn.key} title=${extras.getCharSequence(Notification.EXTRA_TITLE)}")
+
+        // Call cards are switched off (the default): calls never produce an island card, the
+        // notification keeps its normal shade behavior, and any live call card goes at once.
+        if (mode == IslandMode.IncomingCall && !settings.callCardEnabled) {
+            notificationRepository.notifications.value
+                .filter { it.mode == IslandMode.IncomingCall && (it.key == sbn.key || it.packageName == sbn.packageName) }
+                .forEach { notificationRepository.removeNotification(it.key) }
+            traceStage(sbn, "DROPPED", "stage=async-settings reason=call-card-disabled")
+            return
+        }
 
         // Quiet imports of what is already in the shade are not new alerts, so they neither count
         // towards the spam threshold nor get buffered.
