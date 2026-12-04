@@ -66,6 +66,19 @@ class IslandViewModel(
      * floor derived from it.
      */
     val portraitCutoutHoleWidthDp = MutableStateFlow<Float?>(null)
+    /** The detected hole centre's offset from the screen centre in dp; pairs with [portraitCutoutHoleWidthDp]. */
+    val portraitCutoutHoleCentreXDp = MutableStateFlow<Float?>(null)
+    /**
+     * The collapsed pill's slots' natural content widths, reported from composition
+     * (null = nothing measured yet / no cutout on the band). They size the content-aware pill
+     * width floor, so the pill widens only as far as its content actually needs.
+     */
+    private val pillSlotContentWidthsDp = MutableStateFlow<com.jero009.essentialisland.util.PillSlotContentWidths?>(null)
+
+    /** Called by the overlay composition (see ui/LocalPillSlotWidthReport) whenever the slots re-measure. */
+    fun reportPillSlotContentWidths(widths: com.jero009.essentialisland.util.PillSlotContentWidths?) {
+        pillSlotContentWidthsDp.value = widths
+    }
 
     /** True while the phone is turning and the island is hidden until the new orientation has settled (model/RotationVeil.kt). */
     val rotationVeil = MutableStateFlow(false)
@@ -515,6 +528,13 @@ class IslandViewModel(
         initialValue = false
     )
 
+    /** The detected hole (width + centre) paired with the slots' reported content widths; both size the pill's cutout floor. */
+    private val portraitCutoutMetrics = combine(
+        portraitCutoutHoleWidthDp,
+        portraitCutoutHoleCentreXDp,
+        pillSlotContentWidthsDp
+    ) { holeWidth, holeCentre, slotWidths -> Triple(holeWidth, holeCentre, slotWidths) }
+
     /**
      * [settings] plus the content-dependent collapsed geometry (with cards on the island the landscape cutout is the vertical
      * corner pill). The overlay window, its touch region and the island view read this one; everything in this class keeps
@@ -525,16 +545,18 @@ class IslandViewModel(
         orientation,
         visibleNotifications,
         landscapeWidgetPill,
-        portraitCutoutHoleWidthDp
-    ) { raw, state, cards, widgetPill, detectedHoleWidth ->
+        portraitCutoutMetrics
+    ) { raw, state, cards, widgetPill, (detectedHoleWidth, detectedHoleCentre, slotWidths) ->
         // The landscape widget pill keeps the collapsed pill's geometry while no card is on the island.
         // Manual cutout coordinates replace the detected hole (Positions settings).
-        val holeWidth = if (raw.cameraCutoutManual && !raw.enableNotchMode) raw.cameraCutoutWidth else detectedHoleWidth
+        val manual = raw.cameraCutoutManual && !raw.enableNotchMode
         raw.forOrientation(
             state,
             hasContent = pillOnIsland(cards.isNotEmpty(), widgetPill),
             hasCards = cards.isNotEmpty(),
-            portraitCutoutHoleWidthDp = holeWidth
+            portraitCutoutHoleWidthDp = if (manual) raw.cameraCutoutWidth else detectedHoleWidth,
+            portraitCutoutHoleCentreXDp = if (manual) raw.cameraCutoutX else detectedHoleCentre,
+            portraitSlotContentWidthsDp = slotWidths
         )
     }.stateIn(
         scope = viewModelScope,

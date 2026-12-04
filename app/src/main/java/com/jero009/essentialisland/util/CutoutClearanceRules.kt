@@ -24,13 +24,6 @@ object CutoutClearanceRules {
     const val EXPANDED_CLEARANCE_DP = 8f
 
     /**
-     * Each side segment of the pill (from its edge to the hole) must be at least this wide when a
-     * card is on it, so both content slots fit beside the hole without crowding (dp). The slot
-     * clamp below is the hard guarantee; this floor keeps the usual pill from ever needing it.
-     */
-    const val MIN_SIDE_SEGMENT_DP = 60f
-
-    /**
      * The expanded card's top offset so its content starts below the hole's bottom edge.
      * [holeBottomWindowDp] is the hole's bottom edge in overlay-window coordinates (dp from the
      * window's top); [baseTopDp] the offset the island would use otherwise. Portrait only: the
@@ -40,21 +33,43 @@ object CutoutClearanceRules {
         maxOf(baseTopDp, holeBottomWindowDp + EXPANDED_CLEARANCE_DP)
 
     /**
-     * Smallest pill width (dp) that leaves each side of the hole a [MIN_SIDE_SEGMENT_DP] segment.
-     * [holeWidthDp] is the real hole (see [CameraCutoutDetector.areaFor], which already strips the
-     * pill padding). Null when there is no hole: the pill keeps its tuned width.
+     * Smallest pill width (dp) that lets each side's slot content hug its own pill edge clear of
+     * the hole. Content-aware: the pill widens only as far as the slot content actually needs — a
+     * small card no longer drags a fixed per-side segment floor (and its empty space) behind it.
+     * [holeCentreOffsetFromPillCentreDp] is the hole's centre offset from the pill's centre (the
+     * same offset [PillCutoutClearance.of] maps with): the pill's centre stays fixed while it
+     * widens, so each side's usable segment grows with half the width. Null when there is no hole.
      */
-    fun minContentPillWidthDp(holeWidthDp: Float?): Float? {
+    fun minContentPillWidthDp(
+        holeWidthDp: Float?,
+        leftSlotContentWidthDp: Float = 0f,
+        rightSlotContentWidthDp: Float = 0f,
+        holeCentreOffsetFromPillCentreDp: Float = 0f
+    ): Float? {
         if (holeWidthDp == null || holeWidthDp <= 0f) return null
-        return holeWidthDp + 2f * MIN_SIDE_SEGMENT_DP
+        val d = holeCentreOffsetFromPillCentreDp
+        val leftNeed = 2f * (leftSlotContentWidthDp.coerceAtLeast(0f) +
+            PillCutoutClearance.SLOT_START_PADDING_DP + CONTENT_GAP_DP - d) + holeWidthDp
+        val rightNeed = 2f * (rightSlotContentWidthDp.coerceAtLeast(0f) +
+            PillCutoutClearance.SLOT_END_PADDING_DP + CONTENT_GAP_DP + d) + holeWidthDp
+        return maxOf(leftNeed, rightNeed)
     }
 
     /**
      * The pill's with-content width with the cutout floor applied: never below the width the user
      * tuned (the floor can only widen), never above the settings cap.
      */
-    fun contentPillWidthWithCutout(wantedWidthDp: Float, holeWidthDp: Float?, maxWidthDp: Float): Float {
-        val floor = minContentPillWidthDp(holeWidthDp) ?: return wantedWidthDp
+    fun contentPillWidthWithCutout(
+        wantedWidthDp: Float,
+        holeWidthDp: Float?,
+        maxWidthDp: Float,
+        leftSlotContentWidthDp: Float = 0f,
+        rightSlotContentWidthDp: Float = 0f,
+        holeCentreOffsetFromPillCentreDp: Float = 0f
+    ): Float {
+        val floor = minContentPillWidthDp(
+            holeWidthDp, leftSlotContentWidthDp, rightSlotContentWidthDp, holeCentreOffsetFromPillCentreDp
+        ) ?: return wantedWidthDp
         return maxOf(wantedWidthDp, floor).coerceAtMost(maxWidthDp)
     }
 }
@@ -114,11 +129,14 @@ data class PillCutoutClearance(
 
     /**
      * Width the LEFT slot node reports: its content, clamped to the segment between the pill's
-     * left padding and the hole. The content itself may be wider (see [leftContentX] — it then
-     * sits right of the hole); the reported width only positions the node.
+     * left padding and the hole. The content itself may be wider (see [leftSlotPlacement] — it
+     * then sits right of the hole); the reported width only positions the node.
      */
     fun leftSlotWidthDp(contentWidthDp: Float): Float {
-        val safe = (holeLeftDp - CutoutClearanceRules.CONTENT_GAP_DP - SLOT_START_PADDING_DP).coerceAtLeast(0f)
+        val safe = (holeLeftDp - CutoutClearanceRules.CONTENT_GAP_DP - SLOT_START_PADDING_DP)
+            .coerceAtLeast(0f)
+            // Never ask for more width than physically exists between the pill's edge and the hole.
+            .coerceAtMost(pillWidthDp - SLOT_START_PADDING_DP)
         return minOf(contentWidthDp, safe)
     }
 
@@ -127,23 +145,50 @@ data class PillCutoutClearance(
      * right padding.
      */
     fun rightSlotWidthDp(contentWidthDp: Float): Float {
-        val safe = (pillWidthDp - SLOT_END_PADDING_DP - holeRightDp - CutoutClearanceRules.CONTENT_GAP_DP).coerceAtLeast(0f)
+        val safe = (pillWidthDp - SLOT_END_PADDING_DP - holeRightDp - CutoutClearanceRules.CONTENT_GAP_DP)
+            .coerceAtLeast(0f)
+            .coerceAtMost(pillWidthDp - SLOT_END_PADDING_DP)
         return minOf(contentWidthDp, safe)
     }
 
     /**
-     * X (pill-local) of the LEFT slot content's left edge: at the start padding while it fits its
-     * segment, otherwise just right of the hole — the content moves to the opposite side of the
-     * pill from the cutout rather than crossing it.
+     * Where the LEFT slot's node and content sit: the node width reported to the pill's layout and
+     * the content's pill-local left edge. Content that fits its segment hugs the pill's start
+     * padding; wider content moves right of the hole. The returned rect always stays inside the
+     * pill's bounds.
      */
-    fun leftContentX(contentWidthDp: Float): Float {
-        val fits = contentWidthDp <= leftSlotWidthDp(contentWidthDp)
-        return if (fits) SLOT_START_PADDING_DP else holeRightDp + CutoutClearanceRules.CONTENT_GAP_DP
+    fun leftSlotPlacement(contentWidthDp: Float): SlotPlacement {
+        val nodeWidth = leftSlotWidthDp(contentWidthDp)
+        val contentLeft = if (contentWidthDp <= nodeWidth) SLOT_START_PADDING_DP
+        else holeRightDp + CutoutClearanceRules.CONTENT_GAP_DP
+        return SlotPlacement(nodeWidth, contentLeft.coerceIn(0f, (pillWidthDp - contentWidthDp).coerceAtLeast(0f)))
     }
 
-    /** X (pill-local) of the RIGHT slot content's LEFT edge, mirrored. */
-    fun rightContentLeftX(contentWidthDp: Float): Float {
-        val fits = contentWidthDp <= rightSlotWidthDp(contentWidthDp)
-        return if (fits) pillWidthDp - SLOT_END_PADDING_DP - contentWidthDp else holeLeftDp - CutoutClearanceRules.CONTENT_GAP_DP - contentWidthDp
+    /** Where the RIGHT slot's node and content sit, mirrored. */
+    fun rightSlotPlacement(contentWidthDp: Float): SlotPlacement {
+        val nodeWidth = rightSlotWidthDp(contentWidthDp)
+        val contentLeft = if (contentWidthDp <= nodeWidth) pillWidthDp - SLOT_END_PADDING_DP - contentWidthDp
+        else holeLeftDp - CutoutClearanceRules.CONTENT_GAP_DP - contentWidthDp
+        return SlotPlacement(nodeWidth, contentLeft.coerceIn(0f, (pillWidthDp - contentWidthDp).coerceAtLeast(0f)))
     }
 }
+
+/**
+ * The placed geometry of one pill content slot: the node width (reported to the pill's layout) and
+ * the content's pill-local left edge. The content rect [contentLeftDp, contentLeftDp + width] is
+ * guaranteed inside the pill.
+ */
+data class SlotPlacement(
+    val nodeWidthDp: Float,
+    val contentLeftDp: Float
+)
+
+/**
+ * The collapsed pill's two content slots' natural (unwrapped) widths in dp, measured in
+ * composition. They feed the content-aware pill width floor ([CutoutClearanceRules]) so the pill
+ * widens only as far as its content actually needs to clear the camera hole.
+ */
+data class PillSlotContentWidths(
+    val leftDp: Float,
+    val rightDp: Float
+)

@@ -789,14 +789,18 @@ class SmartIslandOverlayService : AccessibilityService() {
         lastConfigOrientation = resources.configuration.orientation
         refreshOrientation()
         registerRotationListener()
-        // The detected camera-hole width feeds the collapsed pill's content-width floor
-        // (CutoutClearanceRules): with a card on it, the pill never narrows over the hole.
-        viewModel.portraitCutoutHoleWidthDp.value =
-            com.jero009.essentialisland.util.CameraCutoutDetector.areaFor(
-                viewModel.settingsSnapshot(),
-                detectedCutout(),
-                isLandscape = false
-            )?.widthDp
+        // The detected camera hole feeds the collapsed pill's content-width floor
+        // (CutoutClearanceRules): with a card on it, the pill widens only as far as its slot
+        // content needs to clear the hole. Manual cutout coordinates override live in the
+        // ViewModel's displaySettings; this seeds the detected values.
+        com.jero009.essentialisland.util.CameraCutoutDetector.areaFor(
+            viewModel.settingsSnapshot(),
+            detectedCutout(),
+            isLandscape = false
+        )?.let { area ->
+            viewModel.portraitCutoutHoleWidthDp.value = area.widthDp
+            viewModel.portraitCutoutHoleCentreXDp.value = area.centreXDp
+        }
         
         systemEventReceiver = SystemEventReceiver(
             notificationRepository,
@@ -1451,6 +1455,9 @@ class SmartIslandOverlayService : AccessibilityService() {
                     androidx.compose.runtime.CompositionLocalProvider(
                         com.jero009.essentialisland.ui.expanded.LocalReorderPinnedApps provides { order ->
                             serviceScope.launch { repository.setShortcutPackages(order) }
+                        },
+                        com.jero009.essentialisland.ui.LocalPillSlotWidthReport provides { widths ->
+                            this@SmartIslandOverlayService.viewModel.reportPillSlotContentWidths(widths)
                         }
                     ) {
                     ProvideTextStyle(TextStyle(fontFamily = islandFont)) {

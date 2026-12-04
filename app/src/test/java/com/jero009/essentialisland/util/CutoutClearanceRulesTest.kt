@@ -42,23 +42,62 @@ class CutoutClearanceRulesTest {
         assertTrue(CutoutClearanceRules.EXPANDED_CLEARANCE_DP > 0f)
     }
 
-    // --- The pill's with-content width leaves both side segments usable ---
+    // --- The pill's with-content width widens only as far as the content needs ---
 
     @Test
-    fun contentPillWidthFloorWidensAroundTheHole() {
-        val floor = CutoutClearanceRules.minContentPillWidthDp(holeWidthDp = 26f)!!
-        assertEquals(26f + 2f * CutoutClearanceRules.MIN_SIDE_SEGMENT_DP, floor, 0.001f)
+    fun contentAwareFloorIsExactlyTheWidthTheSlotsNeed() {
+        // No slot content yet: just the wider of the two padded sides plus the hole (hole centred).
+        val emptyFloor = CutoutClearanceRules.minContentPillWidthDp(holeWidthDp = 26f)!!
+        val gap = CutoutClearanceRules.CONTENT_GAP_DP
+        assertEquals(
+            maxOf(
+                2f * (PillCutoutClearance.SLOT_START_PADDING_DP + gap),
+                2f * (PillCutoutClearance.SLOT_END_PADDING_DP + gap)
+            ) + 26f,
+            emptyFloor,
+            0.001f
+        )
+        // Content widens the floor only by the content it must clear (v1.26.2: no fixed per-side segment).
+        val floor = CutoutClearanceRules.minContentPillWidthDp(holeWidthDp = 26f, leftSlotContentWidthDp = 16f, rightSlotContentWidthDp = 24f)!!
+        assertTrue("floor $floor must grow with content", floor > emptyFloor)
+        // A small card no longer drags the old fixed hole + 2x60dp floor (and its empty black space) behind it.
+        assertTrue("floor $floor must stay well under the old fixed floor", floor < 26f + 2f * 60f)
+    }
+
+    @Test
+    fun contentPillWidthFloorWidensOnlyAsFarAsContentNeeds() {
+        val floor = CutoutClearanceRules.minContentPillWidthDp(26f, 16f, 24f)!!
         // The wanted width wins when it is already wide enough; the floor only ever widens.
-        assertEquals(180f, CutoutClearanceRules.contentPillWidthWithCutout(180f, 26f, maxWidthDp = 180f), 0.001f)
-        assertEquals(floor, CutoutClearanceRules.contentPillWidthWithCutout(123f, 26f, maxWidthDp = 180f), 0.001f)
+        assertEquals(180f, CutoutClearanceRules.contentPillWidthWithCutout(180f, 26f, maxWidthDp = 180f, leftSlotContentWidthDp = 16f, rightSlotContentWidthDp = 24f), 0.001f)
+        assertEquals(floor, CutoutClearanceRules.contentPillWidthWithCutout(90f, 26f, maxWidthDp = 180f, leftSlotContentWidthDp = 16f, rightSlotContentWidthDp = 24f), 0.001f)
+        // Pill width tracks content: widening the binding slot widens the floor by 2x the delta
+        // (the pill's centre stays put, so each side's segment grows with half the width).
+        val wider = CutoutClearanceRules.minContentPillWidthDp(26f, 16f, 44f)!!
+        assertEquals(floor + 2f * (44f - 24f), wider, 0.001f)
+    }
+
+    @Test
+    fun floorFollowsAnOffCentreHole() {
+        // Hole 10 dp right of the pill's centre: the right side needs the room, the left side needs less.
+        val centred = CutoutClearanceRules.minContentPillWidthDp(26f, 16f, 24f, 0f)!!
+        val shifted = CutoutClearanceRules.minContentPillWidthDp(26f, 16f, 24f, 10f)!!
+        assertEquals(centred + 2f * 10f, shifted, 0.001f)
+        // And at that width both slots really fit their segments beside the hole.
+        val pillW = shifted
+        val holeLeft = pillW / 2f + 10f - 13f
+        val c = PillCutoutClearance(pillWidthDp = pillW, holeLeftDp = holeLeft, holeRightDp = holeLeft + 26f, crossesBand = true)
+        val lp = c.leftSlotPlacement(16f)
+        val rp = c.rightSlotPlacement(24f)
+        assertFalse(c.intersectsHole(lp.contentLeftDp, 16f))
+        assertFalse(c.intersectsHole(rp.contentLeftDp, 24f))
     }
 
     @Test
     fun contentPillWidthFloorNeverExceedsTheCap() {
-        // A huge manual hole is clamped to the settings cap.
+        // Content-heavy slots plus a huge manual hole push the floor past the settings cap.
         assertEquals(
             180f,
-            CutoutClearanceRules.contentPillWidthWithCutout(123f, holeWidthDp = 60f, maxWidthDp = 180f),
+            CutoutClearanceRules.contentPillWidthWithCutout(123f, holeWidthDp = 60f, maxWidthDp = 180f, leftSlotContentWidthDp = 70f, rightSlotContentWidthDp = 70f),
             0.001f
         )
     }
@@ -120,23 +159,24 @@ class CutoutClearanceRulesTest {
     @Test
     fun fittingContentStaysAtItsPillEdge() {
         // A 30 dp value in a 138 dp pill: right segment = (138-26)/2 = 56, usable 56-12 = 44 ≥ 30.
-        val x = clearance.rightContentLeftX(contentWidthDp = 30f)
-        assertEquals(138f - PillCutoutClearance.SLOT_END_PADDING_DP - 30f, x, 0.001f)
+        val p = clearance.rightSlotPlacement(contentWidthDp = 30f)
+        assertEquals(138f - PillCutoutClearance.SLOT_END_PADDING_DP - 30f, p.contentLeftDp, 0.001f)
+        assertEquals(30f, p.nodeWidthDp, 0.001f)
         // And the placed rect misses the hole.
-        assertFalse(clearance.intersectsHole(x, 30f))
+        assertFalse(clearance.intersectsHole(p.contentLeftDp, 30f))
     }
 
     @Test
     fun tooWideContentMovesToTheOppositeSideOfTheHole() {
         // 50 dp does not fit the right segment (44 usable): the content's right edge moves to just
         // left of the hole instead of crossing it.
-        val x = clearance.rightContentLeftX(contentWidthDp = 50f)
-        assertEquals(clearance.holeLeftDp - CutoutClearanceRules.CONTENT_GAP_DP - 50f, x, 0.001f)
-        assertFalse(clearance.intersectsHole(x, 50f))
+        val p = clearance.rightSlotPlacement(contentWidthDp = 50f)
+        assertEquals(clearance.holeLeftDp - CutoutClearanceRules.CONTENT_GAP_DP - 50f, p.contentLeftDp, 0.001f)
+        assertFalse(clearance.intersectsHole(p.contentLeftDp, 50f))
         // Same on the left side, mirrored.
-        val lx = clearance.leftContentX(contentWidthDp = 50f)
-        assertEquals(clearance.holeRightDp + CutoutClearanceRules.CONTENT_GAP_DP, lx, 0.001f)
-        assertFalse(clearance.intersectsHole(lx, 50f))
+        val lp = clearance.leftSlotPlacement(contentWidthDp = 50f)
+        assertEquals(clearance.holeRightDp + CutoutClearanceRules.CONTENT_GAP_DP, lp.contentLeftDp, 0.001f)
+        assertFalse(clearance.intersectsHole(lp.contentLeftDp, 50f))
     }
 
     @Test
@@ -155,13 +195,99 @@ class CutoutClearanceRulesTest {
     }
 
     @Test
+    fun slotWidthNeverAsksForMoreThanTheSegmentPhysicallyHas() {
+        // A hole mapped outside the pill must not make a slot wider than the pill's own padding allows.
+        val pastEdge = PillCutoutClearance(pillWidthDp = 100f, holeLeftDp = -30f, holeRightDp = -4f, crossesBand = true)
+        assertTrue(pastEdge.leftSlotWidthDp(120f) <= 100f - PillCutoutClearance.SLOT_START_PADDING_DP)
+        val pastOther = PillCutoutClearance(pillWidthDp = 100f, holeLeftDp = 104f, holeRightDp = 130f, crossesBand = true)
+        assertTrue(pastOther.rightSlotWidthDp(120f) <= 100f - PillCutoutClearance.SLOT_END_PADDING_DP)
+    }
+
+    @Test
     fun placedRectsOfBothSlotsNeverTouchTheHole() {
         // Sweep realistic slot widths (battery %, BT glyph+text row, timer text) on both sides.
-        listOf(10f, 20f, 24f, 30f, 41f, 45f, 60f).forEach { width ->
-            val rx = clearance.rightContentLeftX(width)
-            val lx = clearance.leftContentX(width)
-            assertFalse("right $width dp crosses the hole", clearance.intersectsHole(rx, width))
-            assertFalse("left $width dp crosses the hole", clearance.intersectsHole(lx, width))
+        // 50 dp is the widest this pill can hold clear of the centred hole on either side; wider
+        // content physically cannot fit and is bounds-clamped instead (see the tests below).
+        listOf(10f, 20f, 24f, 30f, 41f, 45f, 50f).forEach { width ->
+            val rp = clearance.rightSlotPlacement(width)
+            val lp = clearance.leftSlotPlacement(width)
+            assertFalse("right $width dp crosses the hole", clearance.intersectsHole(rp.contentLeftDp, width))
+            assertFalse("left $width dp crosses the hole", clearance.intersectsHole(lp.contentLeftDp, width))
         }
+    }
+
+    // --- Regression (v1.26.2): the placed content rect never leaves the pill's bounds ---
+
+    /**
+     * Placed content rects stay inside the pill at every hole offset — including a hole pushed
+     * against (or past) the pill's right end, where the old placement math could put slot content
+     * beyond the pill's rounded edge.
+     */
+    @Test
+    fun placedRectsStayInsideThePillAtEveryHoleOffset() {
+        val pillW = 138f
+        val holeW = 26f
+        // Centred, right-of-centre, at the right end, segment gone, past the right edge, near the left end.
+        listOf(56f, 90f, 112f, 130f, 150f, 20f, 4f).forEach { holeLeft ->
+            val c = PillCutoutClearance(pillWidthDp = pillW, holeLeftDp = holeLeft, holeRightDp = holeLeft + holeW, crossesBand = true)
+            listOf(8f, 24f, 44f, 50f, 80f, 130f).forEach { width ->
+                listOf(
+                    "right" to c.rightSlotPlacement(width),
+                    "left" to c.leftSlotPlacement(width)
+                ).forEach { (side, p) ->
+                    assertTrue(
+                        "$side w=$width hole@$holeLeft: content left ${p.contentLeftDp} before the pill",
+                        p.contentLeftDp >= -0.001f
+                    )
+                    assertTrue(
+                        "$side w=$width hole@$holeLeft: content right ${p.contentLeftDp + width} past the pill ($pillW)",
+                        p.contentLeftDp + width <= pillW + 0.001f
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun contentNearThePillsRightEndStillMissesTheHoleWhenThereIsRoom() {
+        // Hole hard against the right end: the right segment is gone, so the right content moves
+        // left of the hole — still inside the pill and clear of it.
+        val c = PillCutoutClearance(pillWidthDp = 138f, holeLeftDp = 108f, holeRightDp = 134f, crossesBand = true)
+        val width = 30f
+        val p = c.rightSlotPlacement(width)
+        assertTrue(p.contentLeftDp >= 0f)
+        assertTrue(p.contentLeftDp + width <= 138f)
+        assertFalse(c.intersectsHole(p.contentLeftDp, width))
+    }
+
+    @Test
+    fun contentWiderThanEverythingPinsInsideThePill() {
+        // No segment fits 130 dp anywhere: the rect is clamped inside the pill rather than floating out of it.
+        val c = PillCutoutClearance(pillWidthDp = 138f, holeLeftDp = 56f, holeRightDp = 82f, crossesBand = true)
+        val right = c.rightSlotPlacement(130f)
+        val left = c.leftSlotPlacement(130f)
+        assertTrue(right.contentLeftDp >= 0f && right.contentLeftDp + 130f <= 138f + 0.001f)
+        assertTrue(left.contentLeftDp >= 0f && left.contentLeftDp + 130f <= 138f + 0.001f)
+    }
+
+    @Test
+    fun contentAwareFloorLeavesBothSlotsClearOfTheHole() {
+        // The floor is exactly the width where each side's content fits its own segment beside the hole.
+        val leftW = 16f
+        val rightW = 24f
+        val holeW = 26f
+        val floorW = CutoutClearanceRules.minContentPillWidthDp(holeW, leftW, rightW)!!
+        val c = PillCutoutClearance(
+            pillWidthDp = floorW,
+            holeLeftDp = (floorW - holeW) / 2f,
+            holeRightDp = (floorW + holeW) / 2f,
+            crossesBand = true
+        )
+        val lp = c.leftSlotPlacement(leftW)
+        val rp = c.rightSlotPlacement(rightW)
+        assertFalse("left content crosses the hole at the floor width", c.intersectsHole(lp.contentLeftDp, leftW))
+        assertFalse("right content crosses the hole at the floor width", c.intersectsHole(rp.contentLeftDp, rightW))
+        assertTrue(lp.contentLeftDp >= 0f && lp.contentLeftDp + leftW <= floorW + 0.001f)
+        assertTrue(rp.contentLeftDp >= 0f && rp.contentLeftDp + rightW <= floorW + 0.001f)
     }
 }

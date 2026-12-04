@@ -34,9 +34,13 @@ fun SmartIslandSettings.forOrientation(
     /** A card is on the island (the pill may also be on it only to carry the idle widgets: [hasContent] without cards). */
     hasCards: Boolean = hasContent,
     /** Portrait camera-hole width in dp ([CameraCutoutDetector.areaFor]); the content pill never covers it with slots. */
-    portraitCutoutHoleWidthDp: Float? = null
+    portraitCutoutHoleWidthDp: Float? = null,
+    /** The hole centre's offset from the screen centre in dp, so the floor tracks the real hole position. */
+    portraitCutoutHoleCentreXDp: Float? = null,
+    /** The collapsed pill's slots' measured content widths; they size the content-aware cutout floor. */
+    portraitSlotContentWidthsDp: com.jero009.essentialisland.util.PillSlotContentWidths? = null
 ): SmartIslandSettings {
-    if (!state.isLandscape) return if (hasContent) withContentPillWidth(state.screenWidthDp, portraitCutoutHoleWidthDp) else this
+    if (!state.isLandscape) return if (hasContent) withContentPillWidth(state.screenWidthDp, portraitCutoutHoleWidthDp, portraitCutoutHoleCentreXDp, portraitSlotContentWidthsDp) else this
 
     val base = copy(
         disabledEvents = disabledEventsLandscape,
@@ -114,14 +118,24 @@ fun SmartIslandSettings.forOrientation(
  * Portrait collapsed cutout with a card on it: the idle width stretched to
  * [SmartIslandSettings.contentPillWidthPercent], unless "same as idle" is on — and never so narrow
  * that the content slots beside the camera hole run over it
- * ([com.jero009.essentialisland.util.CutoutClearanceRules] floor; the floor can only widen).
+ * ([com.jero009.essentialisland.util.CutoutClearanceRules] floor, sized by the slots' measured
+ * content so the pill carries no more empty space than the hole clearance needs; the floor can only
+ * widen).
  */
-fun SmartIslandSettings.withContentPillWidth(screenWidthDp: Float, cutoutHoleWidthDp: Float? = null): SmartIslandSettings {
+fun SmartIslandSettings.withContentPillWidth(
+    screenWidthDp: Float,
+    cutoutHoleWidthDp: Float? = null,
+    cutoutHoleCentreXDp: Float? = null,
+    slotContentWidthsDp: com.jero009.essentialisland.util.PillSlotContentWidths? = null
+): SmartIslandSettings {
     val stretched = contentPillWidthDp(screenWidthDp)
     val floored = com.jero009.essentialisland.util.CutoutClearanceRules.contentPillWidthWithCutout(
         wantedWidthDp = stretched,
         holeWidthDp = cutoutHoleWidthDp?.takeIf { !enableNotchMode },
-        maxWidthDp = SmartIslandSettings.MAX_WIDTH
+        maxWidthDp = SmartIslandSettings.MAX_WIDTH,
+        leftSlotContentWidthDp = slotContentWidthsDp?.leftDp ?: 0f,
+        rightSlotContentWidthDp = slotContentWidthsDp?.rightDp ?: 0f,
+        holeCentreOffsetFromPillCentreDp = cutoutHoleCentreXDp?.let { it - xOffset } ?: 0f
     )
     return if (floored == width) this else copy(width = floored)
 }
