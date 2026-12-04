@@ -1272,8 +1272,12 @@ fun BluetoothCollapsedRight(
 }
 
 private val COLLAPSED_TRANSLATION_MAX_DP = 32.dp
-private const val LEFT_SLOT_PADDING_START_DP = 8
-private const val RIGHT_SLOT_PADDING_END_DP = 12
+
+// Comfortable, symmetric breathing room (v1.26.3): the collapsed pill tracks its content, so the
+// slots' edge insets are the pill's visible padding — one shared value with the cutout placement
+// constants the width floor guarantees (util/CutoutClearanceRules).
+private val LEFT_SLOT_PADDING_START_DP = PillCutoutClearance.SLOT_START_PADDING_DP
+private val RIGHT_SLOT_PADDING_END_DP = PillCutoutClearance.SLOT_END_PADDING_DP
 
 /**
  * Reports the collapsed pill's two content slots' natural widths up to the pill-width floor
@@ -1319,30 +1323,35 @@ private fun CutoutSafeSlot(
             }
         }
         val c = clearance!!
-        val placement = if (rightSide) c.rightSlotPlacement(natural) else c.leftSlotPlacement(natural)
-        val nodeWidth = placement.nodeWidthDp.roundToInt().coerceIn(0, constraints.maxWidth)
-        val nodeLeftDp = if (rightSide) {
+        // The placement API speaks dp, the measure lambda speaks px (v1.26.3 fix): the raw pixel
+        // width was fed in as dp — inflated by the density it threw every slot onto the "wider than
+        // its segment" branch, and the dp results were applied as px offsets. Short content ended
+        // up bunched inward and partially under the mapped hole. Convert at the boundary.
+        val naturalDp = natural.toDp().value
+        val placement = if (rightSide) c.rightSlotPlacement(naturalDp) else c.leftSlotPlacement(naturalDp)
+        val nodeWidth = placement.nodeWidthDp.dp.roundToPx()
+        val nodeLeftPx = if (rightSide) {
             // The node hugs the pill's right padding, so its left edge is pillWidth - endPad - width.
-            c.pillWidthDp - PillCutoutClearance.SLOT_END_PADDING_DP - nodeWidth
+            c.pillWidthDp.dp.roundToPx() - PillCutoutClearance.SLOT_END_PADDING_DP.dp.roundToPx() - nodeWidth
         } else {
             // The node hugs the pill's left padding.
-            PillCutoutClearance.SLOT_START_PADDING_DP
+            PillCutoutClearance.SLOT_START_PADDING_DP.dp.roundToPx()
         }
         // Pill-local content left edge from the geometry, clamped inside the pill's bounds.
-        val pillLocalLeft = placement.contentLeftDp.coerceIn(0f, (c.pillWidthDp - natural).coerceAtLeast(0f))
-        var childX = pillLocalLeft - nodeLeftDp
+        val pillLocalLeftDp = placement.contentLeftDp.coerceIn(0f, (c.pillWidthDp - naturalDp).coerceAtLeast(0f))
+        var childX = pillLocalLeftDp.dp.roundToPx() - nodeLeftPx
         // Hard node-local guarantee: content that fits the node stays inside it; content wider than
         // the node (moved to the opposite side of the hole) pins its outer edge to the node's outer
         // edge — the pill's own padding boundary — so it can never leave the pill's rounded bounds.
-        childX = if (natural <= nodeWidth) {
-            childX.coerceIn(0f, nodeWidth - natural)
+        childX = if (naturalDp <= placement.nodeWidthDp) {
+            childX.coerceIn(0, nodeWidth - placeable.width)
         } else if (rightSide) {
-            minOf(childX, nodeWidth - natural).coerceAtLeast(-nodeLeftDp)
+            minOf(childX, nodeWidth - placeable.width).coerceAtLeast(-nodeLeftPx)
         } else {
-            maxOf(childX, 0f)
+            maxOf(childX, 0)
         }
         layout(nodeWidth, placeable.height) {
-            placeable.placeRelative(childX.roundToInt(), 0)
+            placeable.placeRelative(childX, 0)
         }
     }
 }

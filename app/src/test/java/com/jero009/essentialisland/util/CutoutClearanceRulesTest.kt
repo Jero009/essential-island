@@ -290,4 +290,75 @@ class CutoutClearanceRulesTest {
         assertTrue(lp.contentLeftDp >= 0f && lp.contentLeftDp + leftW <= floorW + 0.001f)
         assertTrue(rp.contentLeftDp >= 0f && rp.contentLeftDp + rightW <= floorW + 0.001f)
     }
+
+    // --- Regression (v1.26.3): comfortable, symmetric internal spacing at the floor width ---
+
+    /**
+     * A short card (DND: minus icon left, 'ON' right) at the floor width keeps a real inset from
+     * both rounded edges and a real gap between the two content groups — the pill is not a tight
+     * wrap around its content, and the placed rects still miss the hole.
+     */
+    @Test
+    fun shortContentKeepsComfortableInsetsAndAnInterSlotGap() {
+        val leftW = 22f
+        val rightW = 26f
+        val holeW = 26f
+        val floorW = CutoutClearanceRules.minContentPillWidthDp(holeW, leftW, rightW)!!
+        val c = PillCutoutClearance(
+            pillWidthDp = floorW,
+            holeLeftDp = (floorW - holeW) / 2f,
+            holeRightDp = (floorW + holeW) / 2f,
+            crossesBand = true
+        )
+        val lp = c.leftSlotPlacement(leftW)
+        val rp = c.rightSlotPlacement(rightW)
+        // Symmetric minimum insets from the pill's rounded edges.
+        assertTrue(
+            "left content inset ${lp.contentLeftDp} below the minimum",
+            lp.contentLeftDp >= CutoutClearanceRules.MIN_SLOT_INSET_DP - 0.001f
+        )
+        val rightInset = floorW - (rp.contentLeftDp + rightW)
+        assertTrue(
+            "right content inset $rightInset below the minimum",
+            rightInset >= CutoutClearanceRules.MIN_SLOT_INSET_DP - 0.001f
+        )
+        // The two groups never sit bunched together.
+        val interSlotGap = rp.contentLeftDp - (lp.contentLeftDp + leftW)
+        assertTrue(
+            "inter-slot gap $interSlotGap below the minimum",
+            interSlotGap >= CutoutClearanceRules.MIN_INTER_SLOT_GAP_DP - 0.001f
+        )
+        // Comfort never costs hole clearance.
+        assertFalse(c.intersectsHole(lp.contentLeftDp, leftW))
+        assertFalse(c.intersectsHole(rp.contentLeftDp, rightW))
+    }
+
+    /** The floor is never narrower than content + both insets + the inter-slot gap. */
+    @Test
+    fun floorNeverShrinksBelowContentPlusInsetsPlusGap() {
+        listOf(
+            22f to 26f,   // DND icon + 'ON'
+            10f to 8f,    // tiny glyphs
+            0f to 0f      // empty slots
+        ).forEach { (leftW, rightW) ->
+            val floor = CutoutClearanceRules.minContentPillWidthDp(26f, leftW, rightW)!!
+            val comfort = 2f * CutoutClearanceRules.MIN_SLOT_INSET_DP + leftW + rightW +
+                CutoutClearanceRules.MIN_INTER_SLOT_GAP_DP
+            assertTrue(
+                "floor $floor below content comfort $comfort for ($leftW, $rightW)",
+                floor >= comfort - 0.001f
+            )
+        }
+    }
+
+    /** The comfort term never reintroduces the v1.26.1-style giant fixed empty stretches. */
+    @Test
+    fun comfortFloorStaysContentSized() {
+        // Short content: far under the old fixed hole + 2x60dp floor.
+        val floor = CutoutClearanceRules.minContentPillWidthDp(26f, 22f, 26f)!!
+        assertTrue("floor $floor reintroduces the fixed stretch", floor < 26f + 2f * 60f)
+        // And it still tracks content: widening a slot widens the floor by 2x the delta.
+        val wider = CutoutClearanceRules.minContentPillWidthDp(26f, 22f, 56f)!!
+        assertEquals(floor + 2f * (56f - 26f), wider, 0.001f)
+    }
 }

@@ -20,6 +20,20 @@ object CutoutClearanceRules {
     /** Gap content keeps from the hole's edge, on the flanking side (dp). */
     const val CONTENT_GAP_DP = 6f
 
+    /**
+     * Comfortable horizontal inset content keeps from the pill's rounded edges (dp). The collapsed
+     * pill tracks its content (v1.26.2), so the slots' edge insets ARE the pill's visual side
+     * padding: 18 dp of clear black on each side, the proportions the wide pre-cutout pill had
+     * with its old 8/12 dp edge-hugging paddings.
+     */
+    const val MIN_SLOT_INSET_DP = 18f
+
+    /**
+     * Minimum horizontal gap between the left and right slot content groups (dp), so the icon and
+     * the label never sit bunched together when the pill's width comes from the content floor.
+     */
+    const val MIN_INTER_SLOT_GAP_DP = 16f
+
     /** Extra head-room the expanded card's top edge keeps above the hole's bottom edge (dp). */
     const val EXPANDED_CLEARANCE_DP = 8f
 
@@ -33,12 +47,17 @@ object CutoutClearanceRules {
         maxOf(baseTopDp, holeBottomWindowDp + EXPANDED_CLEARANCE_DP)
 
     /**
-     * Smallest pill width (dp) that lets each side's slot content hug its own pill edge clear of
-     * the hole. Content-aware: the pill widens only as far as the slot content actually needs — a
-     * small card no longer drags a fixed per-side segment floor (and its empty space) behind it.
-     * [holeCentreOffsetFromPillCentreDp] is the hole's centre offset from the pill's centre (the
-     * same offset [PillCutoutClearance.of] maps with): the pill's centre stays fixed while it
-     * widens, so each side's usable segment grows with half the width. Null when there is no hole.
+     * Smallest pill width (dp) that keeps the pill's content comfortable AND clear of the hole.
+     * Content-aware: the pill widens only as far as the slot content actually needs —
+     *
+     *     width = max(content + both insets + the inter-slot gap, the cutout-clearance minimum)
+     *
+     * The clearance terms keep the same comfortable insets ([PillCutoutClearance]'s slot paddings
+     * = [MIN_SLOT_INSET_DP]) plus [CONTENT_GAP_DP] to the hole's edge, so clearance never costs
+     * the visual padding. [holeCentreOffsetFromPillCentreDp] is the hole's centre offset from the
+     * pill's centre (the same offset [PillCutoutClearance.of] maps with): the pill's centre stays
+     * fixed while it widens, so each side's usable segment grows with half the width. Null when
+     * there is no hole.
      */
     fun minContentPillWidthDp(
         holeWidthDp: Float?,
@@ -48,11 +67,14 @@ object CutoutClearanceRules {
     ): Float? {
         if (holeWidthDp == null || holeWidthDp <= 0f) return null
         val d = holeCentreOffsetFromPillCentreDp
-        val leftNeed = 2f * (leftSlotContentWidthDp.coerceAtLeast(0f) +
-            PillCutoutClearance.SLOT_START_PADDING_DP + CONTENT_GAP_DP - d) + holeWidthDp
-        val rightNeed = 2f * (rightSlotContentWidthDp.coerceAtLeast(0f) +
-            PillCutoutClearance.SLOT_END_PADDING_DP + CONTENT_GAP_DP + d) + holeWidthDp
-        return maxOf(leftNeed, rightNeed)
+        val left = leftSlotContentWidthDp.coerceAtLeast(0f)
+        val right = rightSlotContentWidthDp.coerceAtLeast(0f)
+        // Comfort floor (v1.26.3): short content still gets symmetric breathing room and a real
+        // gap between the two groups, even when the hole needs less room than that.
+        val contentNeed = 2f * MIN_SLOT_INSET_DP + left + right + MIN_INTER_SLOT_GAP_DP
+        val leftNeed = 2f * (left + PillCutoutClearance.SLOT_START_PADDING_DP + CONTENT_GAP_DP - d) + holeWidthDp
+        val rightNeed = 2f * (right + PillCutoutClearance.SLOT_END_PADDING_DP + CONTENT_GAP_DP + d) + holeWidthDp
+        return maxOf(contentNeed, leftNeed, rightNeed)
     }
 
     /**
@@ -95,8 +117,15 @@ data class PillCutoutClearance(
 ) {
     /** The pill's content padding constants (see IslandCollapsedContent's slot paddings). */
     companion object {
-        const val SLOT_START_PADDING_DP = 8f
-        const val SLOT_END_PADDING_DP = 12f
+        /**
+         * Content's inset from the pill's left edge: the comfortable symmetric minimum
+         * ([CutoutClearanceRules.MIN_SLOT_INSET_DP]) — the collapsed pill tracks its content, so
+         * these insets are the pill's visible side padding. The width floor guarantees them.
+         */
+        const val SLOT_START_PADDING_DP = CutoutClearanceRules.MIN_SLOT_INSET_DP
+
+        /** Content's inset from the pill's right edge, symmetric with [SLOT_START_PADDING_DP]. */
+        const val SLOT_END_PADDING_DP = CutoutClearanceRules.MIN_SLOT_INSET_DP
 
         /**
          * Maps the detected area into the pill's own coordinates. [pillCentreXDp] and [pillTopDp]
