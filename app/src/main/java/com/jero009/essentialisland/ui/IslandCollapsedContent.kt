@@ -1269,6 +1269,7 @@ private fun CutoutSafeSlot(
     content: @Composable () -> Unit
 ) {
     androidx.compose.ui.layout.Layout(content = { content() }) { measurables, constraints ->
+        if (measurables.isEmpty()) return@Layout layout(0, 0) {}
         val placeable = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
         val natural = placeable.width.toFloat()
         val active = clearance != null && clearance.crossesBand
