@@ -121,6 +121,14 @@ fun IslandCollapsedContent(
     var rightSlotNaturalPx by remember { mutableStateOf<Float?>(null) }
     val reportPillSlotWidths = LocalPillSlotWidthReport.current
     val slotsActive = cutoutClearance?.crossesBand == true
+    // Width-capped pill on a wide-cutout device: both slots' contents cannot flank the hole inside
+    // the middle-band width, so the left slot's glyph yields and the right slot keeps the card's
+    // value (one visible content element, hole-clear, nothing drawn over anything). The slot keeps
+    // composing (invisible) so its natural width keeps being measured and reported.
+    val leftSlotYields = cutoutClearance != null && slotsActive &&
+        leftSlotNaturalPx?.let { leftNatDp ->
+            cutoutClearance.leftSlotMustYield(with(density) { leftNatDp.toDp().value })
+        } == true
     LaunchedEffect(slotsActive, leftSlotNaturalPx, rightSlotNaturalPx) {
         reportPillSlotWidths?.invoke(
             if (slotsActive && leftSlotNaturalPx != null && rightSlotNaturalPx != null) {
@@ -141,6 +149,7 @@ fun IslandCollapsedContent(
                 .padding(start = LEFT_SLOT_PADDING_START_DP.dp)
                 .graphicsLayer {
                     translationX = translationXLeft
+                    alpha = if (leftSlotYields) 0f else 1f
                 },
             contentAlignment = Alignment.Center
         ) {

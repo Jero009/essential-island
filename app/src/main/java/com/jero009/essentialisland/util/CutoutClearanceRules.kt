@@ -38,6 +38,23 @@ object CutoutClearanceRules {
     const val EXPANDED_CLEARANCE_DP = 8f
 
     /**
+     * The with-content pill spans at most this share of the screen width: the middle band. A wider
+     * pill reaches into the status bar's corners — the clock and the system's own chips (the
+     * screen-record indicator sits right of the clock) — and covers them. When the hole-clearance
+     * floor needs more than this, the pill is capped and the LEFT slot's content yields (see
+     * [PillCutoutClearance.leftSlotMustYield]); the right slot keeps the card's value, placed by
+     * the usual cutout-safe geometry, never under the hole.
+     */
+    const val MAX_CONTENT_PILL_SCREEN_SHARE = 0.34f
+
+    /**
+     * Largest with-content pill width (dp) on a screen [screenWidthDp] wide, or null when the
+     * screen width is unknown (tests, first frame) and no cap applies.
+     */
+    fun maxContentPillWidthDp(screenWidthDp: Float): Float? =
+        screenWidthDp.takeIf { it > 0f }?.times(MAX_CONTENT_PILL_SCREEN_SHARE)
+
+    /**
      * The expanded card's top offset so its content starts below the hole's bottom edge.
      * [holeBottomWindowDp] is the hole's bottom edge in overlay-window coordinates (dp from the
      * window's top); [baseTopDp] the offset the island would use otherwise. Portrait only: the
@@ -154,6 +171,22 @@ data class PillCutoutClearance(
         if (!crossesBand || contentWidthDp <= 0f) return false
         val overlap = minOf(contentLeftDp + contentWidthDp, holeRightDp) - maxOf(contentLeftDp, holeLeftDp)
         return overlap > 0f
+    }
+
+    /**
+     * True when the LEFT slot's content cannot be placed comfortably anywhere in the pill — its
+     * own segment beside the hole is too narrow AND the placement across the hole would run past
+     * the pill's right padding. That only happens when the pill is width-capped
+     * ([CutoutClearanceRules.maxContentPillWidthDp]) on a device whose detected cutout area is
+     * wide: both slots compete for the same flanking room, so the LEFT slot's content yields and
+     * the right slot keeps the card's value.
+     */
+    fun leftSlotMustYield(contentWidthDp: Float): Boolean {
+        if (!crossesBand || contentWidthDp <= 0f) return false
+        val placement = leftSlotPlacement(contentWidthDp)
+        val fitsSegment = contentWidthDp <= placement.nodeWidthDp
+        val fitsAcrossHole = placement.contentLeftDp + contentWidthDp <= pillWidthDp - SLOT_END_PADDING_DP
+        return !fitsSegment && !fitsAcrossHole
     }
 
     /**

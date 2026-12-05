@@ -137,7 +137,20 @@ fun SmartIslandSettings.withContentPillWidth(
         rightSlotContentWidthDp = slotContentWidthsDp?.rightDp ?: 0f,
         holeCentreOffsetFromPillCentreDp = cutoutHoleCentreXDp?.let { it - xOffset } ?: 0f
     )
-    return if (floored == width) this else copy(width = floored)
+    // The pill spans the middle band of the screen, never the status bar's corners: on devices
+    // whose detected cutout area is wide the hole-clearance floor alone would push the pill's ends
+    // over the clock and the system's own chips (v1.26.4). Only the clearance-driven width is
+    // capped — a stretch the user tuned wider than the band is the user's explicit choice and
+    // stays. The capped pill hands the flanking room to the cutout-safe slot placement, and the
+    // left slot's content yields (see [CutoutClearanceRules.leftSlotMustYield]).
+    val cap = com.jero009.essentialisland.util.CutoutClearanceRules.maxContentPillWidthDp(screenWidthDp)
+    val uncapped = maxOf(this.width, floored)
+    val width = if (cap == null || stretched > cap) {
+        uncapped
+    } else {
+        maxOf(this.width, minOf(floored, cap))
+    }
+    return if (width == this.width) this else copy(width = width)
 }
 
 fun SmartIslandSettings.contentPillWidthDp(screenWidthDp: Float): Float {

@@ -361,4 +361,93 @@ class CutoutClearanceRulesTest {
         val wider = CutoutClearanceRules.minContentPillWidthDp(26f, 22f, 56f)!!
         assertEquals(floor + 2f * (56f - 26f), wider, 0.001f)
     }
+
+    // --- Regression (v1.26.4): the capped pill keeps out of the status bar's corners ---
+
+    /** The cap is the screen's middle band share; unknown screen width caps nothing. */
+    @Test
+    fun contentPillCapIsTheMiddleBandShareOfTheScreen() {
+        val cap = CutoutClearanceRules.maxContentPillWidthDp(393f)!!
+        assertEquals(393f * CutoutClearanceRules.MAX_CONTENT_PILL_SCREEN_SHARE, cap, 0.001f)
+        assertNull(CutoutClearanceRules.maxContentPillWidthDp(0f))
+        assertNull(CutoutClearanceRules.maxContentPillWidthDp(-1f))
+    }
+
+    /**
+     * The user's screen recording: a wide detected cutout area (the Nothing camera housing, ~59 dp)
+     * plus the recorder card's slots (glyph 22 + elapsed 20) floor the pill at ~151 dp — its left
+     * end slides over the system's screen-record chip beside the clock. The capped width keeps the
+     * pill inside the middle band, and there the left slot's glyph yields.
+     */
+    @Test
+    fun wideCutoutFloorIsCappedToTheMiddleBand() {
+        val holeW = 59f
+        val floor = CutoutClearanceRules.minContentPillWidthDp(holeW, 22f, 20f)!!
+        assertTrue("floor $floor should exceed the cap on a 393 dp screen", floor > CutoutClearanceRules.maxContentPillWidthDp(393f)!!)
+        val cap = CutoutClearanceRules.maxContentPillWidthDp(393f)!!
+        // Capped geometry: hole centred in the capped pill.
+        val c = PillCutoutClearance(
+            pillWidthDp = cap,
+            holeLeftDp = (cap - holeW) / 2f,
+            holeRightDp = (cap + holeW) / 2f,
+            crossesBand = true
+        )
+        // The left glyph no longer fits anywhere comfortable: it yields.
+        assertTrue("left glyph should yield on the capped pill", c.leftSlotMustYield(22f))
+        // The right slot keeps the card's value: placed inside the pill, clear of the hole.
+        val rp = c.rightSlotPlacement(20f)
+        assertTrue(rp.contentLeftDp >= 0f)
+        assertTrue(rp.contentLeftDp + 20f <= cap + 0.001f)
+        assertFalse("right value crosses the hole", c.intersectsHole(rp.contentLeftDp, 20f))
+    }
+
+    /** A small-hole device never enters the capped state: both slots keep their usual placement. */
+    @Test
+    fun smallCutoutKeepsBothSlotsWithoutYielding() {
+        val leftW = 22f
+        val rightW = 26f
+        val holeW = 26f
+        val floorW = CutoutClearanceRules.minContentPillWidthDp(holeW, leftW, rightW)!!
+        assertTrue(floorW <= CutoutClearanceRules.maxContentPillWidthDp(393f)!!)
+        val c = PillCutoutClearance(
+            pillWidthDp = floorW,
+            holeLeftDp = (floorW - holeW) / 2f,
+            holeRightDp = (floorW + holeW) / 2f,
+            crossesBand = true
+        )
+        assertFalse("left glyph should stay on a floor-width pill", c.leftSlotMustYield(leftW))
+        assertFalse(c.leftSlotMustYield(0f))
+        assertFalse(c.leftSlotMustYield(-4f))
+    }
+
+    /** No vertical overlap with the hole band: no yield decision at all. */
+    @Test
+    fun yieldNeedsAHoleInTheBand() {
+        val c = PillCutoutClearance(pillWidthDp = 120f, holeLeftDp = 40f, holeRightDp = 90f, crossesBand = false)
+        assertFalse(c.leftSlotMustYield(22f))
+    }
+
+    /** The yielding slot's place is taken without the two slots' contents overlapping each other. */
+    @Test
+    fun cappedPillSlotsNeverOverlapEachOther() {
+        val cap = CutoutClearanceRules.maxContentPillWidthDp(393f)!!
+        val holeW = 59f
+        val c = PillCutoutClearance(
+            pillWidthDp = cap,
+            holeLeftDp = (cap - holeW) / 2f,
+            holeRightDp = (cap + holeW) / 2f,
+            crossesBand = true
+        )
+        // Even in the worst frame (before the left glyph's yield flag lands), the placements the
+        // composition draws must not share pixels: the left glyph is placed across the hole at the
+        // pill's right padding, the right value across the hole at the pill's left padding.
+        val lp = c.leftSlotPlacement(22f)
+        val rp = c.rightSlotPlacement(20f)
+        val leftRect = lp.contentLeftDp..(lp.contentLeftDp + 22f)
+        val rightRect = rp.contentLeftDp..(rp.contentLeftDp + 20f)
+        assertTrue(
+            "capped-pill slot rects overlap: left $leftRect right $rightRect",
+            leftRect.start >= rightRect.endInclusive - 0.001f || rightRect.start >= leftRect.endInclusive - 0.001f
+        )
+    }
 }
