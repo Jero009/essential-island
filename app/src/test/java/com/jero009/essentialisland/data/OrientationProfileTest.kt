@@ -25,46 +25,6 @@ class OrientationProfileTest {
         assertEquals(base, base.forOrientation(OrientationState(isLandscape = false)))
     }
 
-    // --- Regression (v1.26.4): the with-content pill stays inside the screen's middle band ---
-
-    private fun pillWidth(width: Float, holeW: Float?, leftW: Float, rightW: Float, screenWidth: Float = 393f): Float =
-        base.copy(
-            width = width,
-            enableNotchMode = false,
-            contentPillSameAsIdle = true
-        ).withContentPillWidth(
-            screenWidthDp = screenWidth,
-            cutoutHoleWidthDp = holeW,
-            slotContentWidthsDp = com.jero009.essentialisland.util.PillSlotContentWidths(leftW, rightW)
-        ).width
-
-    /**
-     * A wide detected cutout area (the Nothing camera housing) floors the recorder card's pill
-     * past the middle band; the cap holds it there so its left end never reaches the clock and the
-     * system's screen-record chip (the screen recording the user reported).
-     */
-    @Test
-    fun wideCutoutFloorIsCappedToTheMiddleBand() {
-        val cap = 393f * com.jero009.essentialisland.util.CutoutClearanceRules.MAX_CONTENT_PILL_SCREEN_SHARE
-        assertEquals(cap, pillWidth(width = 120f, holeW = 59f, leftW = 22f, rightW = 20f), 0.01f)
-    }
-
-    /** A small-hole device keeps the uncapped floor: the cap never binds there. */
-    @Test
-    fun smallCutoutFloorIsUncapped() {
-        val floor = com.jero009.essentialisland.util.CutoutClearanceRules.minContentPillWidthDp(26f, 22f, 26f)!!
-        assertEquals(floor, pillWidth(width = 120f, holeW = 26f, leftW = 22f, rightW = 26f), 0.01f)
-    }
-
-    /** The cap never pulls the pill below the width the user tuned, and never past the settings cap. */
-    @Test
-    fun capNeverShrinksTheUserWidth() {
-        val cap = 393f * com.jero009.essentialisland.util.CutoutClearanceRules.MAX_CONTENT_PILL_SCREEN_SHARE
-        assertEquals(120f, pillWidth(width = 120f, holeW = null, leftW = 0f, rightW = 0f), 0.01f)
-        assertEquals(180f, pillWidth(width = 180f, holeW = 59f, leftW = 22f, rightW = 20f), 0.01f)
-        assertTrue(cap < 180f)
-    }
-
     @Test
     fun landscapeUsesItsOwnEventSwitchesAndDropsNotchMode() {
         val out = base.forOrientation(OrientationState(isLandscape = true, screenWidthDp = 800f))

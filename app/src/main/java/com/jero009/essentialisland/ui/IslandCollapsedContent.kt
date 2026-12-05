@@ -14,8 +14,6 @@ import com.jero009.essentialisland.ui.components.BatteryGlyphBar
 import com.jero009.essentialisland.ui.components.BatteryGlyphStripRules
 import com.jero009.essentialisland.ui.components.DeviceBatteryLevel
 import com.jero009.essentialisland.ui.components.batteryVisualColor
-import com.jero009.essentialisland.util.PillCutoutClearance
-import kotlin.math.roundToInt
 import com.jero009.essentialisland.ui.components.rememberBatteryPulse
 import com.jero009.essentialisland.ui.components.BatteryVisual
 import com.jero009.essentialisland.ui.components.resolveBatteryVisual
@@ -83,13 +81,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.sp
 import com.jero009.essentialisland.model.IslandMode
 import com.jero009.essentialisland.model.IslandNotification
 import com.jero009.essentialisland.data.SmartIslandSettings
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.roundToInt
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -104,9 +102,9 @@ fun IslandCollapsedContent(
     idleWidget: IdleWidgetFrame? = null,
     /**
      * The camera hole mapped into this pill's own coordinates (null = no cutout / not the primary
-     * pill). When set, the two content slots are clamped around the hole: a slot whose content is
-     * wider than its side segment moves to the opposite side of the pill from the cutout instead of
-     * crossing it — the pill's inline text never sits under the physical camera hole.
+     * pill). MINIMAL geometry-first clamp (v1.27.0): slot content that would sit under the hole is
+     * MOVED to the nearest hole-free spot inside the existing pill — the pill's own width is never
+     * changed by cutout math.
      */
     cutoutClearance: com.jero009.essentialisland.util.PillCutoutClearance? = null
 ) {
@@ -115,32 +113,6 @@ fun IslandCollapsedContent(
     val translationProgress = 1f - collapsedAlpha
     val translationXLeft = translationProgress * maxTranslationPx
     val translationXRight = -translationProgress * maxTranslationPx
-    // The slots' natural widths feed the pill's content-aware cutout floor: the pill widens only as
-    // far as its content needs to clear the hole, never into fixed empty side segments.
-    var leftSlotNaturalPx by remember { mutableStateOf<Float?>(null) }
-    var rightSlotNaturalPx by remember { mutableStateOf<Float?>(null) }
-    val reportPillSlotWidths = LocalPillSlotWidthReport.current
-    val slotsActive = cutoutClearance?.crossesBand == true
-    // Width-capped pill on a wide-cutout device: both slots' contents cannot flank the hole inside
-    // the middle-band width, so the left slot's glyph yields and the right slot keeps the card's
-    // value (one visible content element, hole-clear, nothing drawn over anything). The slot keeps
-    // composing (invisible) so its natural width keeps being measured and reported.
-    val leftSlotYields = cutoutClearance != null && slotsActive &&
-        leftSlotNaturalPx?.let { leftNatDp ->
-            cutoutClearance.leftSlotMustYield(with(density) { leftNatDp.toDp().value })
-        } == true
-    LaunchedEffect(slotsActive, leftSlotNaturalPx, rightSlotNaturalPx) {
-        reportPillSlotWidths?.invoke(
-            if (slotsActive && leftSlotNaturalPx != null && rightSlotNaturalPx != null) {
-                com.jero009.essentialisland.util.PillSlotContentWidths(
-                    with(density) { leftSlotNaturalPx!!.toDp().value },
-                    with(density) { rightSlotNaturalPx!!.toDp().value }
-                )
-            } else {
-                null
-            }
-        )
-    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Box(
@@ -149,11 +121,10 @@ fun IslandCollapsedContent(
                 .padding(start = LEFT_SLOT_PADDING_START_DP.dp)
                 .graphicsLayer {
                     translationX = translationXLeft
-                    alpha = if (leftSlotYields) 0f else 1f
                 },
             contentAlignment = Alignment.Center
         ) {
-            CutoutSafeSlot(cutoutClearance, rightSide = false, onNaturalWidth = { leftSlotNaturalPx = it }) {
+            CutoutSafeSlot(cutoutClearance, rightSide = false, slotPaddingDp = LEFT_SLOT_PADDING_START_DP.toFloat()) {
             when (mode) {
                 IslandMode.Notification -> NotificationGlyph(notification = notification, settings = settings)
                 IslandMode.IncomingCall -> {
@@ -278,7 +249,7 @@ fun IslandCollapsedContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
         Box(contentAlignment = Alignment.Center) {
-            CutoutSafeSlot(cutoutClearance, rightSide = true, onNaturalWidth = { rightSlotNaturalPx = it }) {
+            CutoutSafeSlot(cutoutClearance, rightSide = true, slotPaddingDp = RIGHT_SLOT_PADDING_END_DP.toFloat()) {
             when (mode) {
                 IslandMode.Notification -> {
                     Box(
@@ -315,8 +286,7 @@ fun IslandCollapsedContent(
                             notification?.title,
                             pctText.replace("%", "").toFloatOrNull() ?: 50f
                         ),
-                        LocalIslandPalette.current.readableCardColor(settings.batteryColor),
-                        signal = LocalIslandPalette.current.danger
+                        LocalIslandPalette.current.readableCardColor(settings.batteryColor)
                     )
                     Text(
                         text = pctText,
@@ -1281,83 +1251,46 @@ fun BluetoothCollapsedRight(
 }
 
 private val COLLAPSED_TRANSLATION_MAX_DP = 32.dp
-
-// Comfortable, symmetric breathing room (v1.26.3): the collapsed pill tracks its content, so the
-// slots' edge insets are the pill's visible padding — one shared value with the cutout placement
-// constants the width floor guarantees (util/CutoutClearanceRules).
-private val LEFT_SLOT_PADDING_START_DP = PillCutoutClearance.SLOT_START_PADDING_DP
-private val RIGHT_SLOT_PADDING_END_DP = PillCutoutClearance.SLOT_END_PADDING_DP
+private const val LEFT_SLOT_PADDING_START_DP = 8
+private const val RIGHT_SLOT_PADDING_END_DP = 12
 
 /**
- * Reports the collapsed pill's two content slots' natural widths up to the pill-width floor
- * ([com.jero009.essentialisland.util.CutoutClearanceRules] via IslandViewModel); a null report
- * clears it. Provided by the overlay service for the primary pill only — previews and the
- * landscape side pills provide nothing.
- */
-val LocalPillSlotWidthReport = androidx.compose.runtime.staticCompositionLocalOf<((com.jero009.essentialisland.util.PillSlotContentWidths?) -> Unit)?> { null }
-
-/**
- * Keeps one pill content slot clear of the camera hole: the node is as wide as its safe side
- * segment (hole edge minus the content gap), and content wider than that segment is placed on the
- * opposite side of the hole instead of crossing it. The placed content rect is defensively clamped
- * so it can never leave the pill's rounded bounds, whatever the mapped hole geometry claims. A null
- * clearance (no cutout, not the primary pill, or the hole above / below the pill band) measures and
- * places exactly as before. [onNaturalWidth] reports the content's unconstrained width so the
- * content-aware pill width floor can track what the slots actually hold.
+ * Keeps one pill content slot clear of the camera hole with a MINIMAL geometry-first clamp
+ * (v1.27.0 reset of the v1.26.x chain): the slot keeps the v1.25.0 sizing (it wraps its content
+ * exactly as before), and when the mapped hole crosses the pill band, content that would
+ * intersect the hole is MOVED to the nearest hole-free position inside the existing pill
+ * ([PillCutoutClearance.clampedContentLeftDp]). The pill's width, its stretch settings and the
+ * other slot's layout are never touched — no width floors, no caps, no yields, no slot-width
+ * reporting. A null clearance (no cutout, not the primary pill, or the hole above / below the
+ * pill band) measures and places exactly as v1.25.0 did. The empty-measurables guard (v1.26.1)
+ * stays: a slot that renders no content must not crash the measure pass.
  */
 @Composable
 private fun CutoutSafeSlot(
-    clearance: PillCutoutClearance?,
+    clearance: com.jero009.essentialisland.util.PillCutoutClearance?,
     rightSide: Boolean,
-    onNaturalWidth: ((Float) -> Unit)? = null,
+    /** This slot's edge inset from the pill's rounded end (the v1.25.0 padding, dp). */
+    slotPaddingDp: Float,
     content: @Composable () -> Unit
 ) {
+    val density = LocalDensity.current
     androidx.compose.ui.layout.Layout(content = { content() }) { measurables, constraints ->
         if (measurables.isEmpty()) return@Layout layout(0, 0) {}
-        // Unconstrained width: the slot content never wraps to the pill's current width, so both
-        // the reported width and the placement stay independent of the pill's stretch animation.
-        val placeable = measurables.first().measure(
-            constraints.copy(minWidth = 0, minHeight = 0, maxWidth = Constraints.Infinity)
-        )
-        val natural = placeable.width.toFloat()
-        onNaturalWidth?.invoke(natural)
-        val active = clearance != null && clearance.crossesBand
-        if (!active) {
-            val plainWidth = natural.roundToInt().coerceIn(0, constraints.maxWidth)
-            // Defensive: content wider than the node never leaves the pill — right-aligned on the
-            // right slot (its right edge is the pill's end padding), left-anchored on the left one.
-            val plainX = if (rightSide) minOf(0f, plainWidth - natural) else 0f
-            return@Layout layout(plainWidth, placeable.height) {
-                placeable.placeRelative(plainX.roundToInt(), 0)
-            }
-        }
-        val c = clearance!!
-        // The placement API speaks dp, the measure lambda speaks px (v1.26.3 fix): the raw pixel
-        // width was fed in as dp — inflated by the density it threw every slot onto the "wider than
-        // its segment" branch, and the dp results were applied as px offsets. Short content ended
-        // up bunched inward and partially under the mapped hole. Convert at the boundary.
-        val naturalDp = natural.toDp().value
-        val placement = if (rightSide) c.rightSlotPlacement(naturalDp) else c.leftSlotPlacement(naturalDp)
-        val nodeWidth = placement.nodeWidthDp.dp.roundToPx()
-        val nodeLeftPx = if (rightSide) {
-            // The node hugs the pill's right padding, so its left edge is pillWidth - endPad - width.
-            c.pillWidthDp.dp.roundToPx() - PillCutoutClearance.SLOT_END_PADDING_DP.dp.roundToPx() - nodeWidth
-        } else {
-            // The node hugs the pill's left padding.
-            PillCutoutClearance.SLOT_START_PADDING_DP.dp.roundToPx()
-        }
-        // Pill-local content left edge from the geometry, clamped inside the pill's bounds.
-        val pillLocalLeftDp = placement.contentLeftDp.coerceIn(0f, (c.pillWidthDp - naturalDp).coerceAtLeast(0f))
-        var childX = pillLocalLeftDp.dp.roundToPx() - nodeLeftPx
-        // Hard node-local guarantee: content that fits the node stays inside it; content wider than
-        // the node (moved to the opposite side of the hole) pins its outer edge to the node's outer
-        // edge — the pill's own padding boundary — so it can never leave the pill's rounded bounds.
-        childX = if (naturalDp <= placement.nodeWidthDp) {
-            childX.coerceIn(0, nodeWidth - placeable.width)
-        } else if (rightSide) {
-            minOf(childX, nodeWidth - placeable.width).coerceAtLeast(-nodeLeftPx)
-        } else {
-            maxOf(childX, 0)
+        val placeable = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val nodeWidth = placeable.width.coerceIn(0, constraints.maxWidth)
+        var childX = 0
+        val c = clearance
+        if (c != null && c.crossesBand && placeable.width > 0) {
+            val pxPerDp = density.density
+            val contentWidthDp = placeable.width / pxPerDp
+            val pillWidthDp = c.pillWidthDp
+            // This node's pill-local left edge (v1.25.0 anchoring: the left slot hugs the start
+            // padding, the right slot hugs the end padding).
+            val nodeLeftDp = if (rightSide) pillWidthDp - slotPaddingDp - nodeWidth / pxPerDp else slotPaddingDp
+            val minLeftDp = slotPaddingDp
+            val maxLeftDp = (pillWidthDp - slotPaddingDp - contentWidthDp).coerceAtLeast(minLeftDp)
+            val clampedLeftDp = c.clampedContentLeftDp(contentWidthDp, nodeLeftDp, minLeftDp, maxLeftDp)
+            childX = ((clampedLeftDp - nodeLeftDp) * pxPerDp).roundToInt()
         }
         layout(nodeWidth, placeable.height) {
             placeable.placeRelative(childX, 0)

@@ -125,7 +125,7 @@ internal fun CollapsedContentLayer(
     animSpeed: com.jero009.essentialisland.util.AnimationSpeed,
     /** The idle widgets are held off the pill (see [com.jero009.essentialisland.model.IdleWidgetOff]). */
     idleSuppressed: Boolean = false,
-    /** The camera hole in this pill's coordinates; the content slots stay clear of it (null = none). */
+    /** The camera hole in this pill's coordinates; slot content stays clear of it (null = none). */
     cutoutClearance: com.jero009.essentialisland.util.PillCutoutClearance? = null,
     modifier: Modifier = Modifier
 ) {

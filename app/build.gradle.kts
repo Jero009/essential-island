@@ -42,8 +42,8 @@ android {
         applicationId = "com.jero009.essentialisland"
         minSdk = 26
         targetSdk = 36
-        versionCode = 53
-        versionName = "1.26.4"
+        versionCode = 54
+        versionName = "1.27.0"
     }
 
     buildFeatures {
