@@ -70,7 +70,6 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
 
     val notifScreen = str(R.string.card_notifications_privacy_title)
     val timingScreen = str(R.string.card_timing_title)
-    val idleScreen = str(R.string.idle_widgets_title)
     val colorScreen = str(R.string.card_color_studio_title)
     val gestureScreen = str(R.string.card_gestures_guide_title)
     val shortcutScreen = str(R.string.card_app_shortcuts_title)
@@ -133,12 +132,6 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         "layout.merge_landscape", str(R.string.merge_style_title_landscape), SearchTarget.Tab(StudioTab.Position, true),
         layout, Icons.Rounded.Tune, str(R.string.merge_style_desc),
         listOf("merge", "bubble", "slide", "secondary", "round cutout", "animation", "liquid"), "layout.merge_style"
-    )
-    add(
-        "layout.idle_widgets", str(R.string.idle_widgets_title), SearchTarget.Tab(StudioTab.Position),
-        layout, Icons.Rounded.Tune, str(R.string.idle_widgets_desc),
-        listOf("widget", "weather", "clock", "time", "date", "temperature", "alarm", "battery", "speed", "idle", "empty", "cutout"),
-        "layout.idle_widgets"
     )
     add(
         "layout.notch_mode", str(R.string.notch_mode_card_title), SearchTarget.Tab(StudioTab.Position, false),
@@ -281,71 +274,6 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
         rowKey = "np.oem_rules"
     )
 
-    val idle = detail(FeatureDetailSection.IdleWidgets)
-    add(
-        "idle.screen", idleScreen, idle, idleScreen, Icons.Rounded.Timer, str(R.string.idle_widgets_desc),
-        listOf("widget", "idle", "cutout", "weather", "date", "battery", "alarm", "speed", "hour tick"), "idle.screen"
-    )
-    add(
-        "idle.enable", str(R.string.idle_widgets_enable), idle, idleScreen, Icons.Rounded.Timer, str(R.string.idle_widgets_desc),
-        listOf("off", "disable", "portrait", "landscape", "switch"), "idle.enable"
-    )
-    add(
-        "idle.off_tap", str(R.string.idle_off_after_tap_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_off_after_tap_desc), listOf("tap", "close", "camera cutout", "hide", "off"), "idle.off_tap"
-    )
-    add(
-        "idle.off_stored", str(R.string.idle_off_when_stored_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_off_when_stored_desc), listOf("stored", "notification", "hide", "off"), "idle.off_stored"
-    )
-    add(
-        "idle.off_long_press", str(R.string.idle_off_after_long_press_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_off_after_long_press_desc), listOf("long press", "hide", "pill", "off"), "idle.off_long_press"
-    )
-    add(
-        "idle.select", str(R.string.idle_select_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_select_desc), listOf("select", "choose", "pick", "all", "widgets", "order", "reorder", "drag", "pin", "first"), "idle.select"
-    )
-    add(
-        "idle.tick_timer", str(R.string.idle_tick_timer_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_tick_timer_desc), listOf("tick", "glyph", "timer", "slider", "seconds"), "idle.tick_timer"
-    )
-    add(
-        "idle.beat_only_change", str(R.string.idle_beat_only_change_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_beat_only_change_desc), listOf("beat", "tick", "glyph", "change", "changed", "still", "quiet", "calm"), "idle.beat_only_change"
-    )
-    add(
-        "idle.schedule", str(R.string.idle_sched_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_sched_intro), listOf("schedule", "work", "hours", "night", "charging", "rotate", "widgets"), "idle.schedule"
-    )
-    add(
-        "idle.units", str(R.string.idle_units_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_units_note), listOf("celsius", "fahrenheit", "temperature", "unit", "wind", "kmh", "mph", "knots", "metric", "imperial"), "idle.units"
-    )
-    add(
-        "idle.weather", str(R.string.weather_cfg_title), detail(FeatureDetailSection.WeatherSettings), idleScreen, Icons.Rounded.Timer,
-        str(R.string.weather_cfg_intro), listOf("weather", "location", "city", "manual", "refresh", "interval", "provider", "open-meteo", "api", "key", "gps", "battery", "network", "pill", "feels like", "condition", "humidity", "uv", "sunrise", "sunset", "air quality", "rain", "forecast", "hourly", "animated", "icon", "battery saver", "notable", "only when", "hide at night", "night", "hot", "cold", "threshold", "severe", "alert", "storm", "smart"), "idle.weather"
-    )
-    add(
-        "idle.calendar", str(R.string.cal_cfg_title), detail(FeatureDetailSection.CalendarSettings), idleScreen, Icons.Rounded.Timer,
-        str(R.string.cal_cfg_intro), listOf("calendar", "event", "next event", "meeting", "standup", "agenda", "date", "window", "permission"), "idle.calendar"
-    )
-    add(
-        "idle.netspeed", str(R.string.net_cfg_title), detail(FeatureDetailSection.NetSpeedSettings), idleScreen, Icons.Rounded.Timer,
-        str(R.string.net_cfg_intro), listOf("network", "net", "speed", "download", "upload", "threshold", "kb/s", "mb/s", "busy", "arrow", "only when", "off", "wifi", "wi-fi", "mobile data", "data saver", "daily", "usage", "connection"), "idle.netspeed"
-    )
-    add(
-        "idle.battery_only_charging", str(R.string.idle_battery_only_charging_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_battery_only_charging_desc), listOf("battery", "charging", "plugged", "only", "percentage", "till", "run out", "drain"), "idle.battery_only_charging"
-    )
-    add(
-        "idle.led_tick", str(R.string.led_tick_switch_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.led_tick_switch_desc), listOf("led", "tick", "footsteps", "dots", "pattern", "pace", "font", "animation"), "idle.led_tick"
-    )
-    add(
-        "idle.switch_timer", str(R.string.idle_switch_timer_title), idle, idleScreen, Icons.Rounded.Timer,
-        str(R.string.idle_switch_timer_desc), listOf("switch", "rotate", "auto", "timer", "slider", "seconds"), "idle.switch_timer"
-    )
 
     val timing = detail(FeatureDetailSection.Timing)
     add(

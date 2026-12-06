@@ -55,17 +55,6 @@ internal fun TertiaryPill(
                     scaleX = secondary.tertiaryScale * switchScaleAnim.value
                     scaleY = secondary.tertiaryScale * switchScaleAnim.value
                 }
-                .then(
-                    if (settings.enableShadow && settings.shadowElevation > 0f) {
-                        Modifier.shadow(
-                            elevation = (settings.shadowElevation * 0.85f).dp,
-                            shape = RoundedCornerShape(settings.cornerRadius.dp),
-                            clip = false,
-                            ambientColor = Color.Black,
-                            spotColor = Color.Black
-                        )
-                    } else Modifier
-                )
                 .clip(RoundedCornerShape(settings.cornerRadius.dp))
                 .background(layout.pillBackgroundColor.copy(alpha = settings.opacity))
                 .clickable(

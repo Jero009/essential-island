@@ -230,7 +230,6 @@ fun BackupRestoreSection(
                             R.string.backup_status_details,
                             settings.width.toInt(),
                             (settings.opacity * 100).toInt(),
-                            settings.shadowElevation.toInt(),
                             settings.shortcutPackages.size
                         ),
                         style = MaterialTheme.typography.labelSmall,

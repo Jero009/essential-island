@@ -72,45 +72,7 @@ internal class IslandInteractionState {
     val pillEnter = Animatable(0f)
     /** Set when a swipe changed the card: +1 = the next card comes in from the right, -1 = from the left, 0 = none waiting. */
     var pendingEnterSign by mutableIntStateOf(0)
-    /**
-     * Set by the idle widgets while they sit on the collapsed pill with no card: steps to the next (true) or the
-     * previous (false) widget and returns whether another widget took over (false = only one widget, the swipe
-     * springs back).
-     */
-    var idleWidgetCycle: ((forward: Boolean) -> Boolean)? = null
-    /** The idle widget frame the collapsed pill is drawing right now (null: none). */
-    var idleFrameNow by mutableStateOf<IdleWidgetFrame?>(null)
-    /**
-     * The widget island's pause button: true holds the collapsed pill on its current idle widget (the automatic
-     * switch stops; swiping still steps it).
-     */
-    var idleCyclePaused by mutableStateOf(false)
-    /**
-     * The widget island is open (set by [WidgetIslandLayer]): the pill holds its widget, a swipe on it moves the
-     * island, auto-hide waits.
-     */
-    var widgetIslandOpen by mutableStateOf(false)
-    /**
-     * The widget island has grown out of the pill (set by [WidgetIslandLayer]): the collapsed cutout under it is not
-     * drawn while this holds.
-     */
-    var widgetIslandShown by mutableStateOf(false)
-    /**
-     * True while the widget island is drawn, read in the draw phase so the pill comes back in the very frame the
-     * island is gone (set by [WidgetIslandLayer]).
-     */
-    var widgetIslandCovers: () -> Boolean = { false }
-    /**
-     * A tap on the idle widget's glyph slot (opens or closes the semi-expanded widget island). Also the outside tap
-     * that closes it. Set by the overlay.
-     */
-    var onWidgetGlyphTap: (() -> Unit)? = null
-    /**
-     * A tap on the idle widget's value slot. Same job as [onWidgetGlyphTap] for now, a separate hook so it can differ
-     * later. Set by the overlay.
-     */
-    var onWidgetValueTap: (() -> Unit)? = null
-    /**
+        /**
      * How far (px, signed) the whole island leans sideways with the finger on a left / right swipe. The card itself
      * does not move under the finger.
      */

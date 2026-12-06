@@ -86,7 +86,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val GlyphMatrixEnabled = booleanPreferencesKey("glyph_matrix_enabled")
         val GlyphBrightness = intPreferencesKey("glyph_brightness")
         val GlyphFlashSeconds = floatPreferencesKey("glyph_flash_seconds")
-        val GlyphIdleCloseSeconds = intPreferencesKey("glyph_idle_close_seconds")
         val GlyphNotificationRulesJson = stringPreferencesKey("glyph_notification_rules_json")
         val CustomGlyphsJson = stringPreferencesKey("custom_glyphs_json")
         val LiveActivitiesEnabled = booleanPreferencesKey("live_activities_enabled")
@@ -102,25 +101,15 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val ShowNotificationCardsInLandscape = booleanPreferencesKey("show_notification_cards_in_landscape")
         val AutoExpandOnNotification = booleanPreferencesKey("auto_expand_on_notification")
         val AutoExpandOnLockScreen = booleanPreferencesKey("auto_expand_on_lock_screen")
-        val EnableShadow = booleanPreferencesKey("enable_shadow")
-        val ExpandedBlurEnabled = booleanPreferencesKey("expanded_blur_enabled")
-        val ExpandedBlurRadius = floatPreferencesKey("expanded_blur_radius")
         val MediaBlurEnabled = booleanPreferencesKey("media_blur_enabled")
         val MediaBlurRadius = floatPreferencesKey("media_blur_radius")
         val MediaOpacity = floatPreferencesKey("media_opacity")
-        val ExpandedGradientEnabled = booleanPreferencesKey("expanded_gradient_enabled")
-        val ExpandedGradientColor = longPreferencesKey("expanded_gradient_color")
-        val ExpandedGradientStrength = floatPreferencesKey("expanded_gradient_strength")
-        val ShadowElevation = floatPreferencesKey("shadow_elevation")
-        val EnableMusicArtworkBackground = booleanPreferencesKey("enable_music_artwork_background")
-        val EnableNotificationBackdrop = booleanPreferencesKey("enable_notification_backdrop")
         val DeviceType = stringPreferencesKey("device_type")
         val AllowNetworkChecks = booleanPreferencesKey("allow_network_checks")
         val DetectTransfersBySpeed = booleanPreferencesKey("detect_transfers_by_speed")
         val EnableNotificationHistory = booleanPreferencesKey("enable_notification_history")
         val NotificationHistoryRetentionHours = intPreferencesKey("notification_history_retention_hours")
         val ShowBluetoothBattery = booleanPreferencesKey("show_bluetooth_battery")
-        val EnableBatteryMode = booleanPreferencesKey("enable_battery_mode")
         val EnableNotificationCooldown = booleanPreferencesKey("enable_notification_cooldown")
         val NotificationCooldownDurationMinutes = intPreferencesKey("notification_cooldown_duration_minutes")
         val NotificationCooldownThreshold = intPreferencesKey("notification_cooldown_threshold")
@@ -134,9 +123,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val AppFaceIdStyle = stringPreferencesKey("app_face_id_style")
         val FingerprintAnimationEnabled = booleanPreferencesKey("fingerprint_animation_enabled")
         val ThemeMode = stringPreferencesKey("theme_mode")
-        val MaterialYou = booleanPreferencesKey("material_you")
         val AccentColor = longPreferencesKey("accent_color")
-        val ExpandedTheme = stringPreferencesKey("expanded_theme")
         val IslandFont = stringPreferencesKey("island_font")
         val EnableNotchMode = booleanPreferencesKey("enable_notch_mode")
         val CameraCutoutManual = booleanPreferencesKey("camera_cutout_manual")
@@ -147,24 +134,19 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val EnableSwipeActions = booleanPreferencesKey("enable_swipe_actions")
         val SwipeUpAction = stringPreferencesKey("swipe_up_action")
         val SwipeHoldUpAction = stringPreferencesKey("swipe_hold_up_action")
-        val SwipeDownAction = stringPreferencesKey("swipe_down_action")
-        val SwipeDownCollapsedAction = stringPreferencesKey("swipe_down_collapsed_action")
         val SwipeLeftAction = stringPreferencesKey("swipe_left_action")
         val SwipeRightAction = stringPreferencesKey("swipe_right_action")
         val SwipeHorizontalCollapsedAction = stringPreferencesKey("swipe_horizontal_collapsed_action")
         val EnablePillSwipeActions = booleanPreferencesKey("enable_pill_swipe_actions")
         val PillSwipeUpAction = stringPreferencesKey("pill_swipe_up_action")
-        val PillSwipeDownAction = stringPreferencesKey("pill_swipe_down_action")
         val PillSwipeLeftAction = stringPreferencesKey("pill_swipe_left_action")
         val PillSwipeRightAction = stringPreferencesKey("pill_swipe_right_action")
         val LongPressAction = stringPreferencesKey("long_press_action")
         val CirclePosition = stringPreferencesKey("circle_position")
-        val LandscapeShape = stringPreferencesKey("landscape_shape")
         val LandscapeWidth = floatPreferencesKey("landscape_width")
         val LandscapeHeight = floatPreferencesKey("landscape_height")
         val LandscapeXOffset = floatPreferencesKey("landscape_x_offset")
         val LandscapeYOffset = floatPreferencesKey("landscape_y_offset")
-        val LandscapeCornerRadius = floatPreferencesKey("landscape_corner_radius")
         val LandscapeOpacity = floatPreferencesKey("landscape_opacity")
         val LandscapeCircleSize = floatPreferencesKey("landscape_circle_size")
         val LandscapeCircleOpacity = floatPreferencesKey("landscape_circle_opacity")
@@ -179,12 +161,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val BatteryWarningMs = intPreferencesKey("battery_warning_ms")
         val PopupMs = intPreferencesKey("popup_ms")
         val TransferExpiryMinutes = intPreferencesKey("transfer_expiry_minutes")
-        val IdleWidgetsEnabled = booleanPreferencesKey("idle_widgets_enabled")
-        val IdleWidgetsEnabledLandscape = booleanPreferencesKey("idle_widgets_enabled_landscape")
-        val IdleOffAfterTapClose = booleanPreferencesKey("idle_off_after_tap_close")
-        val IdleOffAfterTapCloseLandscape = booleanPreferencesKey("idle_off_after_tap_close_landscape")
-        val IdleOffAfterLongPress = booleanPreferencesKey("idle_off_after_long_press")
-        val IdleOffAfterLongPressLandscape = booleanPreferencesKey("idle_off_after_long_press_landscape")
         val ContentPillSameAsIdle = booleanPreferencesKey("content_pill_same_as_idle")
         val ContentPillWidthPercent = floatPreferencesKey("content_pill_width_percent")
         val IslandExemptApps = stringSetPreferencesKey("island_exempt_apps")
@@ -192,63 +168,10 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val IslandExemptAppsStatic = stringSetPreferencesKey("island_exempt_apps_static")
         val ContentPillSameAsIdleLandscape = booleanPreferencesKey("content_pill_same_as_idle_landscape")
         val ContentPillWidthPercentLandscape = floatPreferencesKey("content_pill_width_percent_landscape")
-        val IdleOffWhenStored = booleanPreferencesKey("idle_off_when_stored")
-        val IdleOffWhenStoredLandscape = booleanPreferencesKey("idle_off_when_stored_landscape")
-        val IdleGlyphTickSeconds = floatPreferencesKey("idle_glyph_tick_seconds")
-        val IdleWidgetIds = stringPreferencesKey("idle_widget_ids")
-        val IdleWidgetCycleSeconds = intPreferencesKey("idle_widget_cycle_seconds")
-        val WidgetIslandCloseSeconds = intPreferencesKey("widget_island_close_seconds")
-        val IdleAlarmHideBeyond12h = booleanPreferencesKey("idle_alarm_hide_beyond_12h")
-        val BatteryOnlyWhenCharging = booleanPreferencesKey("battery_only_when_charging")
-        val IdleBeatOnlyOnChange = booleanPreferencesKey("idle_beat_only_on_change")
-        val IdleWidgetTempUnit = stringPreferencesKey("idle_widget_temp_unit")
-        val IdleWidgetWindUnit = stringPreferencesKey("idle_widget_wind_unit")
-        val WeatherLocationSource = stringPreferencesKey("weather_location_source")
-        val WeatherManualCity = stringPreferencesKey("weather_manual_city")
-        val WeatherManualLat = floatPreferencesKey("weather_manual_lat")
-        val WeatherManualLon = floatPreferencesKey("weather_manual_lon")
-        val WeatherRefreshMinutes = intPreferencesKey("weather_refresh_minutes")
-        val WeatherProvider = stringPreferencesKey("weather_provider")
-        val WeatherCustomUrl = stringPreferencesKey("weather_custom_url")
-        val WeatherCustomKey = stringPreferencesKey("weather_custom_key")
-        val WeatherPillMode = stringPreferencesKey("weather_pill_mode")
-        val WeatherIslandReadouts = stringPreferencesKey("weather_island_readouts")
-        val WeatherIconAnimated = booleanPreferencesKey("weather_icon_animated")
-        val WeatherIconPauseOnSaver = booleanPreferencesKey("weather_icon_pause_on_saver")
-        val WeatherShowRule = stringPreferencesKey("weather_show_rule")
-        val WeatherNotableTriggers = stringPreferencesKey("weather_notable_triggers")
-        val WeatherHotC = intPreferencesKey("weather_hot_c")
-        val WeatherColdC = intPreferencesKey("weather_cold_c")
-        val WeatherHideAtNight = booleanPreferencesKey("weather_hide_at_night")
-        val WeatherNightStartHour = intPreferencesKey("weather_night_start_hour")
-        val WeatherNightEndHour = intPreferencesKey("weather_night_end_hour")
-        val NetSpeedThresholdKbps = intPreferencesKey("net_speed_threshold_kbps")
-        val NetSpeedConnection = stringPreferencesKey("net_speed_connection")
-        val IdleScheduleWorkEnabled = booleanPreferencesKey("idle_schedule_work_enabled")
-        val IdleScheduleWorkHidden = stringPreferencesKey("idle_schedule_work_hidden")
-        val IdleScheduleWorkStartHour = intPreferencesKey("idle_schedule_work_start_hour")
-        val IdleScheduleWorkEndHour = intPreferencesKey("idle_schedule_work_end_hour")
-        val IdleScheduleWorkWeekdaysOnly = booleanPreferencesKey("idle_schedule_work_weekdays_only")
-        val IdleScheduleNightEnabled = booleanPreferencesKey("idle_schedule_night_enabled")
-        val IdleScheduleNightHidden = stringPreferencesKey("idle_schedule_night_hidden")
-        val IdleScheduleNightStartHour = intPreferencesKey("idle_schedule_night_start_hour")
-        val IdleScheduleNightEndHour = intPreferencesKey("idle_schedule_night_end_hour")
-        val IdleScheduleChargingEnabled = booleanPreferencesKey("idle_schedule_charging_enabled")
-        val IdleScheduleChargingHidden = stringPreferencesKey("idle_schedule_charging_hidden")
-        val IdleWidgetPinnedFirst = stringPreferencesKey("idle_widget_pinned_first")
-        val IdleTickStyle = stringPreferencesKey("idle_tick_style")
-        val LedTickPattern = stringPreferencesKey("led_tick_pattern")
-        val LedTickPaceMs = intPreferencesKey("led_tick_pace_ms")
-        val LedTickFont = stringPreferencesKey("led_tick_font")
-        val LedTickColor = stringPreferencesKey("led_tick_color")
-        val LedTickStagger = booleanPreferencesKey("led_tick_stagger")
-        val IdleGlyphFont = stringPreferencesKey("idle_glyph_font")
         val FontMixEnabled = booleanPreferencesKey("font_mix_enabled")
         val FontMixLight = stringPreferencesKey("font_mix_light")
         val FontMixRegular = stringPreferencesKey("font_mix_regular")
         val FontMixMedium = stringPreferencesKey("font_mix_medium")
-        val IdleGlyphScale = intPreferencesKey("idle_glyph_scale")
-        val WidgetIslandBatteryMetric = stringPreferencesKey("widget_island_battery_metric")
         val SecondaryMergeMs = intPreferencesKey("secondary_merge_ms")
         val AnimSpeedPortrait = stringPreferencesKey("anim_speed_portrait")
         val AnimSpeedLandscape = stringPreferencesKey("anim_speed_landscape")
@@ -267,20 +190,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val HideOnLockScreenEvents = stringSetPreferencesKey("hide_on_lock_screen_events")
         val NotificationsEnabled = booleanPreferencesKey("notifications_enabled")
         val HideOnLockScreenPackages = stringSetPreferencesKey("hide_on_lock_screen_packages")
-        /** Set once the landscape shape was moved to the top-middle pill. */
-        val LandscapePillMigrated = booleanPreferencesKey("landscape_pill_migrated_l2")
         /** Set once the old design-pass card colours were rewritten to the monochrome defaults. */
         val MonochromeColorsMigrated = booleanPreferencesKey("monochrome_colors_migrated_l1")
-    }
-
-    private suspend fun migrateLandscapeShapeOnce() {
-        val prefs = runCatching { context.smartIslandDataStore.data.first() }.getOrNull() ?: return
-        if (prefs[Keys.LandscapePillMigrated] == true) return
-        editSafely {
-            if (it[Keys.LandscapePillMigrated] == true) return@editSafely
-            it[Keys.LandscapeShape] = SmartIslandSettings.LANDSCAPE_SHAPE_PILL
-            it[Keys.LandscapePillMigrated] = true
-        }
     }
 
     /** Stored per-card colour keys carrying the old design-pass default (a deliberate pick can equal it, but almost never does). */
@@ -312,7 +223,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
 
     val settings: Flow<SmartIslandSettings> = context.smartIslandDataStore.data
         .onStart {
-            migrateLandscapeShapeOnce()
             migrateMonochromeColorsOnce()
         }
         .catch { error ->
@@ -417,8 +327,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     .coerceIn(0, 100),
                 glyphFlashSeconds = (prefs[Keys.GlyphFlashSeconds] ?: defaults.glyphFlashSeconds)
                     .coerceIn(SmartIslandSettings.MIN_GLYPH_FLASH_SECONDS, SmartIslandSettings.MAX_GLYPH_FLASH_SECONDS),
-                glyphIdleCloseSeconds = (prefs[Keys.GlyphIdleCloseSeconds] ?: defaults.glyphIdleCloseSeconds)
-                    .coerceIn(SmartIslandSettings.MIN_GLYPH_IDLE_CLOSE_SECONDS, SmartIslandSettings.MAX_GLYPH_IDLE_CLOSE_SECONDS),
                 glyphNotificationRulesJson = prefs[Keys.GlyphNotificationRulesJson]
                     ?: defaults.glyphNotificationRulesJson,
                 customGlyphsJson = prefs[Keys.CustomGlyphsJson] ?: defaults.customGlyphsJson,
@@ -452,13 +360,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 showNotificationCardsInLandscape = prefs[Keys.ShowNotificationCardsInLandscape] ?: defaults.showNotificationCardsInLandscape,
                 autoExpandOnNotification = prefs[Keys.AutoExpandOnNotification] ?: defaults.autoExpandOnNotification,
                 autoExpandOnLockScreen = prefs[Keys.AutoExpandOnLockScreen] ?: defaults.autoExpandOnLockScreen,
-                enableShadow = prefs[Keys.EnableShadow] ?: defaults.enableShadow,
-                expandedBlurEnabled = prefs[Keys.ExpandedBlurEnabled] ?: defaults.expandedBlurEnabled,
-                expandedBlurRadius = (prefs[Keys.ExpandedBlurRadius] ?: defaults.expandedBlurRadius)
-                    .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR),
-                // Media keys fall back to the shared values until the owner sets them.
-                mediaBlurEnabled = prefs[Keys.MediaBlurEnabled] ?: prefs[Keys.ExpandedBlurEnabled] ?: defaults.mediaBlurEnabled,
-                mediaBlurRadius = (prefs[Keys.MediaBlurRadius] ?: prefs[Keys.ExpandedBlurRadius] ?: defaults.mediaBlurRadius)
+                mediaBlurEnabled = prefs[Keys.MediaBlurEnabled] ?: defaults.mediaBlurEnabled,
+                mediaBlurRadius = (prefs[Keys.MediaBlurRadius] ?: defaults.mediaBlurRadius)
                     .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR),
                 mediaOpacity = validDimension(
                     prefs[Keys.MediaOpacity] ?: prefs[Keys.Opacity],
@@ -466,25 +369,12 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     SmartIslandSettings.MIN_OPACITY,
                     SmartIslandSettings.MAX_OPACITY
                 ),
-                expandedGradientEnabled = prefs[Keys.ExpandedGradientEnabled] ?: defaults.expandedGradientEnabled,
-                expandedGradientColor = validColor(prefs[Keys.ExpandedGradientColor], defaults.expandedGradientColor),
-                expandedGradientStrength = (prefs[Keys.ExpandedGradientStrength] ?: defaults.expandedGradientStrength)
-                    .coerceIn(SmartIslandSettings.MIN_GRADIENT_STRENGTH, SmartIslandSettings.MAX_GRADIENT_STRENGTH),
-                shadowElevation = validDimension(
-                    prefs[Keys.ShadowElevation],
-                    defaults.shadowElevation,
-                    SmartIslandSettings.MIN_SHADOW_ELEVATION,
-                    SmartIslandSettings.MAX_SHADOW_ELEVATION
-                ),
-                enableMusicArtworkBackground = prefs[Keys.EnableMusicArtworkBackground] ?: defaults.enableMusicArtworkBackground,
-                enableNotificationBackdrop = prefs[Keys.EnableNotificationBackdrop] ?: defaults.enableNotificationBackdrop,
                 deviceType = prefs[Keys.DeviceType] ?: defaults.deviceType,
                 allowNetworkChecks = prefs[Keys.AllowNetworkChecks] ?: defaults.allowNetworkChecks,
                 detectTransfersBySpeed = prefs[Keys.DetectTransfersBySpeed] ?: defaults.detectTransfersBySpeed,
                 enableNotificationHistory = prefs[Keys.EnableNotificationHistory] ?: defaults.enableNotificationHistory,
                 notificationHistoryRetentionHours = prefs[Keys.NotificationHistoryRetentionHours] ?: defaults.notificationHistoryRetentionHours,
                 showBluetoothBattery = prefs[Keys.ShowBluetoothBattery] ?: defaults.showBluetoothBattery,
-                enableBatteryMode = prefs[Keys.EnableBatteryMode] ?: defaults.enableBatteryMode,
                 enableNotificationCooldown = prefs[Keys.EnableNotificationCooldown] ?: defaults.enableNotificationCooldown,
                 notificationCooldownDurationMinutes = prefs[Keys.NotificationCooldownDurationMinutes] ?: defaults.notificationCooldownDurationMinutes,
                 notificationCooldownThreshold = prefs[Keys.NotificationCooldownThreshold] ?: defaults.notificationCooldownThreshold,
@@ -498,9 +388,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 appFaceIdStyle = prefs[Keys.AppFaceIdStyle]?.takeIf { it in setOf("square", "cutout", "square_tick") } ?: defaults.appFaceIdStyle,
                 fingerprintAnimationEnabled = prefs[Keys.FingerprintAnimationEnabled] ?: defaults.fingerprintAnimationEnabled,
                 themeMode = prefs[Keys.ThemeMode] ?: defaults.themeMode,
-                materialYou = prefs[Keys.MaterialYou] ?: defaults.materialYou,
                 accentColor = validColor(prefs[Keys.AccentColor], defaults.accentColor),
-                expandedTheme = prefs[Keys.ExpandedTheme]?.takeIf { it in SmartIslandSettings.VALID_EXPANDED_THEMES } ?: defaults.expandedTheme,
                 islandFont = prefs[Keys.IslandFont]?.takeIf { SmartIslandSettings.isValidFont(it) } ?: defaults.islandFont,
                 enableNotchMode = prefs[Keys.EnableNotchMode] ?: defaults.enableNotchMode,
                 cameraCutoutManual = prefs[Keys.CameraCutoutManual] ?: defaults.cameraCutoutManual,
@@ -511,24 +399,19 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 enableSwipeActions = prefs[Keys.EnableSwipeActions] ?: defaults.enableSwipeActions,
                 swipeUpAction = prefs[Keys.SwipeUpAction] ?: defaults.swipeUpAction,
                 swipeHoldUpAction = prefs[Keys.SwipeHoldUpAction] ?: defaults.swipeHoldUpAction,
-                swipeDownAction = prefs[Keys.SwipeDownAction] ?: defaults.swipeDownAction,
-                swipeDownCollapsedAction = prefs[Keys.SwipeDownCollapsedAction] ?: defaults.swipeDownCollapsedAction,
                 swipeLeftAction = prefs[Keys.SwipeLeftAction] ?: defaults.swipeLeftAction,
                 swipeRightAction = prefs[Keys.SwipeRightAction] ?: defaults.swipeRightAction,
                 swipeHorizontalCollapsedAction = prefs[Keys.SwipeHorizontalCollapsedAction] ?: defaults.swipeHorizontalCollapsedAction,
                 enablePillSwipeActions = prefs[Keys.EnablePillSwipeActions] ?: defaults.enablePillSwipeActions,
                 pillSwipeUpAction = prefs[Keys.PillSwipeUpAction] ?: defaults.pillSwipeUpAction,
-                pillSwipeDownAction = prefs[Keys.PillSwipeDownAction] ?: defaults.pillSwipeDownAction,
                 pillSwipeLeftAction = prefs[Keys.PillSwipeLeftAction] ?: defaults.pillSwipeLeftAction,
                 pillSwipeRightAction = prefs[Keys.PillSwipeRightAction] ?: defaults.pillSwipeRightAction,
                 longPressAction = prefs[Keys.LongPressAction] ?: defaults.longPressAction,
                 circlePosition = prefs[Keys.CirclePosition]?.takeIf { it in VALID_CIRCLE_POSITIONS } ?: defaults.circlePosition,
-                landscapeShape = prefs[Keys.LandscapeShape]?.takeIf { it in VALID_LANDSCAPE_SHAPES } ?: defaults.landscapeShape,
                 landscapeWidth = validDimension(prefs[Keys.LandscapeWidth], defaults.landscapeWidth, SmartIslandSettings.MIN_WIDTH, SmartIslandSettings.MAX_WIDTH),
                 landscapeHeight = validDimension(prefs[Keys.LandscapeHeight], defaults.landscapeHeight, SmartIslandSettings.MIN_HEIGHT, SmartIslandSettings.MAX_HEIGHT),
                 landscapeXOffset = validDimension(prefs[Keys.LandscapeXOffset], defaults.landscapeXOffset, -SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET),
                 landscapeYOffset = validDimension(prefs[Keys.LandscapeYOffset], defaults.landscapeYOffset, SmartIslandSettings.MIN_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET),
-                landscapeCornerRadius = validDimension(prefs[Keys.LandscapeCornerRadius], defaults.landscapeCornerRadius, SmartIslandSettings.MIN_CORNER_RADIUS, SmartIslandSettings.MAX_CORNER_RADIUS),
                 landscapeOpacity = validDimension(prefs[Keys.LandscapeOpacity], defaults.landscapeOpacity, SmartIslandSettings.MIN_OPACITY, SmartIslandSettings.MAX_OPACITY),
                 landscapeCircleSize = validDimension(prefs[Keys.LandscapeCircleSize], defaults.landscapeCircleSize, SmartIslandSettings.MIN_CIRCLE_SIZE, SmartIslandSettings.MAX_CIRCLE_SIZE),
                 landscapeCircleOpacity = validDimension(prefs[Keys.LandscapeCircleOpacity], defaults.landscapeCircleOpacity, SmartIslandSettings.MIN_CIRCLE_OPACITY, SmartIslandSettings.MAX_OPACITY),
@@ -542,23 +425,13 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     ?.filter { it.isNotBlank() && it.length <= MAX_EVENT_ID_LENGTH }
                     ?.toSet()
                     ?: defaults.disabledEventsLandscape,
-                idleTimeoutMs = (prefs[Keys.IdleTimeoutMs] ?: defaults.idleTimeoutMs)
-                    .coerceIn(SmartIslandSettings.MIN_IDLE_TIMEOUT_MS, SmartIslandSettings.MAX_IDLE_TIMEOUT_MS),
                 batteryWarningMs = (prefs[Keys.BatteryWarningMs] ?: defaults.batteryWarningMs)
                     .coerceIn(SmartIslandSettings.MIN_BATTERY_WARNING_MS, SmartIslandSettings.MAX_BATTERY_WARNING_MS),
                 popupMs = (prefs[Keys.PopupMs] ?: defaults.popupMs)
                     .coerceIn(SmartIslandSettings.MIN_POPUP_MS, SmartIslandSettings.MAX_POPUP_MS),
                 transferExpiryMinutes = (prefs[Keys.TransferExpiryMinutes] ?: defaults.transferExpiryMinutes)
                     .coerceIn(0, SmartIslandSettings.MAX_TRANSFER_EXPIRY_MINUTES),
-                idleWidgetsEnabled = prefs[Keys.IdleWidgetsEnabled] ?: defaults.idleWidgetsEnabled,
                 // Installs from before the per-orientation switch start landscape from the one they had.
-                idleWidgetsEnabledLandscape = prefs[Keys.IdleWidgetsEnabledLandscape]
-                    ?: prefs[Keys.IdleWidgetsEnabled] ?: defaults.idleWidgetsEnabledLandscape,
-                idleOffAfterTapClose = prefs[Keys.IdleOffAfterTapClose] ?: defaults.idleOffAfterTapClose,
-                idleOffAfterTapCloseLandscape = prefs[Keys.IdleOffAfterTapCloseLandscape] ?: defaults.idleOffAfterTapCloseLandscape,
-                idleOffAfterLongPress = prefs[Keys.IdleOffAfterLongPress] ?: defaults.idleOffAfterLongPress,
-                idleOffAfterLongPressLandscape = prefs[Keys.IdleOffAfterLongPressLandscape] ?: defaults.idleOffAfterLongPressLandscape,
-                idleOffWhenStored = prefs[Keys.IdleOffWhenStored] ?: defaults.idleOffWhenStored,
                 contentPillSameAsIdle = prefs[Keys.ContentPillSameAsIdle] ?: defaults.contentPillSameAsIdle,
                 islandExemptApps = prefs[Keys.IslandExemptApps]
                     ?.filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }?.toSet() ?: defaults.islandExemptApps,
@@ -575,111 +448,10 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     if (it.isNaN()) defaults.contentPillWidthPercent
                     else it.coerceIn(SmartIslandSettings.MIN_CONTENT_PILL_PERCENT, SmartIslandSettings.MAX_CONTENT_PILL_PERCENT)
                 },
-                idleOffWhenStoredLandscape = prefs[Keys.IdleOffWhenStoredLandscape] ?: defaults.idleOffWhenStoredLandscape,
-                idleGlyphTickSeconds = com.jero009.essentialisland.model.IdleSlots.normalizeTickSeconds(
-                    prefs[Keys.IdleGlyphTickSeconds] ?: defaults.idleGlyphTickSeconds
-                ),
-                idleWidgetIds = com.jero009.essentialisland.model.IdleWidgets.normalize(
-                    prefs[Keys.IdleWidgetIds] ?: defaults.idleWidgetIds
-                ),
-                idleWidgetCycleSeconds = (prefs[Keys.IdleWidgetCycleSeconds] ?: defaults.idleWidgetCycleSeconds)
-                    .coerceIn(
-                        com.jero009.essentialisland.model.IdleWidgets.MIN_CYCLE_SECONDS,
-                        com.jero009.essentialisland.model.IdleWidgets.MAX_CYCLE_SECONDS
-                    ),
-                idleAlarmHideBeyond12h = prefs[Keys.IdleAlarmHideBeyond12h] ?: defaults.idleAlarmHideBeyond12h,
-                batteryOnlyWhenCharging = prefs[Keys.BatteryOnlyWhenCharging] ?: defaults.batteryOnlyWhenCharging,
-                idleBeatOnlyOnChange = prefs[Keys.IdleBeatOnlyOnChange] ?: defaults.idleBeatOnlyOnChange,
-                widgetIslandCloseSeconds = com.jero009.essentialisland.model.WidgetIslandTimer.normalize(
-                    prefs[Keys.WidgetIslandCloseSeconds] ?: defaults.widgetIslandCloseSeconds
-                ),
-                widgetIslandBatteryMetric = (prefs[Keys.WidgetIslandBatteryMetric] ?: defaults.widgetIslandBatteryMetric)
-                    .takeIf { it in com.jero009.essentialisland.model.WidgetIslandContent.VALID_BATTERY_METRICS } ?: defaults.widgetIslandBatteryMetric,
-                idleGlyphFont = prefs[Keys.IdleGlyphFont]?.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: defaults.idleGlyphFont,
                 fontMixEnabled = prefs[Keys.FontMixEnabled] ?: defaults.fontMixEnabled,
                 fontMixLight = prefs[Keys.FontMixLight]?.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: defaults.fontMixLight,
                 fontMixRegular = prefs[Keys.FontMixRegular]?.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: defaults.fontMixRegular,
                 fontMixMedium = prefs[Keys.FontMixMedium]?.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: defaults.fontMixMedium,
-                idleGlyphScale = com.jero009.essentialisland.model.IdleSlots.normalizeGlyphScale(
-                    prefs[Keys.IdleGlyphScale] ?: defaults.idleGlyphScale
-                ),
-                idleWidgetTempUnit = (prefs[Keys.IdleWidgetTempUnit] ?: defaults.idleWidgetTempUnit)
-                    .takeIf { it in com.jero009.essentialisland.model.IdleWidgets.VALID_UNITS } ?: defaults.idleWidgetTempUnit,
-                idleWidgetWindUnit = (prefs[Keys.IdleWidgetWindUnit] ?: defaults.idleWidgetWindUnit)
-                    .takeIf { it in com.jero009.essentialisland.model.IdleWidgets.VALID_WIND_UNITS } ?: defaults.idleWidgetWindUnit,
-                weatherLocationSource = com.jero009.essentialisland.model.WeatherConfig.normalizeSource(
-                    prefs[Keys.WeatherLocationSource] ?: defaults.weatherLocationSource
-                ),
-                weatherManualCity = com.jero009.essentialisland.model.WeatherConfig.normalizeCity(
-                    prefs[Keys.WeatherManualCity] ?: defaults.weatherManualCity
-                ),
-                weatherManualLat = (prefs[Keys.WeatherManualLat] ?: defaults.weatherManualLat)
-                    .takeIf { it.isFinite() && it in -90f..90f } ?: defaults.weatherManualLat,
-                weatherManualLon = (prefs[Keys.WeatherManualLon] ?: defaults.weatherManualLon)
-                    .takeIf { it.isFinite() && it in -180f..180f } ?: defaults.weatherManualLon,
-                weatherRefreshMinutes = com.jero009.essentialisland.model.WeatherConfig.normalizeRefreshMinutes(
-                    prefs[Keys.WeatherRefreshMinutes] ?: defaults.weatherRefreshMinutes
-                ),
-                weatherProvider = com.jero009.essentialisland.model.WeatherConfig.normalizeProvider(
-                    prefs[Keys.WeatherProvider] ?: defaults.weatherProvider
-                ),
-                weatherCustomUrl = com.jero009.essentialisland.model.WeatherConfig.normalizeCustomUrl(
-                    prefs[Keys.WeatherCustomUrl] ?: defaults.weatherCustomUrl
-                ),
-                weatherCustomKey = com.jero009.essentialisland.model.WeatherConfig.normalizeKey(
-                    prefs[Keys.WeatherCustomKey] ?: defaults.weatherCustomKey
-                ),
-                weatherPillMode = com.jero009.essentialisland.model.WeatherPill.normalize(
-                    prefs[Keys.WeatherPillMode] ?: defaults.weatherPillMode
-                ),
-                weatherIslandReadouts = com.jero009.essentialisland.model.WeatherReadouts.normalize(
-                    prefs[Keys.WeatherIslandReadouts] ?: defaults.weatherIslandReadouts
-                ),
-                weatherIconAnimated = prefs[Keys.WeatherIconAnimated] ?: defaults.weatherIconAnimated,
-                weatherIconPauseOnSaver = prefs[Keys.WeatherIconPauseOnSaver] ?: defaults.weatherIconPauseOnSaver,
-                weatherShowRule = com.jero009.essentialisland.model.WeatherRules.normalizeMode(
-                    prefs[Keys.WeatherShowRule] ?: defaults.weatherShowRule
-                ),
-                weatherNotableTriggers = com.jero009.essentialisland.model.WeatherRules.normalizeTriggers(
-                    prefs[Keys.WeatherNotableTriggers] ?: defaults.weatherNotableTriggers
-                ),
-                weatherHotC = com.jero009.essentialisland.model.WeatherRules.normalizeHotC(
-                    prefs[Keys.WeatherHotC] ?: defaults.weatherHotC
-                ),
-                weatherColdC = com.jero009.essentialisland.model.WeatherRules.normalizeColdC(
-                    prefs[Keys.WeatherColdC] ?: defaults.weatherColdC
-                ),
-                weatherHideAtNight = prefs[Keys.WeatherHideAtNight] ?: defaults.weatherHideAtNight,
-                weatherNightStartHour = com.jero009.essentialisland.model.WeatherRules.normalizeHour(
-                    prefs[Keys.WeatherNightStartHour] ?: defaults.weatherNightStartHour
-                ),
-                weatherNightEndHour = com.jero009.essentialisland.model.WeatherRules.normalizeHour(
-                    prefs[Keys.WeatherNightEndHour] ?: defaults.weatherNightEndHour
-                ),
-                netSpeedThresholdKbps = com.jero009.essentialisland.model.NetSpeedRules.normalize(
-                    prefs[Keys.NetSpeedThresholdKbps] ?: defaults.netSpeedThresholdKbps
-                ),
-                netSpeedConnection = com.jero009.essentialisland.model.NetSpeedRules.normalizeConnection(
-                    prefs[Keys.NetSpeedConnection] ?: defaults.netSpeedConnection
-                ),
-                idleScheduleWorkEnabled = prefs[Keys.IdleScheduleWorkEnabled] ?: defaults.idleScheduleWorkEnabled,
-                idleScheduleWorkHidden = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(prefs[Keys.IdleScheduleWorkHidden] ?: defaults.idleScheduleWorkHidden),
-                idleScheduleWorkStartHour = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(prefs[Keys.IdleScheduleWorkStartHour] ?: defaults.idleScheduleWorkStartHour),
-                idleScheduleWorkEndHour = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(prefs[Keys.IdleScheduleWorkEndHour] ?: defaults.idleScheduleWorkEndHour),
-                idleScheduleWorkWeekdaysOnly = prefs[Keys.IdleScheduleWorkWeekdaysOnly] ?: defaults.idleScheduleWorkWeekdaysOnly,
-                idleScheduleNightEnabled = prefs[Keys.IdleScheduleNightEnabled] ?: defaults.idleScheduleNightEnabled,
-                idleScheduleNightHidden = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(prefs[Keys.IdleScheduleNightHidden] ?: defaults.idleScheduleNightHidden),
-                idleScheduleNightStartHour = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(prefs[Keys.IdleScheduleNightStartHour] ?: defaults.idleScheduleNightStartHour),
-                idleScheduleNightEndHour = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(prefs[Keys.IdleScheduleNightEndHour] ?: defaults.idleScheduleNightEndHour),
-                idleScheduleChargingEnabled = prefs[Keys.IdleScheduleChargingEnabled] ?: defaults.idleScheduleChargingEnabled,
-                idleScheduleChargingHidden = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(prefs[Keys.IdleScheduleChargingHidden] ?: defaults.idleScheduleChargingHidden),
-                idleWidgetPinnedFirst = com.jero009.essentialisland.model.IdleSchedule.normalizePinned(prefs[Keys.IdleWidgetPinnedFirst] ?: defaults.idleWidgetPinnedFirst),
-                idleTickStyle = com.jero009.essentialisland.model.LedTick.normalizeStyle(prefs[Keys.IdleTickStyle] ?: defaults.idleTickStyle),
-                ledTickPattern = com.jero009.essentialisland.model.LedTick.normalizePattern(prefs[Keys.LedTickPattern] ?: defaults.ledTickPattern),
-                ledTickPaceMs = com.jero009.essentialisland.model.LedTick.normalizePace(prefs[Keys.LedTickPaceMs] ?: defaults.ledTickPaceMs),
-                ledTickFont = prefs[Keys.LedTickFont]?.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: defaults.ledTickFont,
-                ledTickColor = com.jero009.essentialisland.model.LedTick.normalizeColor(prefs[Keys.LedTickColor] ?: defaults.ledTickColor),
-                ledTickStagger = prefs[Keys.LedTickStagger] ?: defaults.ledTickStagger,
                 secondaryMergeMs = (prefs[Keys.SecondaryMergeMs] ?: defaults.secondaryMergeMs)
                     .coerceIn(SmartIslandSettings.MIN_SECONDARY_MERGE_MS, SmartIslandSettings.MAX_SECONDARY_MERGE_MS),
                 animSpeedPortrait = prefs[Keys.AnimSpeedPortrait]
@@ -734,19 +506,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
 
     suspend fun setDeviceType(value: String) = editSafely { it[Keys.DeviceType] = value }
     suspend fun setEnabled(value: Boolean) = editSafely { it[Keys.Enabled] = value }
-    suspend fun setEnableShadow(value: Boolean) = editSafely { it[Keys.EnableShadow] = value }
-    suspend fun setExpandedBlurEnabled(value: Boolean) = editSafely { it[Keys.ExpandedBlurEnabled] = value }
-    /** Picks Off or Card blur. */
-    suspend fun setExpandedBlurMode(mode: ExpandedBlurMode) = editSafely {
-        if (it[Keys.MediaBlurEnabled] == null) {
-            it[Keys.MediaBlurEnabled] = it[Keys.ExpandedBlurEnabled] ?: SmartIslandSettings.Default.mediaBlurEnabled
-        }
-        if (it[Keys.MediaBlurRadius] == null) {
-            it[Keys.MediaBlurRadius] = (it[Keys.ExpandedBlurRadius] ?: SmartIslandSettings.Default.mediaBlurRadius)
-                .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
-        }
-        it[Keys.ExpandedBlurEnabled] = mode == ExpandedBlurMode.Card
-    }
     suspend fun setMediaBlurEnabled(value: Boolean) = editSafely { it[Keys.MediaBlurEnabled] = value }
     suspend fun setMediaBlurRadius(value: Float) = editSafely {
         it[Keys.MediaBlurRadius] = value.coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
@@ -757,24 +516,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
             SmartIslandSettings.Default.mediaOpacity,
             SmartIslandSettings.MIN_OPACITY,
             SmartIslandSettings.MAX_OPACITY
-        )
-    }
-    suspend fun setExpandedBlurRadius(value: Float) = editSafely {
-        it[Keys.ExpandedBlurRadius] = value.coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
-    }
-    suspend fun setExpandedGradientEnabled(value: Boolean) = editSafely { it[Keys.ExpandedGradientEnabled] = value }
-    suspend fun setExpandedGradientColor(value: Long) = editSafely {
-        it[Keys.ExpandedGradientColor] = validColor(value, SmartIslandSettings.Default.expandedGradientColor)
-    }
-    suspend fun setExpandedGradientStrength(value: Float) = editSafely {
-        it[Keys.ExpandedGradientStrength] = value.coerceIn(SmartIslandSettings.MIN_GRADIENT_STRENGTH, SmartIslandSettings.MAX_GRADIENT_STRENGTH)
-    }
-    suspend fun setShadowElevation(value: Float) = editSafely {
-        it[Keys.ShadowElevation] = validDimension(
-            value,
-            SmartIslandSettings.Default.shadowElevation,
-            SmartIslandSettings.MIN_SHADOW_ELEVATION,
-            SmartIslandSettings.MAX_SHADOW_ELEVATION
         )
     }
     suspend fun setWidth(value: Float) = editSafely {
@@ -960,10 +701,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         it[Keys.GlyphFlashSeconds] = value
             .coerceIn(SmartIslandSettings.MIN_GLYPH_FLASH_SECONDS, SmartIslandSettings.MAX_GLYPH_FLASH_SECONDS)
     }
-    suspend fun setGlyphIdleCloseSeconds(value: Int) = editSafely {
-        it[Keys.GlyphIdleCloseSeconds] = value
-            .coerceIn(SmartIslandSettings.MIN_GLYPH_IDLE_CLOSE_SECONDS, SmartIslandSettings.MAX_GLYPH_IDLE_CLOSE_SECONDS)
-    }
     suspend fun setGlyphNotificationRulesJson(value: String) = editSafely {
         it[Keys.GlyphNotificationRulesJson] = value
     }
@@ -1015,7 +752,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         it[Keys.AutoExpandOnLockScreen] = value
     }
     suspend fun setIdleTimeoutMs(value: Int) = editSafely {
-        it[Keys.IdleTimeoutMs] = value.coerceIn(SmartIslandSettings.MIN_IDLE_TIMEOUT_MS, SmartIslandSettings.MAX_IDLE_TIMEOUT_MS)
+        it[Keys.IdleTimeoutMs] = value
     }
     suspend fun setBatteryWarningMs(value: Int) = editSafely {
         it[Keys.BatteryWarningMs] = value.coerceIn(SmartIslandSettings.MIN_BATTERY_WARNING_MS, SmartIslandSettings.MAX_BATTERY_WARNING_MS)
@@ -1142,16 +879,10 @@ class SmartIslandSettingsRepository(private val context: Context) {
 
     suspend fun resetTimings() = editSafely {
         val d = SmartIslandSettings.Default
-        it[Keys.IdleTimeoutMs] = d.idleTimeoutMs
         it[Keys.BatteryWarningMs] = d.batteryWarningMs
         it[Keys.PopupMs] = d.popupMs
         it[Keys.SecondaryMergeMs] = d.secondaryMergeMs
         it[Keys.TransferExpiryMinutes] = d.transferExpiryMinutes
-    }
-    suspend fun setIdleWidgetsEnabled(value: Boolean) = editSafely { it[Keys.IdleWidgetsEnabled] = value }
-    suspend fun setIdleWidgetsEnabledLandscape(value: Boolean) = editSafely { it[Keys.IdleWidgetsEnabledLandscape] = value }
-    suspend fun setIdleOffAfterTapClose(landscape: Boolean, value: Boolean) = editSafely {
-        it[if (landscape) Keys.IdleOffAfterTapCloseLandscape else Keys.IdleOffAfterTapClose] = value
     }
     /** One app's exemption (true = the island is totally off while that app is in the foreground), for one orientation. */
     suspend fun setIslandExemptApp(landscape: Boolean, packageName: String, exempt: Boolean) = editSafely {
@@ -1186,33 +917,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         it[if (landscape) Keys.ContentPillWidthPercentLandscape else Keys.ContentPillWidthPercent] = if (value.isNaN()) SmartIslandSettings.DEFAULT_CONTENT_PILL_PERCENT
         else value.coerceIn(SmartIslandSettings.MIN_CONTENT_PILL_PERCENT, SmartIslandSettings.MAX_CONTENT_PILL_PERCENT)
     }
-    suspend fun setIdleOffWhenStored(landscape: Boolean, value: Boolean) = editSafely {
-        it[if (landscape) Keys.IdleOffWhenStoredLandscape else Keys.IdleOffWhenStored] = value
-    }
-    suspend fun setIdleOffAfterLongPress(landscape: Boolean, value: Boolean) = editSafely {
-        it[if (landscape) Keys.IdleOffAfterLongPressLandscape else Keys.IdleOffAfterLongPress] = value
-    }
-    suspend fun setIdleGlyphTickSeconds(value: Float) = editSafely {
-        it[Keys.IdleGlyphTickSeconds] = com.jero009.essentialisland.model.IdleSlots.normalizeTickSeconds(value)
-    }
-    suspend fun setIdleWidgetIds(value: String) = editSafely {
-        it[Keys.IdleWidgetIds] = com.jero009.essentialisland.model.IdleWidgets.normalize(value)
-    }
-    suspend fun setIdleWidgetCycleSeconds(value: Int) = editSafely {
-        it[Keys.IdleWidgetCycleSeconds] = value.coerceIn(
-            com.jero009.essentialisland.model.IdleWidgets.MIN_CYCLE_SECONDS,
-            com.jero009.essentialisland.model.IdleWidgets.MAX_CYCLE_SECONDS
-        )
-    }
-    suspend fun setIdleAlarmHideBeyond12h(value: Boolean) = editSafely { it[Keys.IdleAlarmHideBeyond12h] = value }
-    suspend fun setBatteryOnlyWhenCharging(value: Boolean) = editSafely { it[Keys.BatteryOnlyWhenCharging] = value }
-    suspend fun setIdleBeatOnlyOnChange(value: Boolean) = editSafely { it[Keys.IdleBeatOnlyOnChange] = value }
-    suspend fun setWidgetIslandCloseSeconds(value: Int) = editSafely {
-        it[Keys.WidgetIslandCloseSeconds] = com.jero009.essentialisland.model.WidgetIslandTimer.normalize(value)
-    }
-    suspend fun setWidgetIslandBatteryMetric(value: String) = editSafely {
-        it[Keys.WidgetIslandBatteryMetric] = value.takeIf { v -> v in com.jero009.essentialisland.model.WidgetIslandContent.VALID_BATTERY_METRICS } ?: com.jero009.essentialisland.model.WidgetIslandContent.BATTERY_WATT
-    }
     /** Mix fonts: the switch and the three slot fonts in one write, so the island never sees a half-changed mix. */
     suspend fun setFontMix(enabled: Boolean, light: String, regular: String, medium: String) = editSafely {
         fun valid(id: String) = id.takeIf { v -> v.isEmpty() || SmartIslandSettings.isValidFont(v) } ?: ""
@@ -1220,115 +924,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         it[Keys.FontMixLight] = valid(light)
         it[Keys.FontMixRegular] = valid(regular)
         it[Keys.FontMixMedium] = valid(medium)
-    }
-    suspend fun setIdleGlyphFont(value: String) = editSafely {
-        it[Keys.IdleGlyphFont] = value.takeIf { v -> v.isEmpty() || SmartIslandSettings.isValidFont(v) } ?: ""
-    }
-    suspend fun setIdleGlyphScale(value: Int) = editSafely {
-        it[Keys.IdleGlyphScale] = com.jero009.essentialisland.model.IdleSlots.normalizeGlyphScale(value)
-    }
-    suspend fun setIdleTickStyle(value: String) = editSafely {
-        it[Keys.IdleTickStyle] = com.jero009.essentialisland.model.LedTick.normalizeStyle(value)
-    }
-    suspend fun setLedTickPattern(value: String) = editSafely {
-        it[Keys.LedTickPattern] = com.jero009.essentialisland.model.LedTick.normalizePattern(value)
-    }
-    suspend fun setLedTickPaceMs(value: Int) = editSafely {
-        it[Keys.LedTickPaceMs] = com.jero009.essentialisland.model.LedTick.normalizePace(value)
-    }
-    suspend fun setLedTickFont(value: String) = editSafely {
-        it[Keys.LedTickFont] = value.takeIf { v -> v.isEmpty() || SmartIslandSettings.isValidFont(v) } ?: ""
-    }
-    suspend fun setLedTickColor(value: String) = editSafely {
-        it[Keys.LedTickColor] = com.jero009.essentialisland.model.LedTick.normalizeColor(value)
-    }
-    suspend fun setLedTickStagger(enabled: Boolean) = editSafely {
-        it[Keys.LedTickStagger] = enabled
-    }
-    suspend fun setIdleWidgetTempUnit(value: String) = editSafely {
-        it[Keys.IdleWidgetTempUnit] = value.takeIf { v -> v in com.jero009.essentialisland.model.IdleWidgets.VALID_UNITS }
-            ?: com.jero009.essentialisland.model.IdleWidgets.UNIT_AUTO
-    }
-    suspend fun setIdleWidgetWindUnit(value: String) = editSafely {
-        it[Keys.IdleWidgetWindUnit] = value.takeIf { v -> v in com.jero009.essentialisland.model.IdleWidgets.VALID_WIND_UNITS }
-            ?: com.jero009.essentialisland.model.IdleWidgets.UNIT_AUTO
-    }
-    suspend fun setWeatherLocationSource(value: String) = editSafely {
-        it[Keys.WeatherLocationSource] = com.jero009.essentialisland.model.WeatherConfig.normalizeSource(value)
-    }
-    suspend fun setWeatherManualCity(name: String, lat: Float, lon: Float) = editSafely {
-        if (com.jero009.essentialisland.model.WeatherConfig.validCoordinates(lat, lon)) {
-            it[Keys.WeatherManualCity] = com.jero009.essentialisland.model.WeatherConfig.normalizeCity(name)
-            it[Keys.WeatherManualLat] = lat
-            it[Keys.WeatherManualLon] = lon
-        }
-    }
-    suspend fun setWeatherRefreshMinutes(value: Int) = editSafely {
-        it[Keys.WeatherRefreshMinutes] = com.jero009.essentialisland.model.WeatherConfig.normalizeRefreshMinutes(value)
-    }
-    suspend fun setWeatherProvider(value: String) = editSafely {
-        it[Keys.WeatherProvider] = com.jero009.essentialisland.model.WeatherConfig.normalizeProvider(value)
-    }
-    suspend fun setWeatherCustomUrl(value: String) = editSafely {
-        it[Keys.WeatherCustomUrl] = com.jero009.essentialisland.model.WeatherConfig.normalizeCustomUrl(value)
-    }
-    suspend fun setWeatherCustomKey(value: String) = editSafely {
-        it[Keys.WeatherCustomKey] = com.jero009.essentialisland.model.WeatherConfig.normalizeKey(value)
-    }
-    suspend fun setWeatherPillMode(value: String) = editSafely {
-        it[Keys.WeatherPillMode] = com.jero009.essentialisland.model.WeatherPill.normalize(value)
-    }
-    suspend fun setWeatherIslandReadouts(value: String) = editSafely {
-        it[Keys.WeatherIslandReadouts] = com.jero009.essentialisland.model.WeatherReadouts.normalize(value)
-    }
-    suspend fun setWeatherIconAnimated(value: Boolean) = editSafely {
-        it[Keys.WeatherIconAnimated] = value
-    }
-    suspend fun setWeatherIconPauseOnSaver(value: Boolean) = editSafely {
-        it[Keys.WeatherIconPauseOnSaver] = value
-    }
-    suspend fun setWeatherShowRule(value: String) = editSafely {
-        it[Keys.WeatherShowRule] = com.jero009.essentialisland.model.WeatherRules.normalizeMode(value)
-    }
-    suspend fun setWeatherNotableTriggers(value: String) = editSafely {
-        it[Keys.WeatherNotableTriggers] = com.jero009.essentialisland.model.WeatherRules.normalizeTriggers(value)
-    }
-    suspend fun setWeatherHotC(value: Int) = editSafely {
-        it[Keys.WeatherHotC] = com.jero009.essentialisland.model.WeatherRules.normalizeHotC(value)
-    }
-    suspend fun setWeatherColdC(value: Int) = editSafely {
-        it[Keys.WeatherColdC] = com.jero009.essentialisland.model.WeatherRules.normalizeColdC(value)
-    }
-    suspend fun setWeatherHideAtNight(value: Boolean) = editSafely {
-        it[Keys.WeatherHideAtNight] = value
-    }
-    suspend fun setWeatherNightStartHour(value: Int) = editSafely {
-        it[Keys.WeatherNightStartHour] = com.jero009.essentialisland.model.WeatherRules.normalizeHour(value)
-    }
-    suspend fun setWeatherNightEndHour(value: Int) = editSafely {
-        it[Keys.WeatherNightEndHour] = com.jero009.essentialisland.model.WeatherRules.normalizeHour(value)
-    }
-    suspend fun setNetSpeedConnection(value: String) = editSafely {
-        it[Keys.NetSpeedConnection] = com.jero009.essentialisland.model.NetSpeedRules.normalizeConnection(value)
-    }
-    suspend fun setIdleScheduleWorkEnabled(value: Boolean) = editSafely { it[Keys.IdleScheduleWorkEnabled] = value }
-    suspend fun setIdleScheduleWorkHidden(value: String) = editSafely { it[Keys.IdleScheduleWorkHidden] = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(value) }
-    suspend fun setIdleScheduleWorkStartHour(value: Int) = editSafely { it[Keys.IdleScheduleWorkStartHour] = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(value) }
-    suspend fun setIdleScheduleWorkEndHour(value: Int) = editSafely { it[Keys.IdleScheduleWorkEndHour] = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(value) }
-    suspend fun setIdleScheduleWorkWeekdaysOnly(value: Boolean) = editSafely { it[Keys.IdleScheduleWorkWeekdaysOnly] = value }
-    suspend fun setIdleScheduleNightEnabled(value: Boolean) = editSafely { it[Keys.IdleScheduleNightEnabled] = value }
-    suspend fun setIdleScheduleNightHidden(value: String) = editSafely { it[Keys.IdleScheduleNightHidden] = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(value) }
-    suspend fun setIdleScheduleNightStartHour(value: Int) = editSafely { it[Keys.IdleScheduleNightStartHour] = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(value) }
-    suspend fun setIdleScheduleNightEndHour(value: Int) = editSafely { it[Keys.IdleScheduleNightEndHour] = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(value) }
-    suspend fun setIdleScheduleChargingEnabled(value: Boolean) = editSafely { it[Keys.IdleScheduleChargingEnabled] = value }
-    suspend fun setIdleScheduleChargingHidden(value: String) = editSafely { it[Keys.IdleScheduleChargingHidden] = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(value) }
-    /** Sets the widget order and the pinned widget together, so the selector never shows one without the other. */
-    suspend fun setIdleWidgetOrder(ids: String, pinnedFirst: String) = editSafely {
-        it[Keys.IdleWidgetIds] = com.jero009.essentialisland.model.IdleWidgets.normalize(ids)
-        it[Keys.IdleWidgetPinnedFirst] = com.jero009.essentialisland.model.IdleSchedule.normalizePinned(pinnedFirst)
-    }
-    suspend fun setNetSpeedThresholdKbps(value: Int) = editSafely {
-        it[Keys.NetSpeedThresholdKbps] = com.jero009.essentialisland.model.NetSpeedRules.normalize(value)
     }
     suspend fun setAllowNetworkChecks(value: Boolean) = editSafely {
         it[Keys.AllowNetworkChecks] = value
@@ -1360,7 +955,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
     suspend fun setThemeMode(value: String) = editSafely {
         it[Keys.ThemeMode] = value
     }
-    suspend fun setMaterialYou(value: Boolean) = editSafely { it[Keys.MaterialYou] = value }
     suspend fun setAccentColor(value: Long) = editSafely {
         it[Keys.AccentColor] = validColor(value, SmartIslandSettings.Default.accentColor)
     }
@@ -1413,9 +1007,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
     suspend fun setSwipeHoldUpAction(value: String) = editSafely {
         it[Keys.SwipeHoldUpAction] = value
     }
-    suspend fun setSwipeDownAction(value: String) = editSafely {
-        it[Keys.SwipeDownAction] = value
-    }
     suspend fun setSwipeLeftAction(value: String) = editSafely {
         it[Keys.SwipeLeftAction] = value
     }
@@ -1430,9 +1021,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
     }
     suspend fun setLongPressAction(value: String) = editSafely {
         it[Keys.LongPressAction] = value
-    }
-    suspend fun setPillSwipeDownAction(value: String) = editSafely {
-        it[Keys.PillSwipeDownAction] = value
     }
     suspend fun setPillSwipeLeftAction(value: String) = editSafely {
         it[Keys.PillSwipeLeftAction] = value
@@ -1579,7 +1167,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.GlyphMatrixEnabled] = settings.glyphMatrixEnabled
         prefs[Keys.GlyphBrightness] = settings.glyphBrightness
         prefs[Keys.GlyphFlashSeconds] = settings.glyphFlashSeconds
-        prefs[Keys.GlyphIdleCloseSeconds] = settings.glyphIdleCloseSeconds
         prefs[Keys.GlyphNotificationRulesJson] = settings.glyphNotificationRulesJson
         prefs[Keys.CustomGlyphsJson] = settings.customGlyphsJson
         prefs[Keys.LiveActivitiesEnabled] = settings.liveActivitiesEnabled
@@ -1604,10 +1191,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.ShowNotificationCardsInLandscape] = settings.showNotificationCardsInLandscape
         prefs[Keys.AutoExpandOnNotification] = settings.autoExpandOnNotification
         prefs[Keys.AutoExpandOnLockScreen] = settings.autoExpandOnLockScreen
-        prefs[Keys.EnableShadow] = settings.enableShadow
-        prefs[Keys.ExpandedBlurEnabled] = settings.expandedBlurEnabled
-        prefs[Keys.ExpandedBlurRadius] = settings.expandedBlurRadius
-            .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
         prefs[Keys.MediaBlurEnabled] = settings.mediaBlurEnabled
         prefs[Keys.MediaBlurRadius] = settings.mediaBlurRadius
             .coerceIn(SmartIslandSettings.MIN_EXPANDED_BLUR, SmartIslandSettings.MAX_EXPANDED_BLUR)
@@ -1617,25 +1200,12 @@ class SmartIslandSettingsRepository(private val context: Context) {
             SmartIslandSettings.MIN_OPACITY,
             SmartIslandSettings.MAX_OPACITY
         )
-        prefs[Keys.ExpandedGradientEnabled] = settings.expandedGradientEnabled
-        prefs[Keys.ExpandedGradientColor] = validColor(settings.expandedGradientColor, SmartIslandSettings.Default.expandedGradientColor)
-        prefs[Keys.ExpandedGradientStrength] = settings.expandedGradientStrength
-            .coerceIn(SmartIslandSettings.MIN_GRADIENT_STRENGTH, SmartIslandSettings.MAX_GRADIENT_STRENGTH)
-        prefs[Keys.ShadowElevation] = validDimension(
-            settings.shadowElevation,
-            SmartIslandSettings.Default.shadowElevation,
-            SmartIslandSettings.MIN_SHADOW_ELEVATION,
-            SmartIslandSettings.MAX_SHADOW_ELEVATION
-        )
-        prefs[Keys.EnableMusicArtworkBackground] = settings.enableMusicArtworkBackground
-        prefs[Keys.EnableNotificationBackdrop] = settings.enableNotificationBackdrop
         prefs[Keys.DeviceType] = settings.deviceType
         prefs[Keys.AllowNetworkChecks] = settings.allowNetworkChecks
         prefs[Keys.DetectTransfersBySpeed] = settings.detectTransfersBySpeed
         prefs[Keys.EnableNotificationHistory] = settings.enableNotificationHistory
         prefs[Keys.NotificationHistoryRetentionHours] = settings.notificationHistoryRetentionHours
         prefs[Keys.ShowBluetoothBattery] = settings.showBluetoothBattery
-        prefs[Keys.EnableBatteryMode] = settings.enableBatteryMode
         prefs[Keys.EnableNotificationCooldown] = settings.enableNotificationCooldown
         prefs[Keys.NotificationCooldownDurationMinutes] = settings.notificationCooldownDurationMinutes
         prefs[Keys.NotificationCooldownThreshold] = settings.notificationCooldownThreshold
@@ -1649,9 +1219,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.AppFaceIdStyle] = settings.appFaceIdStyle
         prefs[Keys.FingerprintAnimationEnabled] = settings.fingerprintAnimationEnabled
         prefs[Keys.ThemeMode] = settings.themeMode
-        prefs[Keys.MaterialYou] = settings.materialYou
         prefs[Keys.AccentColor] = validColor(settings.accentColor, SmartIslandSettings.Default.accentColor)
-        prefs[Keys.ExpandedTheme] = if (settings.expandedTheme in SmartIslandSettings.VALID_EXPANDED_THEMES) settings.expandedTheme else SmartIslandSettings.Default.expandedTheme
         prefs[Keys.IslandFont] = settings.islandFont
         prefs[Keys.EnableNotchMode] = settings.enableNotchMode
         prefs[Keys.CameraCutoutManual] = settings.cameraCutoutManual
@@ -1662,14 +1230,11 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.EnableSwipeActions] = settings.enableSwipeActions
         prefs[Keys.SwipeUpAction] = settings.swipeUpAction
         prefs[Keys.SwipeHoldUpAction] = settings.swipeHoldUpAction
-        prefs[Keys.SwipeDownAction] = settings.swipeDownAction
-        prefs[Keys.SwipeDownCollapsedAction] = settings.swipeDownCollapsedAction
         prefs[Keys.SwipeLeftAction] = settings.swipeLeftAction
         prefs[Keys.SwipeRightAction] = settings.swipeRightAction
         prefs[Keys.SwipeHorizontalCollapsedAction] = settings.swipeHorizontalCollapsedAction
         prefs[Keys.EnablePillSwipeActions] = settings.enablePillSwipeActions
         prefs[Keys.PillSwipeUpAction] = settings.pillSwipeUpAction
-        prefs[Keys.PillSwipeDownAction] = settings.pillSwipeDownAction
         prefs[Keys.PillSwipeLeftAction] = settings.pillSwipeLeftAction
         prefs[Keys.PillSwipeRightAction] = settings.pillSwipeRightAction
         prefs[Keys.LongPressAction] = settings.longPressAction
@@ -1678,13 +1243,10 @@ class SmartIslandSettingsRepository(private val context: Context) {
         } else {
             SmartIslandSettings.CIRCLE_POSITION_RIGHT
         }
-        prefs[Keys.LandscapeShape] = settings.landscapeShape.takeIf { it in VALID_LANDSCAPE_SHAPES }
-            ?: SmartIslandSettings.Default.landscapeShape
         prefs[Keys.LandscapeWidth] = validDimension(settings.landscapeWidth, SmartIslandSettings.Default.landscapeWidth, SmartIslandSettings.MIN_WIDTH, SmartIslandSettings.MAX_WIDTH)
         prefs[Keys.LandscapeHeight] = validDimension(settings.landscapeHeight, SmartIslandSettings.Default.landscapeHeight, SmartIslandSettings.MIN_HEIGHT, SmartIslandSettings.MAX_HEIGHT)
         prefs[Keys.LandscapeXOffset] = validDimension(settings.landscapeXOffset, SmartIslandSettings.Default.landscapeXOffset, -SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET)
         prefs[Keys.LandscapeYOffset] = validDimension(settings.landscapeYOffset, SmartIslandSettings.Default.landscapeYOffset, SmartIslandSettings.MIN_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET)
-        prefs[Keys.LandscapeCornerRadius] = validDimension(settings.landscapeCornerRadius, SmartIslandSettings.Default.landscapeCornerRadius, SmartIslandSettings.MIN_CORNER_RADIUS, SmartIslandSettings.MAX_CORNER_RADIUS)
         prefs[Keys.LandscapeOpacity] = validDimension(settings.landscapeOpacity, SmartIslandSettings.Default.landscapeOpacity, SmartIslandSettings.MIN_OPACITY, SmartIslandSettings.MAX_OPACITY)
         prefs[Keys.LandscapeCircleSize] = validDimension(settings.landscapeCircleSize, SmartIslandSettings.Default.landscapeCircleSize, SmartIslandSettings.MIN_CIRCLE_SIZE, SmartIslandSettings.MAX_CIRCLE_SIZE)
         prefs[Keys.LandscapeCircleOpacity] = validDimension(settings.landscapeCircleOpacity, SmartIslandSettings.Default.landscapeCircleOpacity, SmartIslandSettings.MIN_CIRCLE_OPACITY, SmartIslandSettings.MAX_OPACITY)
@@ -1708,13 +1270,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
             .coerceIn(SmartIslandSettings.MIN_POPUP_MS, SmartIslandSettings.MAX_POPUP_MS)
         prefs[Keys.TransferExpiryMinutes] = settings.transferExpiryMinutes
             .coerceIn(0, SmartIslandSettings.MAX_TRANSFER_EXPIRY_MINUTES)
-        prefs[Keys.IdleWidgetsEnabled] = settings.idleWidgetsEnabled
-        prefs[Keys.IdleWidgetsEnabledLandscape] = settings.idleWidgetsEnabledLandscape
-        prefs[Keys.IdleOffAfterTapClose] = settings.idleOffAfterTapClose
-        prefs[Keys.IdleOffAfterTapCloseLandscape] = settings.idleOffAfterTapCloseLandscape
-        prefs[Keys.IdleOffAfterLongPress] = settings.idleOffAfterLongPress
-        prefs[Keys.IdleOffAfterLongPressLandscape] = settings.idleOffAfterLongPressLandscape
-        prefs[Keys.IdleOffWhenStored] = settings.idleOffWhenStored
         prefs[Keys.ContentPillSameAsIdle] = settings.contentPillSameAsIdle
         prefs[Keys.ContentPillWidthPercent] = settings.contentPillWidthPercent
         prefs[Keys.IslandExemptApps] = settings.islandExemptApps.filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }.toSet()
@@ -1724,70 +1279,11 @@ class SmartIslandSettingsRepository(private val context: Context) {
             .filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }.toSet()
         prefs[Keys.ContentPillSameAsIdleLandscape] = settings.contentPillSameAsIdleLandscape
         prefs[Keys.ContentPillWidthPercentLandscape] = settings.contentPillWidthPercentLandscape
-        prefs[Keys.IdleOffWhenStoredLandscape] = settings.idleOffWhenStoredLandscape
-        prefs[Keys.IdleGlyphTickSeconds] = com.jero009.essentialisland.model.IdleSlots.normalizeTickSeconds(settings.idleGlyphTickSeconds)
-        prefs[Keys.IdleWidgetIds] = com.jero009.essentialisland.model.IdleWidgets.normalize(settings.idleWidgetIds)
-        prefs[Keys.IdleWidgetCycleSeconds] = settings.idleWidgetCycleSeconds.coerceIn(
-            com.jero009.essentialisland.model.IdleWidgets.MIN_CYCLE_SECONDS,
-            com.jero009.essentialisland.model.IdleWidgets.MAX_CYCLE_SECONDS
-        )
-        prefs[Keys.WidgetIslandCloseSeconds] = com.jero009.essentialisland.model.WidgetIslandTimer.normalize(settings.widgetIslandCloseSeconds)
-        prefs[Keys.IdleAlarmHideBeyond12h] = settings.idleAlarmHideBeyond12h
-        prefs[Keys.BatteryOnlyWhenCharging] = settings.batteryOnlyWhenCharging
-        prefs[Keys.IdleBeatOnlyOnChange] = settings.idleBeatOnlyOnChange
-        prefs[Keys.WidgetIslandBatteryMetric] = settings.widgetIslandBatteryMetric
-            .takeIf { it in com.jero009.essentialisland.model.WidgetIslandContent.VALID_BATTERY_METRICS } ?: com.jero009.essentialisland.model.WidgetIslandContent.BATTERY_WATT
-        prefs[Keys.IdleGlyphFont] = settings.idleGlyphFont.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: ""
         prefs[Keys.FontMixEnabled] = settings.fontMixEnabled
         prefs[Keys.FontMixLight] = settings.fontMixLight.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: ""
         prefs[Keys.FontMixRegular] = settings.fontMixRegular.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: ""
         prefs[Keys.FontMixMedium] = settings.fontMixMedium.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: ""
-        prefs[Keys.IdleGlyphScale] = com.jero009.essentialisland.model.IdleSlots.normalizeGlyphScale(settings.idleGlyphScale)
-        prefs[Keys.IdleWidgetTempUnit] = settings.idleWidgetTempUnit
-            .takeIf { it in com.jero009.essentialisland.model.IdleWidgets.VALID_UNITS }
-            ?: com.jero009.essentialisland.model.IdleWidgets.UNIT_AUTO
-        prefs[Keys.IdleWidgetWindUnit] = settings.idleWidgetWindUnit
-            .takeIf { it in com.jero009.essentialisland.model.IdleWidgets.VALID_WIND_UNITS }
-            ?: com.jero009.essentialisland.model.IdleWidgets.UNIT_AUTO
-        prefs[Keys.WeatherLocationSource] = com.jero009.essentialisland.model.WeatherConfig.normalizeSource(settings.weatherLocationSource)
-        prefs[Keys.WeatherManualCity] = com.jero009.essentialisland.model.WeatherConfig.normalizeCity(settings.weatherManualCity)
-        prefs[Keys.WeatherManualLat] = settings.weatherManualLat
-        prefs[Keys.WeatherManualLon] = settings.weatherManualLon
-        prefs[Keys.WeatherRefreshMinutes] = com.jero009.essentialisland.model.WeatherConfig.normalizeRefreshMinutes(settings.weatherRefreshMinutes)
-        prefs[Keys.WeatherProvider] = com.jero009.essentialisland.model.WeatherConfig.normalizeProvider(settings.weatherProvider)
-        prefs[Keys.WeatherCustomUrl] = com.jero009.essentialisland.model.WeatherConfig.normalizeCustomUrl(settings.weatherCustomUrl)
         // A restore does not carry the API key (backups never hold it); keep the one already on the device.
-        prefs[Keys.WeatherPillMode] = com.jero009.essentialisland.model.WeatherPill.normalize(settings.weatherPillMode)
-        prefs[Keys.WeatherIslandReadouts] = com.jero009.essentialisland.model.WeatherReadouts.normalize(settings.weatherIslandReadouts)
-        prefs[Keys.WeatherIconAnimated] = settings.weatherIconAnimated
-        prefs[Keys.WeatherIconPauseOnSaver] = settings.weatherIconPauseOnSaver
-        prefs[Keys.WeatherShowRule] = com.jero009.essentialisland.model.WeatherRules.normalizeMode(settings.weatherShowRule)
-        prefs[Keys.WeatherNotableTriggers] = com.jero009.essentialisland.model.WeatherRules.normalizeTriggers(settings.weatherNotableTriggers)
-        prefs[Keys.WeatherHotC] = com.jero009.essentialisland.model.WeatherRules.normalizeHotC(settings.weatherHotC)
-        prefs[Keys.WeatherColdC] = com.jero009.essentialisland.model.WeatherRules.normalizeColdC(settings.weatherColdC)
-        prefs[Keys.WeatherHideAtNight] = settings.weatherHideAtNight
-        prefs[Keys.WeatherNightStartHour] = com.jero009.essentialisland.model.WeatherRules.normalizeHour(settings.weatherNightStartHour)
-        prefs[Keys.WeatherNightEndHour] = com.jero009.essentialisland.model.WeatherRules.normalizeHour(settings.weatherNightEndHour)
-        prefs[Keys.NetSpeedThresholdKbps] = com.jero009.essentialisland.model.NetSpeedRules.normalize(settings.netSpeedThresholdKbps)
-        prefs[Keys.NetSpeedConnection] = com.jero009.essentialisland.model.NetSpeedRules.normalizeConnection(settings.netSpeedConnection)
-        prefs[Keys.IdleScheduleWorkEnabled] = settings.idleScheduleWorkEnabled
-        prefs[Keys.IdleScheduleWorkHidden] = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(settings.idleScheduleWorkHidden)
-        prefs[Keys.IdleScheduleWorkStartHour] = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(settings.idleScheduleWorkStartHour)
-        prefs[Keys.IdleScheduleWorkEndHour] = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(settings.idleScheduleWorkEndHour)
-        prefs[Keys.IdleScheduleWorkWeekdaysOnly] = settings.idleScheduleWorkWeekdaysOnly
-        prefs[Keys.IdleScheduleNightEnabled] = settings.idleScheduleNightEnabled
-        prefs[Keys.IdleScheduleNightHidden] = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(settings.idleScheduleNightHidden)
-        prefs[Keys.IdleScheduleNightStartHour] = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(settings.idleScheduleNightStartHour)
-        prefs[Keys.IdleScheduleNightEndHour] = com.jero009.essentialisland.model.IdleSchedule.normalizeHour(settings.idleScheduleNightEndHour)
-        prefs[Keys.IdleScheduleChargingEnabled] = settings.idleScheduleChargingEnabled
-        prefs[Keys.IdleScheduleChargingHidden] = com.jero009.essentialisland.model.IdleSchedule.normalizeHidden(settings.idleScheduleChargingHidden)
-        prefs[Keys.IdleWidgetPinnedFirst] = com.jero009.essentialisland.model.IdleSchedule.normalizePinned(settings.idleWidgetPinnedFirst)
-        prefs[Keys.IdleTickStyle] = com.jero009.essentialisland.model.LedTick.normalizeStyle(settings.idleTickStyle)
-        prefs[Keys.LedTickPattern] = com.jero009.essentialisland.model.LedTick.normalizePattern(settings.ledTickPattern)
-        prefs[Keys.LedTickPaceMs] = com.jero009.essentialisland.model.LedTick.normalizePace(settings.ledTickPaceMs)
-        prefs[Keys.LedTickFont] = settings.ledTickFont.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: ""
-        prefs[Keys.LedTickColor] = com.jero009.essentialisland.model.LedTick.normalizeColor(settings.ledTickColor)
-        prefs[Keys.LedTickStagger] = settings.ledTickStagger
         prefs[Keys.SecondaryMergeMs] = settings.secondaryMergeMs
             .coerceIn(SmartIslandSettings.MIN_SECONDARY_MERGE_MS, SmartIslandSettings.MAX_SECONDARY_MERGE_MS)
         prefs[Keys.AnimSpeedPortrait] = settings.animSpeedPortrait
@@ -1835,7 +1331,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
     suspend fun resetAllSettings() {
         restoreSettings(SmartIslandSettings.Default.copy(welcomeDialogShown = true))
         // A restore leaves the weather API key alone (backups never hold it), so a factory reset clears it explicitly.
-        setWeatherCustomKey("")
     }
 
     private suspend fun editSafely(transform: suspend (MutablePreferences) -> Unit) {
@@ -1874,10 +1369,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val VALID_CIRCLE_POSITIONS = setOf(
             SmartIslandSettings.CIRCLE_POSITION_RIGHT,
             SmartIslandSettings.CIRCLE_POSITION_LEFT
-        )
-        val VALID_LANDSCAPE_SHAPES = setOf(
-            SmartIslandSettings.LANDSCAPE_SHAPE_PILL,
-            SmartIslandSettings.LANDSCAPE_SHAPE_CIRCLE
         )
         val VALID_LANDSCAPE_POSITIONS = setOf(
             SmartIslandSettings.LANDSCAPE_POSITION_AUTO,

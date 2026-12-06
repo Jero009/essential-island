@@ -154,7 +154,7 @@ fun MusicExpanded(
     // The artwork, its colour and the explicit flag come from [MediaArt]: read and reduced (and blurred, when the
     // media blur is on) off the main thread, usually already while the pill was collapsed.
     val mediaSettings = remember(settings) { settings.forMedia() }
-    val blurRadiusDp = if (mediaSettings.expandedBlurEnabled) mediaSettings.expandedBlurRadius else null
+    val blurRadiusDp = if (mediaSettings.mediaBlurEnabled) mediaSettings.mediaBlurRadius else null
     val artKey = MediaArt.keyFor(notification, blurRadiusDp)
     // A track change posts the title first and the session's picture a moment later, so the key above (title and
     // artist) can stay the same while the picture arrives: the notification's own large icon is a second key (it
@@ -191,7 +191,7 @@ fun MusicExpanded(
     val artwork = if (art.hasArtwork) art else null
     // Artwork behind the card keeps its own look: the same black dim and white text as on the dark island, whatever the island's theme.
     // Only a card with no artwork backdrop follows the light / dark palette.
-    val showsArtworkBackdrop = settings.enableMusicArtworkBackground && artworkImage != null
+    val showsArtworkBackdrop = artworkImage != null
     val palette = if (showsArtworkBackdrop) IslandPalette.Dark else LocalIslandPalette.current
 
     androidx.compose.runtime.CompositionLocalProvider(LocalIslandPalette provides palette) {
@@ -200,7 +200,7 @@ fun MusicExpanded(
             .fillMaxWidth()
             .wrapContentHeight()
     ) {
-        if (settings.enableMusicArtworkBackground && artworkImage != null) {
+        if (artworkImage != null) {
             Image(
                 bitmap = artworkImage,
                 contentDescription = "Album artwork background",

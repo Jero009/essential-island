@@ -137,6 +137,37 @@ class GlyphCustomGlyphsTest {
     }
 
     @Test
+    fun scaleGridIsIdentityAtTheSameSize() {
+        val g = glyph()
+        val out = GlyphCustomGlyphs.scaleGrid(g.grid, 13, 13, 255)
+        assertTrue(out.contentEquals(g.grid.map { it * 255 }.toIntArray()))
+    }
+
+    @Test
+    fun scaleGridAppliesBrightnessClamped() {
+        val g = glyph()
+        assertTrue(GlyphCustomGlyphs.scaleGrid(g.grid, 13, 13, 128).all { it == 0 || it == 128 })
+        assertTrue(GlyphCustomGlyphs.scaleGrid(g.grid, 13, 13, 999).all { it == 0 || it == 255 })
+        assertTrue(GlyphCustomGlyphs.scaleGrid(g.grid, 13, 13, -1).all { it == 0 })
+    }
+
+    @Test
+    fun scaleGridRejectsWrongSourceSizeGracefully() {
+        val out = GlyphCustomGlyphs.scaleGrid(IntArray(4), 2, 13, 255)
+        assertEquals(13 * 13, out.size)
+        assertTrue(out.all { it == 0 })
+    }
+
+    @Test
+    fun isEmptyGridDetectsDrawnVersusBlank() {
+        assertTrue(GlyphCustomGlyphs.isEmptyGrid(IntArray(169)))
+        assertTrue(GlyphCustomGlyphs.isEmptyGrid(intArrayOf()))
+        assertEquals(false, GlyphCustomGlyphs.isEmptyGrid(IntArray(169) { if (it == 40) 1 else 0 }))
+        // Any positive value counts as lit (the canvas writes 0/1, but stay permissive).
+        assertEquals(false, GlyphCustomGlyphs.isEmptyGrid(intArrayOf(3)))
+    }
+
+    @Test
     fun newIdsAreUniqueWithinAProcess() {
         assertTrue(GlyphCustomGlyph.newId(nowMs = 1L) != GlyphCustomGlyph.newId(nowMs = 1L))
     }

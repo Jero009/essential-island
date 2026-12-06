@@ -119,15 +119,13 @@ fun mergeNeckHeightFactor(merge: Float, contact: Float): Float {
     return if (j <= 0f) 0f else 1f - smooth(j / NECK_FADE_SPAN)
 }
 
+
 /**
  * Signed distance (dp, positive toward the pill) from the bubble's centre to the pill's near edge when the bubble's
  * centre has moved [offsetDp] toward the pill.
  */
 fun mergeEdgeDistanceFromOffsetDp(distDp: Float, pillWidthDp: Float, offsetDp: Float): Float =
     abs(distDp) - pillWidthDp / 2f - offsetDp
-
-fun mergeEdgeDistanceDp(distDp: Float, pillWidthDp: Float, travelDp: Float, merge: Float): Float =
-    mergeEdgeDistanceFromOffsetDp(distDp, pillWidthDp, travelDp * merge.coerceIn(0f, 1f))
 
 /**
  * The moment two merging cutouts touch: [merge] has just crossed [contact] on its way up (merging in). Used for the

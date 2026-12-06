@@ -11,18 +11,16 @@ import androidx.compose.ui.graphics.Color
 import com.jero009.essentialisland.data.SmartIslandSettings
 import com.jero009.essentialisland.ui.expanded.ExpandedThemeRules
 import com.jero009.essentialisland.ui.expanded.IslandPalette
-import com.jero009.essentialisland.ui.expanded.expandedGradientBrush
 import com.jero009.essentialisland.ui.expanded.expandedSurfaceColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExpandedThemeTest {
     @Test
     fun darkIsTheDefault() {
-        assertEquals(SmartIslandSettings.EXPANDED_THEME_DARK, SmartIslandSettings.Default.expandedTheme)
+        assertEquals(SmartIslandSettings.THEME_DARK, SmartIslandSettings.Default.themeMode)
     }
 
     @Test
@@ -84,14 +82,8 @@ class ExpandedThemeTest {
     }
 
     @Test
-    fun theGradientStillWorksInLight() {
-        val settings = SmartIslandSettings.Default.copy(expandedGradientEnabled = true)
-        assertNotNull(expandedGradientBrush(settings, IslandPalette.Light))
-    }
-
-    @Test
     fun onlyThreeThemesAreValid() {
-        assertEquals(setOf("dark", "light", "system"), SmartIslandSettings.VALID_EXPANDED_THEMES)
+        assertEquals(setOf("dark", "light", "system"), SmartIslandSettings.VALID_THEME_MODES)
     }
 
     private fun contrast(a: Color, b: Color): Double {

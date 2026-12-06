@@ -13,7 +13,6 @@ import com.jero009.essentialisland.ui.expanded.PictureArrowSide
 import com.jero009.essentialisland.ui.expanded.pictureArrowSide
 import com.jero009.essentialisland.model.CardSteps
 import com.jero009.essentialisland.ui.expanded.besideDragSplitProgress
-import com.jero009.essentialisland.ui.expanded.pictureIslandHeight
 import com.jero009.essentialisland.ui.expanded.stepsOpenBesideCard
 import com.jero009.essentialisland.ui.expanded.pictureIslandStepHeight
 import com.jero009.essentialisland.ui.expanded.pictureShownBesideCard
@@ -39,13 +38,6 @@ class PictureIslandTest {
         assertFalse(pictureShownBesideCard(true, "other", 0, "card", 2))
         assertFalse(pictureShownBesideCard(true, "card", 2, "card", 2))
         assertFalse(pictureShownBesideCard(true, "card", 0, "card", 0))
-    }
-
-    @Test
-    fun islandHeightIsAtLeastTwoHundredAndAtMostTheTallestIsland() {
-        assertEquals(200.dp, pictureIslandHeight(120.dp))
-        assertEquals(230.dp, pictureIslandHeight(230.dp))
-        assertEquals(260.dp, pictureIslandHeight(300.dp))
     }
 
     @Test

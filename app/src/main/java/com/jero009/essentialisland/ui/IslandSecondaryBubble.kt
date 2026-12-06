@@ -108,17 +108,6 @@ internal fun SecondaryBubble(
                     translationX = towardPill * moveX + pillExit.slideXDp().dp.toPx()
                     translationY = pillExit.slideYDp().dp.toPx()
                 }
-                .then(
-                    if (settings.enableShadow && settings.shadowElevation > 0f) {
-                        Modifier.graphicsLayer {
-                            shadowElevation = (settings.shadowElevation * 0.85f * (1f - secondary.secondaryMergeAnim.value)).dp.toPx()
-                            shape = bubbleShape()
-                            clip = false
-                            ambientShadowColor = Color.Black
-                            spotShadowColor = Color.Black
-                        }
-                    } else Modifier
-                )
                 .graphicsLayer {
                     shape = bubbleShape()
                     clip = true

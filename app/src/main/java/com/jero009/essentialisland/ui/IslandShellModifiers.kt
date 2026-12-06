@@ -19,7 +19,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -73,20 +72,6 @@ internal fun Modifier.islandShellClip(radius: () -> Dp, squareTop: Boolean): Mod
     clip = true
 }
 
-/** Like `shadow(elevation, shape, clip = false, ambientColor = Black, spotColor = Black)`. */
-internal fun Modifier.islandShellShadow(
-    radius: () -> Dp,
-    squareTop: Boolean,
-    elevation: Dp,
-    /** 0..1, read where it is drawn: the shadow follows the surface while that fades in (otherwise a bare shadow shows as a dark box). */
-    strength: () -> Float = { 1f }
-): Modifier = graphicsLayer {
-    shadowElevation = elevation.toPx() * strength().coerceIn(0f, 1f)
-    shape = islandShellShape(radius().toPx(), squareTop)
-    clip = false
-    ambientShadowColor = Color.Black
-    spotShadowColor = Color.Black
-}
 
 /**
  * Like `background(brush or colour, shape, alpha)`: the outline comes from the same shape as the clip, built in the
@@ -95,7 +80,6 @@ internal fun Modifier.islandShellShadow(
 internal fun Modifier.islandShellSurface(
     radius: () -> Dp,
     squareTop: Boolean,
-    brush: Brush?,
     color: Color,
     alpha: () -> Float,
     /** The light look: the colour the island has when fully open. */
@@ -106,24 +90,16 @@ internal fun Modifier.islandShellSurface(
     val r = radius().toPx().coerceAtLeast(0f)
     val fraction = if (expandedColor != null) expandedFraction().coerceIn(0f, 1f) else 1f
     val base = if (expandedColor != null) androidx.compose.ui.graphics.lerp(color, expandedColor, fraction) else color
-    // With a gradient the brush is drawn over the eased base colour and fades in with the expansion, so the open light island has no pop.
-    val brushAlpha = if (expandedColor != null) a * fraction else a
-    if (brush != null && expandedColor != null) {
-        if (!squareTop) drawRoundRect(base.copy(alpha = a), size = size, cornerRadius = CornerRadius(r, r))
-        else drawSquareTopShell(r, base.copy(alpha = a), null, a)
-    }
     if (!squareTop) {
         // The normal shell is a plain rounded rectangle, so it is drawn directly.
-        val corner = CornerRadius(r, r)
-        if (brush != null) drawRoundRect(brush, size = size, cornerRadius = corner, alpha = brushAlpha)
-        else drawRoundRect(base.copy(alpha = a), size = size, cornerRadius = corner)
+        drawRoundRect(base.copy(alpha = a), size = size, cornerRadius = CornerRadius(r, r))
     } else {
         // Notch mode, collapsed: square top corners. One reused path (rewound each frame) instead of a new one.
-        drawSquareTopShell(r, base.copy(alpha = a), brush, brushAlpha)
+        drawSquareTopShell(r, base.copy(alpha = a))
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSquareTopShell(r: Float, fill: Color, brush: Brush?, brushAlpha: Float) {
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSquareTopShell(r: Float, fill: Color) {
     val path = squareTopPath.getOrSet { Path() }
     path.rewind()
     path.addRoundRect(
@@ -133,7 +109,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSquareTopShell(
             bottomRight = CornerRadius(r, r), bottomLeft = CornerRadius(r, r)
         )
     )
-    if (brush != null) drawPath(path, brush, alpha = brushAlpha) else drawPath(path, fill)
+    drawPath(path, fill)
 }
 
 private val squareTopPath = ThreadLocal<Path>()

@@ -121,19 +121,31 @@ object GlyphCustomGlyphs {
      * Renders a custom glyph at [matrixSize] via nearest-neighbour scaling from the stored
      * 13×13 grid (identity at 13). Pure — the same path the coordinator uses.
      */
-    fun renderScaled(glyph: GlyphCustomGlyph, matrixSize: Int, brightness: Int): IntArray {
-        val size = matrixSize.coerceAtLeast(1)
+    fun renderScaled(glyph: GlyphCustomGlyph, matrixSize: Int, brightness: Int): IntArray =
+        scaleGrid(glyph.grid, GlyphCustomGlyph.GRID_SIZE, matrixSize, brightness)
+
+    /**
+     * Nearest-neighbour scaling of an n×n 0/1 grid to [toSize]² with [brightness] applied to
+     * lit cells. Pure; used by the coordinator's manual test flash for arbitrary grids.
+     */
+    fun scaleGrid(grid: IntArray, fromSize: Int, toSize: Int, brightness: Int): IntArray {
+        val from = fromSize.coerceAtLeast(1)
+        val to = toSize.coerceAtLeast(1)
         val clamped = brightness.coerceIn(0, 255)
-        val out = IntArray(size * size)
-        for (y in 0 until size) {
-            val srcY = (y * GlyphCustomGlyph.GRID_SIZE) / size
-            for (x in 0 until size) {
-                val srcX = (x * GlyphCustomGlyph.GRID_SIZE) / size
-                out[y * size + x] = glyph.grid[srcY * GlyphCustomGlyph.GRID_SIZE + srcX] * clamped
+        if (grid.size != from * from) return IntArray(to * to)
+        val out = IntArray(to * to)
+        for (y in 0 until to) {
+            val srcY = (y * from) / to
+            for (x in 0 until to) {
+                val srcX = (x * from) / to
+                out[y * to + x] = grid[srcY * from + srcX] * clamped
             }
         }
         return out
     }
+
+    /** True when a grid has no lit pixels (draw screen: disable the test flash). */
+    fun isEmptyGrid(grid: IntArray): Boolean = grid.all { it <= 0 }
 
     /**
      * Resolution for the coordinator: the lit grid for a rule glyph id, or NULL when the glyph

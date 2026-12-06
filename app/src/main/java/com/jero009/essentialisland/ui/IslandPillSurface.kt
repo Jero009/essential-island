@@ -18,7 +18,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import com.jero009.essentialisland.data.SmartIslandSettings
 import com.jero009.essentialisland.ui.expanded.IslandPalette
-import com.jero009.essentialisland.ui.expanded.expandedGradientBrush
 
 /**
  * The visible island shell: animated size, the finger-follow and merge swell transform, shadow, clip, the
@@ -148,16 +147,6 @@ internal fun Modifier.islandPillSurface(
             // Only the pill exit fades the layer.
             alpha = if (shellHidden()) 0f else (pillExit.shellAlpha() * layout.hidingAlpha)
         }
-        .then(
-            if (settings.enableShadow && settings.shadowElevation > 0f && !layout.isHiding && !twoIslandsDrawn) {
-                val activeMainShadow = if (cb.currentExpanded) {
-                    (settings.shadowElevation * 1.5f * palette.shadowScale).dp
-                } else {
-                    settings.shadowElevation.dp
-                }
-                Modifier.islandShellShadow({ layout.safeRadius }, squareTop, activeMainShadow, { layout.singleShadowAlpha })
-            } else Modifier
-        )
         // Two separate islands draw (and shadow) themselves; clipping here would cut their shadows.
         .then(if (twoIslandsDrawn) Modifier else Modifier.islandShellClip({ layout.safeRadius }, squareTop))
         .then(
@@ -175,7 +164,6 @@ internal fun Modifier.islandPillSurface(
         .islandShellSurface(
             radius = { layout.safeRadius },
             squareTop = squareTop,
-            brush = expandedGradientBrush(settings, palette)?.takeIf { cb.currentExpanded },
             color = layout.pillBackgroundColor,
             // Light look: the shell eases from the pill colour to the pale surface as the island opens (and back on collapse).
             expandedColor = if (palette.isLight) palette.surface else null,

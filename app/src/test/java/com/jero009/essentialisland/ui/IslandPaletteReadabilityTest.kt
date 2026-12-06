@@ -58,7 +58,45 @@ class IslandPaletteReadabilityTest {
         assertTrue(light.contrastRatio(light.callDecline, light.surface) >= IslandPalette.MIN_ACCENT_CONTRAST)
     }
 
-    /** A Compose colour back to its 0xAARRGGBB long, for round-tripping through readableCardColor (no android.graphics on the JVM). */
+
+    // --- The v1.28.1 bug class: expanded message/notification cards rendered BLACK TEXT on the
+    // --- flat dark card. The palette's ink tokens are per-look, so the guard they must pass is
+    // --- against THIS look's card surface (palette.surface — the surface the card's own backdrop
+    // --- paints). Title, body, timestamp and muted captions are asserted on both looks below; if
+    // --- a token is ever changed to a colour unreadable on its own surface, these fail.
+
+    @Test
+    fun messageCardInkReadsOnTheDarkCardSurface() {
+        val card = dark.surface
+        for (token in listOf(dark.text, dark.textSecondary, dark.textTertiary, dark.textMuted)) {
+            assertTrue(
+                "ink token ${token} must clear 4.5:1 on the dark card surface",
+                dark.contrastRatio(token, card) >= 4.5f
+            )
+        }
+    }
+
+    @Test
+    fun messageCardInkReadsOnTheLightCardSurface() {
+        val card = light.surface
+        for (token in listOf(light.text, light.textSecondary, light.textTertiary, light.textMuted)) {
+            assertTrue(
+                "ink token ${token} must clear 4.5:1 on the light card surface",
+                light.contrastRatio(token, card) >= 4.5f
+            )
+        }
+    }
+
+    @Test
+    fun theCardSurfaceIsNeverAMixOfTheTwoLooks() {
+        // The pairing invariant behind the fix: the card backdrop and the ink come from ONE
+        // palette. The dark look's surface is the flat black; the light look's is pale — never a
+        // dark surface under the light look's black ink (or white ink under a pale surface).
+        assertTrue(dark.contrastRatio(dark.text, dark.surface) >= 4.5f)
+        assertTrue(light.contrastRatio(light.text, light.surface) >= 4.5f)
+    }
+
+
     private fun Color.toArgbLong(): Long =
         ((alpha * 255).toInt().toLong() shl 24) or
             ((red * 255).toInt().toLong() shl 16) or

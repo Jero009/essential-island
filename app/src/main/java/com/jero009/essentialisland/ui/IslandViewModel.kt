@@ -7,7 +7,6 @@
 
 package com.jero009.essentialisland.ui
 
-import com.jero009.essentialisland.model.IdleWidgetOff
 import com.jero009.essentialisland.model.ExemptMode
 import com.jero009.essentialisland.model.IslandExemption
 import androidx.lifecycle.ViewModel
@@ -25,7 +24,6 @@ import com.jero009.essentialisland.model.IslandMode
 import com.jero009.essentialisland.model.IslandPriority
 import com.jero009.essentialisland.model.IslandNotification
 import com.jero009.essentialisland.model.appGroupKey
-import com.jero009.essentialisland.model.landscapeWidgetPillWanted
 import com.jero009.essentialisland.model.pillOnIsland
 import com.jero009.essentialisland.model.nextAppGroupIndex
 import com.jero009.essentialisland.model.nextSiblingIndex
@@ -359,30 +357,8 @@ class IslandViewModel(
 
     private val _idleClosedByTap = MutableStateFlow(false)
 
-    /**
-     * The idle widgets are held off the pill right now: the chosen orientation's "off after tap to close" / "off
-     * after long press to hide" switches, together with what just happened ([IdleWidgetOff]).
-     */
-    val idleWidgetsSuppressed: StateFlow<Boolean> = combine(
-        _idleClosedByTap,
-        _pillHidden,
-        settingsRepo.settings,
-        orientation,
-        baseVisible
-    ) { closedByTap, pillHidden, raw, state, stored ->
-        IdleWidgetOff.suppressed(
-            closedByTap = closedByTap,
-            pillHidden = pillHidden,
-            offAfterTapClose = if (state.isLandscape) raw.idleOffAfterTapCloseLandscape else raw.idleOffAfterTapClose,
-            offAfterLongPress = if (state.isLandscape) raw.idleOffAfterLongPressLandscape else raw.idleOffAfterLongPress,
-            hasStoredNotifications = stored.isNotEmpty(),
-            offWhenStored = if (state.isLandscape) raw.idleOffWhenStoredLandscape else raw.idleOffWhenStored
-        )
-    }.distinctUntilChanged().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.Eagerly,
-        initialValue = false
-    )
+    /** The idle widgets are gone, so they can never be held off the pill. */
+    val idleWidgetsSuppressed: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     /**
      * The app in the foreground is exempt in the current orientation (Settings > Exempt apps): the island is totally
@@ -484,28 +460,8 @@ class IslandViewModel(
      * Landscape: the collapsed pill stays on screen to carry the idle widgets while no card is on the island (the
      * idle circle remains at its own spot as the toggle). See model/LandscapeWidgetPill.kt.
      */
-    val landscapeWidgetPill: StateFlow<Boolean> = combine(
-        settingsRepo.settings,
-        orientation,
-        _pillHidden,
-        shadeOpen,
-        combine(idleWidgetsSuppressed, _tickHold, _emptyPillShown) { suppressed, hold, empty -> Triple(suppressed, hold, empty) }
-    ) { raw, state, pillHidden, shade, (suppressed, hold, empty) ->
-        landscapeWidgetPillWanted(
-            isLandscape = state.isLandscape,
-            widgetsEnabled = if (state.isLandscape) raw.idleWidgetsEnabledLandscape else raw.idleWidgetsEnabled,
-            widgetIds = raw.idleWidgetIds,
-            pillHidden = pillHidden,
-            shadeOpen = shade,
-            widgetsSuppressed = suppressed,
-            tickHold = hold,
-            emptyPillShown = empty
-        )
-    }.distinctUntilChanged().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.Eagerly,
-        initialValue = false
-    )
+    /** The landscape idle-widget pill is gone: the landscape pill carries cards only. */
+    val landscapeWidgetPill: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
 
     /**
      * [settings] plus the content-dependent collapsed geometry (with cards on the island the landscape cutout is the vertical
@@ -545,8 +501,7 @@ class IslandViewModel(
     val widgetIslandShown = MutableStateFlow(false)
     private var deferredExpandKey: String? = null
 
-    private fun widgetIslandHolds(): Boolean =
-        com.jero009.essentialisland.model.widgetIslandHoldsExpand(widgetIslandOpen.value, widgetIslandShown.value)
+    private fun widgetIslandHolds(): Boolean = false
 
     fun setWidgetIslandOpen(open: Boolean) {
         // An exempt app is in front: the island stays shut.
@@ -990,13 +945,9 @@ class IslandViewModel(
                                 isLoud = card.isLoud
                             )
                         ) {
-                            if (widgetIslandHolds()) {
-                                if (com.jero009.essentialisland.model.cardClosesWidgetIsland(card.mode)) deferredExpandKey = key
-                            } else {
-                                val wasExpanded = expanded.value
-                                expand()
-                                if (!wasExpanded && expanded.value) autoExpanded.value = true
-                            }
+                            val wasExpanded = expanded.value
+                            expand()
+                            if (!wasExpanded && expanded.value) autoExpanded.value = true
                         }
                         // The island did not open for this card (its event or app may not auto-expand, the shade is
                         // open, ...): the collapsed primary cutout keeps showing the top-priority card.

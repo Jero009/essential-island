@@ -145,14 +145,14 @@ class OrientationProfileTest {
         val s = portrait.copy(
             landscapeWidth = 150f, landscapeHeight = 40f,
             landscapeXOffset = -120f, landscapeYOffset = 30f,
-            landscapeCornerRadius = 18f, landscapeOpacity = 0.8f
+ landscapeOpacity = 0.8f
         )
         val out = s.forOrientation(landscapeState, hasContent = true)
         assertEquals(150f, out.width, 0.01f)
         assertEquals(40f, out.height, 0.01f)
         assertEquals(-120f, out.xOffset, 0.01f)
         assertEquals(30f, out.yOffset, 0.01f)
-        assertEquals(18f, out.cornerRadius, 0.01f)
+        assertEquals(22f, out.cornerRadius, 0.01f)
         assertEquals(0.8f, out.opacity, 0.001f)
         assertFalse(out.enableNotchMode)
     }

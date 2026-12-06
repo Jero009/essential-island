@@ -129,16 +129,6 @@ private fun gestureGroups(settings: SmartIslandSettings): List<GestureGroup> {
             )
         ),
         GestureGroup(
-            title = "Idle widgets (clock, weather and the rest)",
-            note = "Shown on the pill when no card is.",
-            lines = listOf(
-                GestureLine(Icons.Rounded.TouchApp, "Tap the glyph or the value", "Grows the pill into the small widget island. Tap again to close it."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap the middle band", "Brings back the stored cards, when there are any; otherwise nothing."),
-                GestureLine(Icons.Rounded.TouchApp, "Tap outside the widget island", "Closes it. Taps on the island itself stay on it."),
-                GestureLine(Icons.Rounded.Swipe, "Swipe the widget pill", "Works even when the pill swipe actions are switched off. The small round circle keeps its own behaviour."),
-            )
-        ),
-        GestureGroup(
             title = "Hidden pill",
             note = "After a long press hides it, or when Auto-hide has tucked it away. Its spot stays touchable.",
             lines = listOf(

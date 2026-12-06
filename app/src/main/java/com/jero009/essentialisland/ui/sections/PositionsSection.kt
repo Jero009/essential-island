@@ -85,7 +85,6 @@ fun PositionsSection(
     var localCutoutWidth by remember(settings.cameraCutoutWidth) { mutableFloatStateOf(settings.cameraCutoutWidth) }
     var localCutoutHeight by remember(settings.cameraCutoutHeight) { mutableFloatStateOf(settings.cameraCutoutHeight) }
     var localCornerRadius by remember(settings.cornerRadius) { mutableFloatStateOf(settings.cornerRadius) }
-    var localShadowElevation by remember(settings.shadowElevation) { mutableFloatStateOf(settings.shadowElevation) }
 
     val screenWidthDp = configuration.screenWidthDp.toFloat()
     val calculatedLeftX = (-(screenWidthDp / 2f - 40f)).coerceIn(
@@ -630,110 +629,6 @@ fun PositionsSection(
                             onValueChange = { localCutoutHeight = it },
                             onValueChangeFinished = { saveArea() }
                         )
-                    }
-                }
-            }
-        }
-        }
-
-        CollapsibleCard(
-            title = "Shadow",
-            stateKey = "pos_look_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Drop shadow under the island (opacity and colour are in Colors)",
-            initiallyExpanded = false,
-            framed = false
-        ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.toggle_drop_shadow_title),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.toggle_drop_shadow_desc),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = settings.enableShadow,
-                        onCheckedChange = { checked ->
-                            scope.launch { repository.setEnableShadow(checked) }
-                        }
-                    )
-                }
-
-                AnimatedVisibility(visible = settings.enableShadow) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        SliderSettingItem(
-                            label = stringResource(R.string.slider_shadow_elevation),
-                            value = localShadowElevation,
-                            range = SmartIslandSettings.MIN_SHADOW_ELEVATION..SmartIslandSettings.MAX_SHADOW_ELEVATION,
-                            suffix = " dp",
-                            step = 1f,
-                            onValueChange = { localShadowElevation = it },
-                            onValueChangeFinished = {
-                                scope.launch { repository.setShadowElevation(localShadowElevation) }
-                            }
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            listOf(
-                                6f to stringResource(R.string.shadow_subtle),
-                                10f to stringResource(R.string.shadow_medium),
-                                14f to stringResource(R.string.shadow_standard),
-                                22f to stringResource(R.string.shadow_deep)
-                            ).forEach { (targetVal, label) ->
-                                val isSelected = abs(localShadowElevation - targetVal) < 0.5f
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-                                        .border(0.5.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-                                        .bounceClick {
-                                            localShadowElevation = targetVal
-                                            scope.launch { repository.setShadowElevation(targetVal) }
-                                        }
-                                        .padding(vertical = 6.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = "${targetVal.toInt()}dp",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
                     }
                 }
             }

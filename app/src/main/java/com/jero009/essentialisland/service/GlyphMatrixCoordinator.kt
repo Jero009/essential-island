@@ -50,6 +50,8 @@ object GlyphMatrixCoordinator {
 
     /** Brightness floor (raw): a flash is never invisible even at brightness 0. */
     private const val MIN_RAW_BRIGHTNESS: Int = 40
+    /** The fixed idle window after a flash before the SDK connection is released. */
+    private const val GLYPH_IDLE_CLOSE_MS = 10_000L
     private const val MAX_RAW_BRIGHTNESS: Int = 255
 
     /** The flash blinks as lit/dark/lit/dark — 2 flashes over the window, ~2 Hz at 1.5 s. */
@@ -156,24 +158,44 @@ object GlyphMatrixCoordinator {
     /**
      * "Test matrix": flashes an ALL-ON full-brightness frame for the configured flash duration,
      * then the usual blank + idle close. Ignores the user brightness floor on purpose — the point
-     * is to verify every LED physically lights. Master-switch off → no-op (same gate as flashes).
+     * is to verify every LED physically lights. Master switch off → no-op (same gate as flashes).
      */
     fun flashTestFrame() {
         val current = settings
         if (!current.glyphMatrixEnabled) return
-        scope.launch { renderTestFrame(current) }
+        scope.launch {
+            renderOneShotFrame(current, GlyphGlyphLibrary.renderTestAllOn(capability.matrixSize))
+        }
     }
 
-    private suspend fun renderTestFrame(current: SmartIslandSettings) {
+    /**
+     * Manual test flash for an ARBITRARY grid (draw screen "Test flash", rule editor "Test"):
+     * renders [grid] (13×13 0/1 from the editor, scaled to the device matrix) at the USER
+     * brightness for the configured flash duration, then blank + idle close. BYPASSES rules and
+     * cooldown entirely — it is a manual test, gated only by the master switch.
+     */
+    fun flashGlyphPreview(grid: IntArray) {
+        val current = settings
+        if (!current.glyphMatrixEnabled) return
+        scope.launch {
+            ensureCapability()
+            val size = capability.matrixSize
+            val rawBrightness = MIN_RAW_BRIGHTNESS +
+                current.glyphBrightness.coerceIn(0, 100) * (MAX_RAW_BRIGHTNESS - MIN_RAW_BRIGHTNESS) / 100
+            val scaled = GlyphCustomGlyphs.scaleGrid(grid, GlyphCustomGlyph.GRID_SIZE, size, rawBrightness)
+            renderOneShotFrame(current, scaled)
+        }
+    }
+
+    /** One lit frame for the flash window, then blank + idle close. Shared by test flashes. */
+    private suspend fun renderOneShotFrame(current: SmartIslandSettings, lit: IntArray) {
         val activeController = renderMutex.withLock {
             ensureController() ?: return
         }
-        val size = capability.matrixSize
-        val lit = GlyphGlyphLibrary.renderTestAllOn(size)
         activeController.pushFrame(lit)
         delay((current.glyphFlashSeconds * 1000f).toLong().coerceAtLeast(500L))
-        activeController.pushFrame(IntArray(size * size))
-        delay(current.glyphIdleCloseSeconds * 1000L)
+        activeController.pushFrame(IntArray(lit.size))
+        delay(GLYPH_IDLE_CLOSE_MS)
         renderMutex.withLock {
             if (scheduler.currentFlash() == null) {
                 controller?.release()
@@ -254,7 +276,7 @@ object GlyphMatrixCoordinator {
         // Idle policy: the matrix goes dark now; the SDK connection is released once the idle
         // window passes with no new flash (zero burn-in risk, zero wakeups between flashes).
         activeController.pushFrame(blank)
-        delay(settings.glyphIdleCloseSeconds * 1000L)
+        delay(GLYPH_IDLE_CLOSE_MS)
         if (scheduler.active(System.currentTimeMillis()) == null) {
             renderMutex.withLock {
                 if (scheduler.currentFlash() == null) {

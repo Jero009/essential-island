@@ -42,16 +42,11 @@ fun SmartIslandSettings.forOrientation(
         // The overlay reads one `mergeStyle`; in landscape it is the landscape choice.
         mergeStyle = mergeStyleLandscape,
         // The idle widgets' switches are per orientation too; the overlay keeps reading the plain fields.
-        idleWidgetsEnabled = idleWidgetsEnabledLandscape,
-        idleOffAfterTapClose = idleOffAfterTapCloseLandscape,
-        idleOffAfterLongPress = idleOffAfterLongPressLandscape,
-        idleOffWhenStored = idleOffWhenStoredLandscape
     )
 
     if (hasContent) return base.landscapeContentPillFor(this, state, hasCards)
 
-    // Idle cutout. `landscapeShape` is a legacy setting kept only so old backups still load; it
-    // does not change the geometry.
+    // Idle cutout (the legacy `landscapeShape` setting is gone: the idle cutout geometry is fixed).
     val flip = if (state.reversed) -1f else 1f
     val size = landscapeCircleSize
     val halfScreen = state.screenWidthDp / 2f
@@ -199,7 +194,7 @@ private fun SmartIslandSettings.landscapeContentPillFor(
         height = portrait.landscapeHeight,
         xOffset = x,
         yOffset = y,
-        cornerRadius = portrait.landscapeCornerRadius,
+        cornerRadius = portrait.cornerRadius,
         opacity = portrait.landscapeOpacity,
         circlePosition = innerCircleSide(placedSide, mirrorCirclePosition(portrait.circlePosition, state.reversed))
     )

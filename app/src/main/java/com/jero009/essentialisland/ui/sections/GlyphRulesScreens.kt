@@ -43,6 +43,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +67,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -81,6 +83,7 @@ import com.jero009.essentialisland.data.LaunchableApp
 import com.jero009.essentialisland.data.NotificationHistoryEntry
 import com.jero009.essentialisland.data.SmartIslandSettings
 import com.jero009.essentialisland.data.SmartIslandSettingsRepository
+import com.jero009.essentialisland.service.GlyphMatrixCoordinator
 import com.jero009.essentialisland.di.SmartIslandRepositories
 import com.jero009.essentialisland.model.GlyphGlyphLibrary
 import com.jero009.essentialisland.model.GlyphRuleChips
@@ -521,6 +524,7 @@ internal fun GlyphRuleEditorSection(
 
         GlyphSectionLabel(stringResource(R.string.glyph_displays_header))
         val displayCustoms = rememberGlyphCustoms(settings)
+        val previewGrid = rememberCustomGrid(draft.glyphId, displayCustoms)
         GlyphMatrixDisplayIllustration(
             glyphId = draft.glyphId,
             customs = displayCustoms,
@@ -530,6 +534,27 @@ internal fun GlyphRuleEditorSection(
                 onNavigateTo(com.jero009.essentialisland.ui.FeatureDetailSection.GlyphMatrixIconPicker)
             },
         )
+        // "Test flash": a dummy-notification test for the whole rule — resolves the glyph the
+        // same way the coordinator does (built-in or saved custom) and lights it directly.
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilledTonalButton(
+                onClick = { GlyphMatrixCoordinator.flashGlyphPreview(previewGrid ?: IntArray(0)) },
+                enabled = previewGrid != null,
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(stringResource(R.string.glyph_test_flash))
+            }
+            Spacer(modifier = Modifier.weight(1f))
+        }
 
         // "Filtered notifications": recent history entries this rule WOULD match (read-only).
         GlyphSectionLabel(stringResource(R.string.glyph_filtered_header))
@@ -1147,6 +1172,20 @@ internal fun GlyphGlyphDrawSection(
             ) {
                 Text(stringResource(R.string.glyph_draw_clear))
             }
+            // "Test flash": lights the CURRENT draft on the physical matrix (no notification
+            // needed); disabled until at least one pixel is drawn.
+            FilledTonalButton(
+                onClick = { GlyphMatrixCoordinator.flashGlyphPreview(grid) },
+                enabled = !GlyphCustomGlyphs.isEmptyGrid(grid),
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            ) {
+                Text(stringResource(R.string.glyph_test_flash))
+            }
             FilledIconButton(
                 onClick = {
                     val id = existing?.id ?: GlyphCustomGlyph.newId()
@@ -1208,11 +1247,14 @@ private fun GlyphDrawGrid(
     onPenChanged: (Int) -> Unit,
     onPaint: (Int, Int) -> Unit,
 ) {
-    val cell = 24.dp
-    val cellPx = with(LocalDensity.current) { cell.toPx() }
     val n = GlyphCustomGlyph.GRID_SIZE
+    // The canvas fills the app width; the tap/drag math uses the MEASURED width so every cell
+    // stays hit-accurate at any screen size.
+    var canvasWidthPx by remember { mutableStateOf(0f) }
 
     fun cellAt(pos: Offset): Int? {
+        if (canvasWidthPx <= 0f) return null
+        val cellPx = canvasWidthPx / n
         val x = (pos.x / cellPx).toInt()
         val y = (pos.y / cellPx).toInt()
         if (x < 0 || y < 0 || x >= n || y >= n) return null
@@ -1221,8 +1263,11 @@ private fun GlyphDrawGrid(
 
     Box(
         modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
-            .background(GlyphMatrixPreviewColors.panel)
+            .background(GlyphMatrixIllustrationColors.matrixBg)
+            .onSizeChanged { canvasWidthPx = it.width.toFloat().coerceAtLeast(1f) }
             .pointerInput(Unit) {
                 detectTapGestures(
                     onTap = { pos ->
@@ -1248,23 +1293,35 @@ private fun GlyphDrawGrid(
                         cellAt(change.position)?.let { index -> onPaint(index, pen) }
                     },
                 )
-            }
-            .border(1.dp, GlyphMatrixPreviewColors.border, RoundedCornerShape(12.dp)),
+            },
     ) {
-        Column {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val cw = size.width / n
+            val ch = size.height / n
+            // Subtle 13x13 grid so every cell is visible and tappable.
+            for (i in 1 until n) {
+                drawLine(
+                    color = Color.White.copy(alpha = 0.10f),
+                    start = Offset(i * cw, 0f),
+                    end = Offset(i * cw, size.height),
+                    strokeWidth = 1.dp.toPx(),
+                )
+                drawLine(
+                    color = Color.White.copy(alpha = 0.10f),
+                    start = Offset(0f, i * ch),
+                    end = Offset(size.width, i * ch),
+                    strokeWidth = 1.dp.toPx(),
+                )
+            }
+            // Lit pixels: warm-white rounded squares — the litDot treatment of the preview.
             for (y in 0 until n) {
-                Row {
-                    for (x in 0 until n) {
-                        val lit = grid.getOrNull(y * n + x) == 1
-                        Box(
-                            modifier = Modifier
-                                .size(cell)
-                                .padding(1.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(
-                                    if (lit) GlyphMatrixPreviewColors.lit
-                                    else GlyphMatrixPreviewColors.panel
-                                ),
+                for (x in 0 until n) {
+                    if (grid.getOrNull(y * n + x) == 1) {
+                        drawRoundRect(
+                            color = GlyphMatrixIllustrationColors.litDot,
+                            topLeft = Offset(x * cw + cw * 0.14f, y * ch + ch * 0.14f),
+                            size = Size(cw * 0.72f, ch * 0.72f),
+                            cornerRadius = CornerRadius(cw * 0.18f, cw * 0.18f),
                         )
                     }
                 }

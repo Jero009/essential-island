@@ -312,34 +312,6 @@ class IslandOverlayLayoutTest {
     }
 
     @Test
-    fun landscapeExpandedCardSitsBelowThePillRowAndStaysOnScreen() {
-        // 10 dp base + 32 dp pill + 8 dp gap = 50 dp, plenty of room on a 411 dp tall screen.
-        assertEquals(
-            50f,
-            com.jero009.essentialisland.ui.landscapeExpandedTopOffsetDp(10f, 32f, 8f, 411f, 200f),
-            0.01f
-        )
-        // A tall card is held back so its bottom plus one gap still fits: 411 - 340 - 8 = 63 -> 50 fits.
-        assertEquals(
-            50f,
-            com.jero009.essentialisland.ui.landscapeExpandedTopOffsetDp(10f, 32f, 8f, 411f, 340f),
-            0.01f
-        )
-        // A taller one is clamped to 411 - 380 - 8 = 23 dp.
-        assertEquals(
-            23f,
-            com.jero009.essentialisland.ui.landscapeExpandedTopOffsetDp(10f, 32f, 8f, 411f, 380f),
-            0.01f
-        )
-        // Never above the base offset, even when the card is taller than the screen.
-        assertEquals(
-            10f,
-            com.jero009.essentialisland.ui.landscapeExpandedTopOffsetDp(10f, 32f, 8f, 411f, 500f),
-            0.01f
-        )
-    }
-
-    @Test
     fun landscapeCardMovesUpForACornerPillAndDownForAMiddlePill() {
         // Card 300..700 on an 800 dp wide screen. A pill in the left corner is clear of it.
         val corner = com.jero009.essentialisland.ui.landscapePillOverlapsCard(16f, 128f, 300f, 700f, 8f)

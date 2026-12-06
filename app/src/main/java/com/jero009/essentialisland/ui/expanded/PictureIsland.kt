@@ -30,8 +30,6 @@ internal fun pictureShownBesideCard(
         (selectorOpen && cardMediaCount >= 2)
     )
 
-internal fun pictureIslandHeight(cardHeight: Dp): Dp = maxOf(cardHeight, PICTURE_ISLAND_MIN_HEIGHT).coerceAtMost(260.dp)
-
 /**
  * Height of the landscape island beside the card for its step: the half-size picture and the selector are halfway
  * between the card minimum and the full picture ([PICTURE_MID_HEIGHT]); the full picture is the tallest.

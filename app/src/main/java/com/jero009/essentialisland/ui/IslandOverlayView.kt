@@ -152,7 +152,6 @@ fun IslandOverlayView(
     ui.onHandleHeld = { held -> onHandleHeldState.value(held) }
     val onTickPillHoldState = rememberUpdatedState(onTickPillHold)
     ui.onTickHold = { hold -> onTickPillHoldState.value(hold) }
-    WidgetIslandWiring(ui, widgetIslandOpen, onWidgetIslandChange, settings)
     // The reader text reports its scrolling here; the gesture handler refuses a tap that starts on it (see ReaderScrollTracker).
     ui.readerScroll = com.jero009.essentialisland.ui.expanded.LocalReaderScroll.current
     ui.stepDrag = com.jero009.essentialisland.ui.expanded.LocalStepDrag.current
@@ -237,8 +236,7 @@ fun IslandOverlayView(
     var expandedHeight by rememberExpandedHeight(activeMode, notifications.isEmpty(), expanded, prewarmWanted)
     AutoHideEffects(expanded, notifications, selectedIndex, settings, ui)
 
-    // The extra cutouts beside the pill keep the state they had when the widget island opened, until it is back in the cutout.
-    val holdCutouts = com.jero009.essentialisland.model.widgetIslandHoldsExpand(widgetIslandOpen, ui.widgetIslandShown)
+    val holdCutouts = false
     val cutoutSnapshot = remember { arrayOfNulls<Pair<List<IslandNotification>, Int>>(1) }
     val heldCutouts = cutoutSnapshot[0]
     if (!holdCutouts || heldCutouts == null) cutoutSnapshot[0] = notifications to safeIndex
@@ -363,7 +361,6 @@ fun IslandOverlayView(
     Box(
         modifier = modifier
             .islandOutsideTap(expanded, cb, isInputActive, onReplyStateChanged)
-            .widgetIslandOutsideTap(widgetIslandOpen && !expanded) { ui.onWidgetGlyphTap?.invoke() }
             .islandTopInset { layout.topShift.coerceAtLeast(0.dp).roundToPx() },
         contentAlignment = Alignment.TopCenter
     ) {
@@ -430,9 +427,7 @@ fun IslandOverlayView(
             cutoutHeightDp = cutoutArea?.heightDp ?: 0f
         )
 
-        // The collapsed pill is not drawn while the widget island is out. Touches still reach the pill underneath
-        // (alpha does not change hit testing), so the glyph tap and the outside tap keep working.
-        val pillHiddenByIsland = ui.widgetIslandShown && !expanded
+        val pillHiddenByIsland = false
         val pillContentAlpha = androidx.compose.animation.core.animateFloatAsState(
             targetValue = if (pillHiddenByIsland) 0f else 1f,
             animationSpec = if (pillHiddenByIsland) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(120),
@@ -441,7 +436,7 @@ fun IslandOverlayView(
         val pillContentFade = Modifier.graphicsLayer { alpha = pillContentAlpha.value }
         Box(
             modifier = Modifier
-                .graphicsLayer { alpha = if (ui.widgetIslandCovers() && !expanded) 0f else 1f }
+                .graphicsLayer { alpha = 1f }
                 .islandPillSurface(settings.forCard(mediaShell), layout, secondary, pillExit, switchScaleAnim, cb, ui, squareTop, pickerSideBySide, twoIslandsDrawn, { mediaShellOpacity.value }, reportBounds = surfaceBack, shellHidden = { closingOntoIdle() || FaceIdShell.covering }, palette = palette)
                 .islandMainGestures(
                     settings = settings,
@@ -467,7 +462,6 @@ fun IslandOverlayView(
                     settings = settings,
                     ui = ui,
                     animSpeed = settings.animationSpeed(isLandscape),
-                    idleSuppressed = idleWidgetsSuppressed || tickPillHold,
                     cutoutClearance = com.jero009.essentialisland.util.PillCutoutClearance.of(
                         area = rememberCameraCutoutArea(settings, isLandscape),
                         pillWidthDp = layout.width.value,
@@ -477,14 +471,6 @@ fun IslandOverlayView(
                     ),
                     modifier = Modifier.align(Alignment.TopCenter).then(pillContentFade)
                 )
-                // The clock widget's tick on the full hour, over whatever the pill shows (also while the idle widgets
-                // are held off after a tap or long press).
-                val tickCanHold = isLandscape && !settings.enableNotchMode
-                HourChimeLayer(settings, ui, settings.animationSpeed(isLandscape), Modifier.align(Alignment.TopCenter).then(pillContentFade), canHold = tickCanHold)
-                // The sunrise / afternoon / sunset / midnight glyphs (Day moments widget).
-                DayMomentLayer(settings, ui, settings.animationSpeed(isLandscape), Modifier.align(Alignment.TopCenter).then(pillContentFade), canHold = tickCanHold)
-                // The weather change tick over whatever the pill shows (unless the pill's own weather widget does it).
-                WeatherTickLayer(settings, ui, settings.animationSpeed(isLandscape), Modifier.align(Alignment.TopCenter).then(pillContentFade), canHold = tickCanHold)
             }
 
             ExpandedCardHost(
@@ -535,22 +521,6 @@ fun IslandOverlayView(
         }
 
         SecondaryBubble(settings, layout, secondary, pillExit, switchScaleAnim, cornerLockY, cutoutNotifications, onPageSelected, cb, ui)
-        WidgetIslandLayer(
-            open = widgetIslandOpen,
-            expanded = expanded,
-            hasCards = notifications.isNotEmpty(),
-            importantCard = notifications.any { com.jero009.essentialisland.model.cardClosesWidgetIsland(it.mode) },
-            snapCount = widgetIslandSnap,
-            settings = settings,
-            islandLayout = layout,
-            ui = ui,
-            screenWidthDp = screenWidth.value,
-            isLandscape = isLandscape,
-            animSpeed = settings.animationSpeed(isLandscape),
-            onOpenChange = onWidgetIslandChange,
-            onShownChange = onWidgetIslandShownChange,
-            modifier = Modifier.align(Alignment.TopCenter)
-        )
         TertiaryPill(settings, layout, secondary, switchScaleAnim, cornerLockY, screenCenter, onPageSelected, cb)
 
         // Portrait: no separate idle pill. While expanded, the pill's glyph-free centre closes the island.

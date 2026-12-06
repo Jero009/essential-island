@@ -120,11 +120,11 @@ class IslandPalette private constructor(val isLight: Boolean, val roles: AccentR
 /** The palette of the island being drawn; dark unless the overlay says otherwise, so a preview or test keeps the original look. */
 val LocalIslandPalette = compositionLocalOf { IslandPalette.Dark }
 
-/** Which look an expanded island has for a setting value. "system" is light when the phone is not in dark mode. */
+/** Which look an expanded island has for a [SmartIslandSettings.themeMode] value. "system" is light when the phone is not in dark mode. */
 object ExpandedThemeRules {
     fun isLight(mode: String, systemDark: Boolean): Boolean = when (mode) {
-        SmartIslandSettings.EXPANDED_THEME_LIGHT -> true
-        SmartIslandSettings.EXPANDED_THEME_SYSTEM -> !systemDark
+        SmartIslandSettings.THEME_LIGHT -> true
+        SmartIslandSettings.THEME_SYSTEM -> !systemDark
         else -> false
     }
 }

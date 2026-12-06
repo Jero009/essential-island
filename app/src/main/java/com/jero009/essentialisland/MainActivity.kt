@@ -43,7 +43,6 @@ class MainActivity : ComponentActivity() {
             SmartIslandTheme(
                 themeMode = themeSettings.themeMode,
                 liquidGlass = false, // retired: one flat Nothing theme
-                materialYou = themeSettings.materialYou,
                 accentColor = themeSettings.accentColor
             ) {
                 SmartIslandHomeScreen(

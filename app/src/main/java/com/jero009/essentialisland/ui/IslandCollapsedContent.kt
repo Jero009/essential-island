@@ -98,8 +98,6 @@ fun IslandCollapsedContent(
     collapsedAlpha: Float,
     settings: SmartIslandSettings,
     modifier: Modifier = Modifier,
-    /** The idle widget to draw while no card is on the island (mode Empty); null = nothing. See ui/IdleWidgets.kt. */
-    idleWidget: IdleWidgetFrame? = null,
     /**
      * The camera hole mapped into this pill's own coordinates (null = no cutout / not the primary
      * pill). MINIMAL geometry-first clamp (v1.27.0): slot content that would sit under the hole is
@@ -234,7 +232,7 @@ fun IslandCollapsedContent(
                 IslandMode.Stopwatch -> {
                     StopwatchCollapsedGlyph(notification = notification, settings = settings)
                 }
-                IslandMode.Empty -> IdleWidgetSlot(idleWidget, right = false)
+                IslandMode.Empty -> Unit
             }
             }
         }
@@ -328,15 +326,10 @@ fun IslandCollapsedContent(
                 IslandMode.Stopwatch -> {
                     StopwatchTimer(notification = notification, color = LocalIslandPalette.current.readableCardColor(settings.stopwatchColor))
                 }
-                IslandMode.Empty -> IdleWidgetSlot(idleWidget, right = true)
+                IslandMode.Empty -> Unit
             }
             }
         }
-        }
-
-        // The small idle circle has no two sides: its one value sits in the middle.
-        if (mode == IslandMode.Empty) {
-            Box(modifier = Modifier.align(Alignment.Center)) { IdleWidgetCompact(idleWidget) }
         }
     }
 }

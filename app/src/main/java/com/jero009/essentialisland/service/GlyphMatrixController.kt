@@ -13,9 +13,12 @@ import com.jero009.essentialisland.util.AppLogRecorder
 import com.jero009.essentialisland.util.GlyphCapability
 import com.jero009.essentialisland.util.GlyphCapabilityResolver
 import com.jero009.essentialisland.util.runCatchingLogged
+import android.graphics.Bitmap
 import com.nothing.ketchum.Common
 import com.nothing.ketchum.Glyph
+import com.nothing.ketchum.GlyphMatrixFrame
 import com.nothing.ketchum.GlyphMatrixManager
+import com.nothing.ketchum.GlyphMatrixObject
 
 private const val TAG: String = "GlyphMatrix"
 
@@ -98,6 +101,11 @@ class GlyphMatrixSdkOutput(private val context: Context) : GlyphMatrixOutput {
     @Volatile private var pendingFrame: IntArray? = null
     @Volatile private var registerState: String = "never"
     @Volatile private var runtimeLength: Int = 0
+    @Volatile private var lastSdkPush: String = "—"
+
+    // One reusable ARGB bitmap per output, allocated at first push/flush (never per frame at 2 Hz).
+    private var bitmap: Bitmap? = null
+    private var bitmapSize: Int = 0
 
     private fun targetFor(capability: GlyphCapability): String? = when (capability.registerTarget) {
         GlyphCapabilityResolver.TARGET_DEVICE_25111P -> Glyph.DEVICE_25111p
@@ -128,12 +136,10 @@ class GlyphMatrixSdkOutput(private val context: Context) : GlyphMatrixOutput {
                         connected = true
                         AppLogRecorder.i(TAG, "GlyphMatrix service connected (target=$target)")
                         pendingFrame?.let { pending ->
-                            val flushed = runCatchingLogged(TAG, "GlyphMatrix flush pending frame") {
-                                gm.setAppMatrixFrame(pending)
-                                true
-                            }
                             pendingFrame = null
-                            if (flushed != null) {
+                            val flushed = pushGrid(gm, pending)
+                            lastSdkPush = if (flushed) "ok" else "dropped"
+                            if (flushed) {
                                 AppLogRecorder.i(TAG, "GlyphMatrix flushed queued frame on connect")
                             }
                         }
@@ -152,6 +158,40 @@ class GlyphMatrixSdkOutput(private val context: Context) : GlyphMatrixOutput {
         } != null
     }
 
+    /**
+     * The PROVEN working push path (per the reference GlyphRenderer on the real 4a Pro): the SDK
+     * IGNORES raw grayscale arrays from setAppMatrixFrame(int[]) — frames must be SDK-ENCODED.
+     * Convert the grayscale grid (already scaled 0..255 by the coordinator) to an ARGB_8888
+     * bitmap, wrap it in a GlyphMatrixObject (brightness 255 — the grid carries the levels),
+     * put it on a GlyphMatrixFrame and push frame.render(). Blank grids go through the same
+     * path (a black bitmap leaves the matrix dark).
+     */
+    private fun pushGrid(gm: GlyphMatrixManager, grid: IntArray): Boolean {
+        val n = if (runtimeLength > 0) runtimeLength else kotlin.math.sqrt(grid.size.toFloat()).toInt().coerceAtLeast(1)
+        if (grid.size != n * n) {
+            AppLogRecorder.e(TAG, "GlyphMatrix frame size ${grid.size} != matrix $n×$n — dropped")
+            return false
+        }
+        val bmp = bitmap?.takeIf { it.width == n && it.height == n }
+            ?: Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888).also { bitmap = it; bitmapSize = n }
+        val argb = IntArray(n * n)
+        for (i in grid.indices) {
+            val v = grid[i].coerceIn(0, 255)
+            argb[i] = (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        bmp.setPixels(argb, 0, n, 0, 0, n, n)
+        val obj = GlyphMatrixObject.Builder()
+            .setImageSource(bmp)
+            .setPosition(0, 0)
+            .setScale(100)
+            .setOrientation(0)
+            .setBrightness(255)
+            .build()
+        val frame = GlyphMatrixFrame.Builder().addTop(obj).build(context)
+        gm.setAppMatrixFrame(frame.render())
+        return true
+    }
+
     override fun pushFrame(grid: IntArray): GlyphPushResult {
         val gm = manager ?: return GlyphPushResult.REJECTED
         if (!connected) {
@@ -160,14 +200,16 @@ class GlyphMatrixSdkOutput(private val context: Context) : GlyphMatrixOutput {
             return GlyphPushResult.QUEUED
         }
         return runCatchingLogged(TAG, "GlyphMatrix pushFrame") {
-            gm.setAppMatrixFrame(grid)
-            GlyphPushResult.PUSHED
+            if (pushGrid(gm, grid)) GlyphPushResult.PUSHED else GlyphPushResult.REJECTED
         } ?: GlyphPushResult.REJECTED
     }
 
     override fun release() {
         pendingFrame = null
         connected = false
+        bitmap = null
+        bitmapSize = 0
+        lastSdkPush = "—"
         val gm = manager ?: return
         runCatchingLogged(TAG, "GlyphMatrix release") {
             gm.closeAppMatrix()
@@ -180,7 +222,7 @@ class GlyphMatrixSdkOutput(private val context: Context) : GlyphMatrixOutput {
     override fun status(): GlyphOutputStatus = GlyphOutputStatus(
         registerState = registerState,
         runtimeMatrixLength = runtimeLength,
-        lastPush = "—",
+        lastPush = lastSdkPush,
     )
 }
 
@@ -245,9 +287,12 @@ class GlyphMatrixController(private val output: GlyphMatrixOutput) {
         output.release()
     }
 
-    /** Register/push diagnostics with the controller's own last-push outcome merged in. */
+    /** Register/push diagnostics with the controller's own last-push outcome merged in. The
+     *  connect-flush path pushes BESIDE the controller, so an SDK-side "ok" surfaces when this
+     *  controller has not observed a push itself (that gap hid the raw-array bug). */
     fun status(): GlyphOutputStatus {
         val outputStatus = output.status()
+        val lastPush = if (lastPush == "—") outputStatus.lastPush else lastPush
         return GlyphOutputStatus(
             registerState = outputStatus.registerState,
             runtimeMatrixLength = outputStatus.runtimeMatrixLength,

@@ -60,14 +60,6 @@ class ExpandedSwipeTest {
     }
 
     @Test
-    fun aCardThatStaysOnlyGivesALittle() {
-        assertEquals(0f, expandedCardRubberBand(0f, 2f), 0f)
-        assertEquals(8f, expandedCardRubberBand(40f, 2f), 0.001f)
-        assertEquals(-16f, expandedCardRubberBand(-900f, 2f), 0.001f)
-        assertTrue(expandedCardRubberBand(60f, 3f) < expandedCardFollow(60f, 300f))
-    }
-
-    @Test
     fun eventSwipesWaitLongerForTheirCard() {
         assertTrue(CARD_ENTER_WAIT_EVENT_MS > CARD_ENTER_WAIT_MS)
     }

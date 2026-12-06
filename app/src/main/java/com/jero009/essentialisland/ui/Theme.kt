@@ -201,8 +201,6 @@ fun SmartIslandTheme(
     themeMode: String = "system",
     /** Retired: always false — one flat Nothing theme (no glass). */
     liquidGlass: Boolean = false,
-    /** Unused: dynamic (wallpaper) colour is disabled — the Nothing scheme is monochrome by design. */
-    @Suppress("UNUSED_PARAMETER") materialYou: Boolean = SmartIslandSettings.Default.materialYou,
     /** The choosable accent (ARGB) for progress / selected fills. Nothing Yellow by default. */
     accentColor: Long = SmartIslandSettings.Default.accentColor,
     content: @Composable () -> Unit

@@ -188,7 +188,7 @@ internal fun ExpandedCardHost(
     val warmContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val warmMedia = activeNotification?.takeIf { it.mode == com.jero009.essentialisland.model.IslandMode.Music && it.mediaToken != null }
     val warmMediaSettings = remember(settings) { settings.forMedia() }
-    val warmBlur = if (warmMediaSettings.expandedBlurEnabled) warmMediaSettings.expandedBlurRadius else null
+    val warmBlur = if (warmMediaSettings.mediaBlurEnabled) warmMediaSettings.mediaBlurRadius else null
     val warmKey = com.jero009.essentialisland.util.MediaArt.keyFor(warmMedia, warmBlur)
     LaunchedEffect(warmKey, warmMedia != null) {
         val n = warmMedia ?: return@LaunchedEffect

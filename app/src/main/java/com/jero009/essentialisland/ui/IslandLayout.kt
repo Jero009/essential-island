@@ -123,22 +123,13 @@ internal fun CollapsedContentLayer(
     settings: SmartIslandSettings,
     ui: IslandInteractionState,
     animSpeed: com.jero009.essentialisland.util.AnimationSpeed,
-    /** The idle widgets are held off the pill (see [com.jero009.essentialisland.model.IdleWidgetOff]). */
-    idleSuppressed: Boolean = false,
     /** The camera hole in this pill's coordinates; slot content stays clear of it (null = none). */
     cutoutClearance: com.jero009.essentialisland.util.PillCutoutClearance? = null,
     modifier: Modifier = Modifier
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val maxSlidePx = with(density) { pillContentMaxSlideDp(settings.width).dp.toPx() }
-    // With no card on the island the cutout can show the idle widgets (null when they are off or not due).
-    val shownMode = fade.notification?.mode ?: activeMode
-    val idleFrame = rememberIdleWidgetFrame(settings, noCard = shownMode == IslandMode.Empty, ui = ui, suppressed = idleSuppressed)
-    // A different card is now in the pill. If a swipe asked for it, bring it in from the far side.
-    val shownKey = fade.notification?.key ?: idleFrame?.kind?.id
-    // The pill's tap handling and the widget island read the frame from here (no second copy of the widget data and rotation).
-    androidx.compose.runtime.SideEffect { ui.idleFrameNow = idleFrame }
-    androidx.compose.runtime.DisposableEffect(ui) { onDispose { ui.idleFrameNow = null } }
+    val shownKey = fade.notification?.key
     androidx.compose.runtime.LaunchedEffect(shownKey) {
         val sign = ui.pendingEnterSign
         when (com.jero009.essentialisland.model.pillEnterStep(sign, ui.pillEnter.value)) {
@@ -196,11 +187,10 @@ internal fun CollapsedContentLayer(
             }
     ) {
         IslandCollapsedContent(
-            mode = shownMode,
+            mode = fade.notification?.mode ?: activeMode,
             notification = fade.notification,
             collapsedAlpha = layout.collapsedAlpha,
             settings = settings,
-            idleWidget = idleFrame,
             cutoutClearance = cutoutClearance
         )
     }

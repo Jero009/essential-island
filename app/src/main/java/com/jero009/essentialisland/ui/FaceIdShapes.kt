@@ -16,7 +16,6 @@ import kotlin.math.min
 import kotlin.math.sin
 
 internal const val FACE_ID_DESIGN_W = 220f
-internal const val FACE_ID_DESIGN_H = 185f
 internal const val FACE_ID_HEAD_CX = 110f
 internal const val FACE_ID_HEAD_CY = 92f
 internal const val FACE_ID_EYE_R = 6.89f

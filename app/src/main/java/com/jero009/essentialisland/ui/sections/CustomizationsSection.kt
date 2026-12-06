@@ -72,7 +72,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jero009.essentialisland.R
-import com.jero009.essentialisland.data.ExpandedBlurMode
 import com.jero009.essentialisland.data.SmartIslandSettings
 import com.jero009.essentialisland.data.SmartIslandSettingsRepository
 import com.jero009.essentialisland.ui.SliderSettingItem
@@ -91,15 +90,6 @@ private val PRESET_COLORS = listOf(
     0xFFEF4444L to "Coral",
     0xFFF59E0BL to "Amber",
     0xFF8B5CF6L to "Purple"
-)
-
-internal val GRADIENT_PRESET_COLORS = listOf(
-    0xFF2563EBL to "Blue",
-    0xFF7C3AEDL to "Purple",
-    0xFFDB2777L to "Pink",
-    0xFFEA580CL to "Orange",
-    0xFF10B981L to "Emerald",
-    0xFF38BDF8L to "Sky"
 )
 
 internal val PILL_PRESET_COLORS = listOf(
@@ -141,8 +131,6 @@ fun CustomizationsSection(
     var localOpacity by remember(settings.opacity) { mutableFloatStateOf(settings.opacity) }
     var localMediaOpacity by remember(settings.mediaOpacity) { mutableFloatStateOf(settings.mediaOpacity) }
     var localMediaBlurRadius by remember(settings.mediaBlurRadius) { mutableFloatStateOf(settings.mediaBlurRadius) }
-    var localBlurRadius by remember(settings.expandedBlurRadius) { mutableFloatStateOf(settings.expandedBlurRadius) }
-    var localGradientStrength by remember(settings.expandedGradientStrength) { mutableFloatStateOf(settings.expandedGradientStrength) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var currentColorTarget by rememberSaveable { mutableStateOf("") }
     var colorPickerTitle by rememberSaveable { mutableStateOf("") }
@@ -176,8 +164,6 @@ fun CustomizationsSection(
                 scope.launch {
                     if (currentColorTarget == "pill") {
                         repository.setPillColor(color)
-                    } else if (currentColorTarget == "gradient") {
-                        repository.setExpandedGradientColor(color)
                     } else if (currentColorTarget in ACCENT_ROLE_IDS) {
                         val hex = "#" + String.format("%06X", color and 0xFFFFFFL)
                         when (currentColorTarget) {
@@ -323,38 +309,6 @@ fun CustomizationsSection(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f), modifier = Modifier.padding(vertical = 2.dp))
 
-                // Background blur: Off or Card blur. The strength slider applies to Card blur; the media card keeps its own blur below.
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = stringResource(R.string.toggle_expanded_blur_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.toggle_expanded_blur_desc),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    ExpandedBlurModeSelector(
-                        selected = settings.expandedBlurMode,
-                        onSelected = { mode -> scope.launch { repository.setExpandedBlurMode(mode) } }
-                    )
-                }
-                AnimatedVisibility(visible = settings.expandedBlurMode != ExpandedBlurMode.Off) {
-                    SliderSettingItem(
-                        label = stringResource(R.string.slider_expanded_blur_radius),
-                        value = localBlurRadius,
-                        range = SmartIslandSettings.MIN_EXPANDED_BLUR..SmartIslandSettings.MAX_EXPANDED_BLUR,
-                        suffix = " dp",
-                        step = 2f,
-                        onValueChange = { localBlurRadius = it },
-                        onValueChangeFinished = { scope.launch { repository.setExpandedBlurRadius(localBlurRadius) } }
-                    )
-                }
-
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f), modifier = Modifier.padding(vertical = 4.dp))
-
                 // The media (music) card has its own blur and opacity; folded away unless you want to diverge it
                 // from the card style above (it starts from those values).
                 CollapsibleCard(
@@ -403,67 +357,6 @@ fun CustomizationsSection(
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f), modifier = Modifier.padding(vertical = 4.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.toggle_expanded_gradient_title),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = stringResource(R.string.toggle_expanded_gradient_desc),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = settings.expandedGradientEnabled,
-                        onCheckedChange = { checked -> scope.launch { repository.setExpandedGradientEnabled(checked) } }
-                    )
-                }
-                AnimatedVisibility(visible = settings.expandedGradientEnabled) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.color_expanded_gradient),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f)
-                            )
-                            ColorPresetRow(
-                                selectedColor = settings.expandedGradientColor,
-                                swatches = GRADIENT_PRESET_COLORS,
-                                onColorSelected = { scope.launch { repository.setExpandedGradientColor(it) } },
-                                onCustomClicked = {
-                                    currentColorTarget = "gradient"
-                                    colorPickerTitle = context.getString(R.string.color_expanded_gradient)
-                                    initialColor = settings.expandedGradientColor
-                                    showDialog = true
-                                }
-                            )
-                        }
-                        SliderSettingItem(
-                            label = stringResource(R.string.slider_expanded_gradient_strength),
-                            value = localGradientStrength * 100f,
-                            range = (SmartIslandSettings.MIN_GRADIENT_STRENGTH * 100f)..(SmartIslandSettings.MAX_GRADIENT_STRENGTH * 100f),
-                            suffix = "%",
-                            step = 5f,
-                            onValueChange = { localGradientStrength = (it / 100f) },
-                            onValueChangeFinished = { scope.launch { repository.setExpandedGradientStrength(localGradientStrength) } }
-                        )
-                    }
-                }
             }
         }
 
@@ -894,38 +787,3 @@ colors = OutlinedTextFieldDefaults.colors(
     )
 }
 
-@Composable
-private fun ExpandedBlurModeSelector(selected: ExpandedBlurMode, onSelected: (ExpandedBlurMode) -> Unit) {
-    val options = listOf(
-        ExpandedBlurMode.Off to stringResource(R.string.blur_mode_off),
-        ExpandedBlurMode.Card to stringResource(R.string.blur_mode_card)
-    )
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        options.forEach { (mode, label) ->
-            val isSelected = selected == mode
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent)
-                    .clickable { onSelected(mode) }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}

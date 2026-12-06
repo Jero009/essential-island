@@ -56,10 +56,9 @@ import kotlinx.coroutines.launch
 internal val GLYPH_CARD_SHAPE = RoundedCornerShape(20.dp)
 
 /**
- * The Glyph main page (replica of Nothing's Glyph screen, screenshot 1): Essential Notifications
- * wide card, Tools and Triggers groups (unimplemented controls are honest disabled "Coming later"
- * cards), the physical "Test matrix" control, the epilepsy warning line, plus our master switch /
- * flash tuning and the capability banner with build diagnostics.
+ * The Glyph main page (Nothing's Glyph screen, screenshot 1): Essential Notifications
+ * wide card, the physical "Test matrix" control, the epilepsy warning line, plus our master
+ * switch / flash tuning and the capability banner with build diagnostics.
  *
  * NOTE: no verticalScroll — DetailScreenHost already provides it (nested scroller = crash).
  */
@@ -111,41 +110,6 @@ internal fun GlyphMatrixSection(
                 )
             },
         )
-
-        GlyphSectionLabel(stringResource(R.string.glyph_tools_header))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlyphComingLaterCard(
-                title = stringResource(R.string.glyph_tool_alwayson_title),
-                subtitle = stringResource(R.string.glyph_tool_alwayson_subtitle),
-                toggleChecked = false,
-                modifier = Modifier.weight(1f),
-            )
-            GlyphComingLaterCard(
-                title = stringResource(R.string.glyph_tool_timer_title),
-                subtitle = stringResource(R.string.glyph_tool_timer_subtitle),
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        GlyphSectionLabel(stringResource(R.string.glyph_triggers_header))
-        GlyphComingLaterCard(
-            title = stringResource(R.string.glyph_trigger_flip_title),
-            subtitle = stringResource(R.string.glyph_trigger_flip_subtitle),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlyphComingLaterCard(
-                title = stringResource(R.string.glyph_trigger_volume_title),
-                subtitle = stringResource(R.string.glyph_trigger_volume_subtitle),
-                toggleChecked = true,
-                modifier = Modifier.weight(1f),
-            )
-            GlyphComingLaterCard(
-                title = stringResource(R.string.glyph_trigger_progress_title),
-                subtitle = stringResource(R.string.glyph_trigger_progress_subtitle),
-                toggleChecked = false,
-                modifier = Modifier.weight(1f),
-            )
-        }
 
         GlyphTestMatrixCard(settings = settings)
 

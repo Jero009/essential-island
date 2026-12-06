@@ -149,16 +149,10 @@ import com.jero009.essentialisland.ui.sections.OrientationTabs
 import com.jero009.essentialisland.ui.sections.AppShortcutsSection
 import com.jero009.essentialisland.ui.sections.AnimationSpeedSection
 import com.jero009.essentialisland.ui.sections.MergeStyleSection
-import com.jero009.essentialisland.ui.sections.IdleWidgetsSection
-import com.jero009.essentialisland.ui.sections.IdleWidgetsSettingsSection
-import com.jero009.essentialisland.ui.sections.WeatherSettingsCard
-import com.jero009.essentialisland.ui.sections.NetSpeedSettingsCard
-import com.jero009.essentialisland.ui.sections.CalendarSettingsCard
 import com.jero009.essentialisland.ui.search.searchAnchor
 import com.jero009.essentialisland.ui.sections.AboutSection
 import com.jero009.essentialisland.ui.sections.BackupRestoreSection
 import com.jero009.essentialisland.ui.sections.CustomizationsSection
-import com.jero009.essentialisland.ui.sections.DiagnosticsSection
 import com.jero009.essentialisland.ui.sections.FaceIdSettingsSection
 import com.jero009.essentialisland.ui.sections.TimingSection
 import com.jero009.essentialisland.ui.sections.GesturesSection
@@ -205,22 +199,13 @@ internal enum class FeatureDetailSection {
     BackupRestore,
     Diagnostics,
     Timing,
-    IdleWidgets,
     About,
     UpdatesAndDownloads,
     SupportCommunity,
     DeveloperOptions,
     FaceIdSettings,
-    WeatherSettings,
-    NetSpeedSettings,
-    CalendarSettings
 }
 
-private val IDLE_SETTINGS_PAGES = setOf(
-    FeatureDetailSection.WeatherSettings,
-    FeatureDetailSection.NetSpeedSettings,
-    FeatureDetailSection.CalendarSettings
-)
 
 @SuppressLint("BatteryLife")
 @Composable
@@ -401,8 +386,7 @@ fun SmartIslandHomeScreen(
 
     BackHandler(enabled = activeDetailSection != null) {
         transitionDirection = -1
-        // The weather page is opened from the Idle widgets page, so back goes there; every other page goes home.
-        activeDetailSection = if (activeDetailSection in IDLE_SETTINGS_PAGES) FeatureDetailSection.IdleWidgets else null
+        activeDetailSection = null
     }
 
     CompositionLocalProvider(LocalSearchFocus provides searchFocus) {
@@ -529,14 +513,6 @@ fun SmartIslandHomeScreen(
                                 repository = resolvedRepository,
                                 landscape = orientationTab == OrientationTab.Landscape
                             )
-                            IdleWidgetsSection(
-                                settings = settings,
-                                repository = resolvedRepository,
-                                onOpenSettings = {
-                                    transitionDirection = 1
-                                    activeDetailSection = FeatureDetailSection.IdleWidgets
-                                }
-                            )
                         }
 
                         StudioTab.Demo -> {
@@ -597,7 +573,7 @@ fun SmartIslandHomeScreen(
                     bluetoothGranted = bluetoothGranted,
                     onBack = {
                         transitionDirection = -1
-                        activeDetailSection = if (detailSection in IDLE_SETTINGS_PAGES) FeatureDetailSection.IdleWidgets else null
+                        activeDetailSection = null
                     },
                     onBluetoothClick = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -1051,16 +1027,6 @@ private fun SettingsOverviewSection(
                     onClick = { onNavigateTo(FeatureDetailSection.GesturesGuide) }
                 )
 
-                FeatureStudioNavigationCard(
-                    title = stringResource(R.string.idle_widgets_title),
-                    subtitle = stringResource(R.string.card_idle_widgets_subtitle),
-                    icon = Icons.Rounded.Widgets,
-                    statusText = if (settings.idleWidgetsEnabled || settings.idleWidgetsEnabledLandscape) {
-                        stringResource(R.string.status_active)
-                    } else null,
-                    statusColor = MaterialTheme.colorScheme.primary,
-                    onClick = { onNavigateTo(FeatureDetailSection.IdleWidgets) }
-                )
 
                 FeatureStudioNavigationCard(
                     title = stringResource(R.string.card_timing_title),
@@ -1324,15 +1290,11 @@ private fun DetailScreenHost(
                 FeatureDetailSection.BackupRestore -> stringResource(R.string.detail_title_backup_restore)
                 FeatureDetailSection.Diagnostics -> "Diagnostic log"
                 FeatureDetailSection.Timing -> stringResource(R.string.detail_title_timing)
-                FeatureDetailSection.IdleWidgets -> stringResource(R.string.idle_widgets_title)
                 FeatureDetailSection.About -> stringResource(R.string.detail_title_about)
                 FeatureDetailSection.UpdatesAndDownloads -> stringResource(R.string.detail_title_updates_downloads)
                 FeatureDetailSection.SupportCommunity -> stringResource(R.string.detail_title_support_community)
                 FeatureDetailSection.DeveloperOptions -> stringResource(R.string.detail_title_developer_options)
                 FeatureDetailSection.FaceIdSettings -> "Face ID settings"
-                FeatureDetailSection.WeatherSettings -> stringResource(R.string.weather_cfg_title)
-                FeatureDetailSection.NetSpeedSettings -> stringResource(R.string.net_cfg_title)
-                FeatureDetailSection.CalendarSettings -> stringResource(R.string.cal_cfg_title)
             }
             Text(
                 text = title,
@@ -1454,15 +1416,6 @@ private fun DetailScreenHost(
             FeatureDetailSection.Timing -> {
                 TimingSection(settings = settings, repository = repository)
             }
-            FeatureDetailSection.IdleWidgets -> {
-                IdleWidgetsSettingsSection(
-                    settings = settings,
-                    repository = repository,
-                    onOpenWeatherSettings = { onNavigateTo(FeatureDetailSection.WeatherSettings) },
-                    onOpenNetSpeedSettings = { onNavigateTo(FeatureDetailSection.NetSpeedSettings) },
-                    onOpenCalendarSettings = { onNavigateTo(FeatureDetailSection.CalendarSettings) }
-                )
-            }
             FeatureDetailSection.About -> {
                 AboutSection(settings = settings, repository = repository)
             }
@@ -1477,15 +1430,6 @@ private fun DetailScreenHost(
             }
             FeatureDetailSection.FaceIdSettings -> {
                 FaceIdSettingsSection(settings = settings, repository = repository)
-            }
-            FeatureDetailSection.WeatherSettings -> {
-                WeatherSettingsCard(settings = settings, repository = repository, modifier = Modifier.searchAnchor("idle.weather"))
-            }
-            FeatureDetailSection.NetSpeedSettings -> {
-                NetSpeedSettingsCard(settings = settings, repository = repository, modifier = Modifier.searchAnchor("idle.netspeed"))
-            }
-            FeatureDetailSection.CalendarSettings -> {
-                CalendarSettingsCard(modifier = Modifier.searchAnchor("idle.calendar"))
             }
         }
     }
@@ -1670,20 +1614,4 @@ private fun isBluetoothConnectPermissionGranted(context: Context): Boolean {
         context,
         Manifest.permission.BLUETOOTH_CONNECT
     ) == PackageManager.PERMISSION_GRANTED
-}
-
-@Preview(showBackground = true, name = "Light Mode")
-@Composable
-fun SmartIslandHomeScreenLightPreview() {
-    SmartIslandTheme(darkTheme = false) {
-        SmartIslandHomeScreen()
-    }
-}
-
-@Preview(showBackground = true, name = "Dark Mode")
-@Composable
-fun SmartIslandHomeScreenDarkPreview() {
-    SmartIslandTheme(darkTheme = true) {
-        SmartIslandHomeScreen()
-    }
 }

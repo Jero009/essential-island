@@ -764,7 +764,7 @@ fun IslandExpandedContent(
             if (overscanPalette.isLight && currentNotification != null) {
                 val overscanFromDp = pageHeights[currentNotification.key] ?: targetHeight
                 val overscanHasPicture = notificationHasPictureBackdrop(currentNotification, settings)
-                val overscanScrimScale = cardScrimScale(settings)
+                val overscanScrimScale = CARD_SCRIM_SCALE
                 val overscanColor = if (overscanHasPicture) {
                     Color.Black.copy(alpha = 0.85f * overscanScrimScale)
                 } else {
@@ -933,25 +933,6 @@ internal fun clampCardHeightForMode(mode: IslandMode?, height: Dp): Dp = when (m
     else -> height.coerceIn(80.dp, 160.dp)
 }
 
-/** The colour a card's backdrop is built on (its mode's colour from the settings, readability-guarded per look). */
-@Composable
-internal fun cardAccentColor(notification: IslandNotification, settings: SmartIslandSettings): Color =
-    LocalIslandPalette.current.readableCardColor(
-        when (notification.mode) {
-            IslandMode.Battery -> settings.batteryColor
-            IslandMode.IncomingCall -> settings.callColor
-            IslandMode.LiveActivity -> settings.liveActivityColor
-            IslandMode.Navigation -> settings.navigationColor
-            IslandMode.DownloadUpload -> settings.transferColor
-            IslandMode.Hotspot -> settings.hotspotColor
-            IslandMode.Flashlight -> settings.flashlightColor
-            IslandMode.ScreenRecording, IslandMode.AudioRecording -> settings.screenRecordingColor
-            IslandMode.Timer -> settings.timerColor
-            IslandMode.Stopwatch -> settings.stopwatchColor
-            else -> settings.notificationDotColor
-        }
-    )
-
 /** One expanded card (backdrop plus the mode's own content), shared by the pager and the split layout. */
 @Composable
 internal fun ExpandedCardPage(
@@ -993,7 +974,7 @@ internal fun ExpandedCardPage(
                 onOpenNotification(notification)
             }
     ) {
-        if (settings.enableNotificationBackdrop && notification.mode != IslandMode.Music) {
+        if (notification.mode != IslandMode.Music) {
             NotificationBackdrop(
                 notification = notification,
                 settings = settings,
@@ -1900,12 +1881,15 @@ private fun NotificationBackdrop(
     modifier: Modifier = Modifier
 ) {
     val artwork = notification.largeIcon ?: notification.icon
-    // Nothing theme: the blurred app-icon backdrop and accent glow are retired —
-    // notification cards sit on the flat black surface, so nothing is drawn here.
+    // Nothing theme: the blurred app-icon backdrop and accent glow are retired — the card paints
+    // its own flat surface from the SAME palette its ink tokens come from, so title / body /
+    // timestamp can never land as black ink on a black shell (the shell's pill colour does not
+    // follow the look on every surface state; this backdrop makes the ink/surface pairing hold).
     @Suppress("UNUSED_VARIABLE")
     val unusedArtwork = artwork
 
-    Box(modifier = modifier) { /* plain black: the card surface shows through */ }
+    val cardSurface = LocalIslandPalette.current.surface
+    Box(modifier = modifier.background(cardSurface))
 }
 
 /** What decides a card's height; when it changes, the height measured earlier no longer holds. */

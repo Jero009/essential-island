@@ -42,23 +42,6 @@ class NothingColorTokensTest {
         assertEquals(AccentRoles.DEFAULTS, AccentRoles.of(s))
     }
 
-    @Test
-    fun rampDarkensNeverLightens() {
-        val red = accentRamp(NothingSpec.SIGNAL_RED)
-        assertTrue("dim is darker than base", red.dim < red.base)
-        assertTrue("pressed is darker than base", red.pressed < red.base)
-        assertTrue("dim is the darkest step", red.dim < red.pressed)
-        val yellow = accentRamp(NothingSpec.DATA_YELLOW)
-        assertTrue(yellow.dim < yellow.base && yellow.pressed < yellow.base)
-        // Press darkens ~10–15 %, dim ~18–20 % (spec): the derived steps sit between the base and
-        // the spec ramp's own dim/pressed constants.
-        val redDim = darken(NothingSpec.SIGNAL_RED, DIM_FRACTION)
-        val redPressed = darken(NothingSpec.SIGNAL_RED, PRESSED_FRACTION)
-        assertTrue(redPressed in (redDim until red.base))
-        assertChannelClose(redPressed, NothingSpec.SIGNAL_RED_PRESSED, tolerance = 12)
-        assertChannelClose(redDim, NothingSpec.SIGNAL_RED_DIM, tolerance = 6)
-    }
-
     private fun assertChannelClose(got: Long, want: Long, tolerance: Int) {
         listOf(16, 8, 0).forEach { shift ->
             val g = ((got shr shift) and 0xFF).toInt()

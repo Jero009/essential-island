@@ -46,11 +46,11 @@ class SmartIslandSettingsTest {
     fun testDefaultSettings() {
         val settings = SmartIslandSettings.Default
         assertEquals(false, settings.enabled)
-        assertEquals(112f, settings.width)
+        assertEquals(114f, settings.width)
         assertEquals(34f, settings.height)
         assertEquals(0f, settings.xOffset)
-        assertEquals(12f, settings.yOffset)
-        assertEquals(22f, settings.cornerRadius)
+        assertEquals(10f, settings.yOffset)
+        assertEquals(20f, settings.cornerRadius)
         assertEquals(1f, settings.opacity)
         assertEquals(0xFF000000L, settings.pillColor)
         assertEquals(true, settings.showNotificationActions)
@@ -60,10 +60,6 @@ class SmartIslandSettingsTest {
         assertEquals(true, settings.keepSilentCopyInShade)
         assertEquals(true, settings.autoExpandOnNotification)
         assertEquals(true, settings.autoExpandOnLockScreen)
-        assertEquals(true, settings.enableShadow)
-        assertEquals(14f, settings.shadowElevation)
-        assertEquals(true, settings.enableMusicArtworkBackground)
-        assertEquals(true, settings.enableNotificationBackdrop)
         assertEquals(0xFFE5E5E5L, settings.bluetoothColor)
         assertEquals(0xFFE5E5E5L, settings.flashlightColor)
         assertEquals(0xFFE5E5E5L, settings.screenRecordingColor)
@@ -72,7 +68,6 @@ class SmartIslandSettingsTest {
         assertEquals(true, settings.enableAppShortcuts)
         assertEquals(true, settings.allowNetworkChecks)
         assertEquals(true, settings.showBluetoothBattery)
-        assertEquals(true, settings.enableBatteryMode)
         assertEquals(false, settings.enableNotificationCooldown)
         assertEquals(3, settings.notificationCooldownDurationMinutes)
         assertEquals(3, settings.notificationCooldownThreshold)
@@ -86,14 +81,11 @@ class SmartIslandSettingsTest {
         assertEquals(true, settings.enableSwipeActions)
         assertEquals("DismissCurrent", settings.swipeUpAction)
         assertEquals("DismissAll", settings.swipeHoldUpAction)
-        assertEquals("None", settings.swipeDownAction)
-        assertEquals("Expand", settings.swipeDownCollapsedAction)
         assertEquals("NextEvent", settings.swipeLeftAction)
         assertEquals("PreviousEvent", settings.swipeRightAction)
         assertEquals("NextPrevious", settings.swipeHorizontalCollapsedAction)
         assertEquals(true, settings.enablePillSwipeActions)
         assertEquals("DismissCurrent", settings.pillSwipeUpAction)
-        assertEquals("Expand", settings.pillSwipeDownAction)
         assertEquals("NextEvent", settings.pillSwipeLeftAction)
         assertEquals("PreviousEvent", settings.pillSwipeRightAction)
         assertEquals("TogglePill", settings.longPressAction)
@@ -160,30 +152,6 @@ class SmartIslandSettingsTest {
             notificationCooldownExcludedPackages = setOf("com.priority.chat", "com.work.email"),
             autoExpandOnNotification = false,
             autoExpandOnLockScreen = false,
-            enableShadow = true,
-            shadowElevation = 18f,
-            enableMusicArtworkBackground = false,
-            enableNotificationBackdrop = false,
-            deviceType = "CUSTOM",
-            allowNetworkChecks = false,
-            enableNotificationHistory = true,
-            notificationHistoryRetentionHours = 48,
-            developerModeEnabled = true,
-            recordLogs = true,
-            enableNotchMode = true,
-            enableSwipeActions = false,
-            swipeUpAction = "Collapse",
-            swipeHoldUpAction = "None",
-            swipeDownAction = "NotificationShade",
-            swipeDownCollapsedAction = "DismissAll",
-            swipeLeftAction = "PreviousEvent",
-            swipeRightAction = "NextEvent",
-            swipeHorizontalCollapsedAction = "None",
-            enablePillSwipeActions = false,
-            pillSwipeUpAction = "None",
-            pillSwipeDownAction = "NotificationShade",
-            pillSwipeLeftAction = "PreviousTrack",
-            pillSwipeRightAction = "NextTrack",
             circlePosition = SmartIslandSettings.CIRCLE_POSITION_LEFT
         )
 
@@ -231,14 +199,11 @@ class SmartIslandSettingsTest {
                     "enableSwipeActions": false,
                     "swipeUpAction": "None",
                     "swipeHoldUpAction": "Collapse",
-                    "swipeDownAction": "None",
-                    "swipeDownCollapsedAction": "NotificationShade",
                     "swipeLeftAction": "NextEvent",
                     "swipeRightAction": "PreviousEvent",
                     "swipeHorizontalCollapsedAction": "None",
                     "enablePillSwipeActions": false,
                     "pillSwipeUpAction": "None",
-                    "pillSwipeDownAction": "FloatingWindow",
                     "pillSwipeLeftAction": "PlayPause",
                     "pillSwipeRightAction": "NextTrack"
                 }
@@ -249,14 +214,11 @@ class SmartIslandSettingsTest {
         assertEquals(false, settings.enableSwipeActions)
         assertEquals("None", settings.swipeUpAction)
         assertEquals("Collapse", settings.swipeHoldUpAction)
-        assertEquals("None", settings.swipeDownAction)
-        assertEquals("NotificationShade", settings.swipeDownCollapsedAction)
         assertEquals("NextEvent", settings.swipeLeftAction)
         assertEquals("PreviousEvent", settings.swipeRightAction)
         assertEquals("None", settings.swipeHorizontalCollapsedAction)
         assertEquals(false, settings.enablePillSwipeActions)
         assertEquals("None", settings.pillSwipeUpAction)
-        assertEquals("FloatingWindow", settings.pillSwipeDownAction)
         assertEquals("PlayPause", settings.pillSwipeLeftAction)
         assertEquals("NextTrack", settings.pillSwipeRightAction)
     }
@@ -300,9 +262,6 @@ class SmartIslandSettingsTest {
                     "yOffset": -100.0,
                     "cornerRadius": 500.0,
                     "opacity": 10.0,
-                    "shadowElevation": 100.0,
-                    "autoHideTimeoutSeconds": 999,
-                    "lockScreenPrivacy": "INVALID_VALUE",
                     "pillColor": 0
                 }
             }
@@ -315,8 +274,7 @@ class SmartIslandSettingsTest {
         assertEquals(SmartIslandSettings.MIN_Y_OFFSET, settings.yOffset)
         assertEquals(SmartIslandSettings.MAX_CORNER_RADIUS, settings.cornerRadius)
         assertEquals(SmartIslandSettings.MAX_OPACITY, settings.opacity)
-        assertEquals(SmartIslandSettings.MAX_SHADOW_ELEVATION, settings.shadowElevation)
-        assertEquals(120, settings.autoHideTimeoutSeconds)
+        assertEquals(SmartIslandSettings.Default.autoHideTimeoutSeconds, settings.autoHideTimeoutSeconds)
         assertEquals("AppIconOnly", settings.lockScreenPrivacy)
         assertEquals(SmartIslandSettings.Default.pillColor, settings.pillColor)
     }
@@ -394,8 +352,8 @@ class SmartIslandSettingsTest {
     @Test
     fun animationSpeedDndAndAppRulesDefaultToToday() {
         val d = SmartIslandSettings.Default
-        assertEquals("relaxed", d.animSpeedPortrait)
-        assertEquals("relaxed", d.animSpeedLandscape)
+        assertEquals("snappy", d.animSpeedPortrait)
+        assertEquals("snappy", d.animSpeedLandscape)
         assertEquals(false, d.showDuringDnd)
         assertEquals(emptySet<String>(), d.noExpandPackages)
         assertEquals(emptySet<String>(), d.noAutoExpandPackages)
@@ -489,8 +447,8 @@ class SmartIslandSettingsTest {
     fun badAnimationSpeedFallsBackAndOldBackupsKeepDefaults() {
         val bad = """{"settings": {"animSpeedPortrait": "warp", "animSpeedLandscape": ""}}"""
         val parsed = SmartIslandSettings.fromJson(bad)
-        assertEquals("relaxed", parsed.animSpeedPortrait)
-        assertEquals("relaxed", parsed.animSpeedLandscape)
+        assertEquals("snappy", parsed.animSpeedPortrait)
+        assertEquals("snappy", parsed.animSpeedLandscape)
         val old = SmartIslandSettings.fromJson("""{"settings": {"width": 100}}""")
         assertEquals(false, old.showDuringDnd)
         assertEquals(emptySet<String>(), old.noExpandPackages)
@@ -513,28 +471,25 @@ class SmartIslandSettingsTest {
         assertEquals("1.0", SmartIslandSettings.parseBackupMetadata(json)?.appVersion)
     }
 
-    // The media card's own blur and opacity.
+    // The media card's own blur and opacity: an old backup's shared-blur keys no longer seed media values,
+    // which start from their own defaults.
     @Test
-    fun oldBackupStartsMediaFromTheSharedBlurAndOpacity() {
-        val json = """{"opacity": 0.7, "expandedBlurEnabled": true, "expandedBlurRadius": 30.0}"""
-        val settings = SmartIslandSettings.fromJson(json)
+    fun oldBackupMediaValuesStartFromTheirOwnDefaults() {
+        val settings = SmartIslandSettings.fromJson("""{"opacity": 0.7}""")
         assertEquals(0.7f, settings.mediaOpacity, 0.001f)
-        assertEquals(true, settings.mediaBlurEnabled)
-        assertEquals(30f, settings.mediaBlurRadius, 0.001f)
+        assertEquals(SmartIslandSettings.Default.mediaBlurEnabled, settings.mediaBlurEnabled)
+        assertEquals(SmartIslandSettings.Default.mediaBlurRadius, settings.mediaBlurRadius, 0.001f)
     }
 
     @Test
     fun mediaValuesRoundTripAndStaySeparateFromTheShared() {
         val original = SmartIslandSettings.Default.copy(
-            opacity = 0.9f, mediaOpacity = 0.5f,
-            expandedBlurEnabled = false, mediaBlurEnabled = true,
-            expandedBlurRadius = 10f, mediaBlurRadius = 40f
+            opacity = 0.9f, mediaOpacity = 0.5f, mediaBlurEnabled = true, mediaBlurRadius = 40f
         )
         val restored = SmartIslandSettings.fromJson(original.toJson(appVersion = "1"))
         assertEquals(0.5f, restored.mediaOpacity, 0.001f)
         assertEquals(0.9f, restored.opacity, 0.001f)
         assertEquals(true, restored.mediaBlurEnabled)
-        assertEquals(false, restored.expandedBlurEnabled)
         assertEquals(40f, restored.mediaBlurRadius, 0.001f)
     }
 
@@ -547,9 +502,8 @@ class SmartIslandSettingsTest {
 
     @Test
     fun forMediaSwapsInTheMediaValuesOnlyForMusicCards() {
-        val s = SmartIslandSettings.Default.copy(opacity = 1f, mediaOpacity = 0.6f, expandedBlurEnabled = false, mediaBlurEnabled = true)
+        val s = SmartIslandSettings.Default.copy(opacity = 1f, mediaOpacity = 0.6f)
         assertEquals(0.6f, s.forMedia().opacity, 0.001f)
-        assertEquals(true, s.forMedia().expandedBlurEnabled)
         assertEquals(1f, s.forCard(false).opacity, 0.001f)
         assertEquals(0.6f, s.forCard(true).opacity, 0.001f)
     }

@@ -7,21 +7,6 @@
 
 package com.jero009.essentialisland.ui
 
-/**
- * Landscape expanded card top: the portrait-style [baseDp] plus one pill height and one gap, so the collapsed pill
- * beside the card never overlaps it.
- */
-internal fun landscapeExpandedTopOffsetDp(
-    baseDp: Float,
-    pillHeightDp: Float,
-    gapDp: Float,
-    screenHeightDp: Float,
-    expandedHeightDp: Float
-): Float {
-    val wanted = baseDp + pillHeightDp + gapDp
-    val lowest = (screenHeightDp - expandedHeightDp - gapDp).coerceAtLeast(baseDp)
-    return wanted.coerceAtMost(lowest)
-}
 
 /**
  * Gap (dp) between the screen's top edge and the app shortcuts window in landscape, whatever the collapsed cutout was

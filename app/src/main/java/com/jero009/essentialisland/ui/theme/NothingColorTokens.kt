@@ -92,17 +92,7 @@ fun darken(argb: Long, fraction: Float): Long {
     return (a.toLong() shl 24) or (r.toLong() shl 16) or (g.toLong() shl 8) or b.toLong()
 }
 
-/** The dim/pressed ramp of one accent: base, dimmed, pressed (press = the darkest of the two). */
-data class AccentRamp(val base: Long, val dim: Long, val pressed: Long)
-
-fun accentRamp(base: Long): AccentRamp = AccentRamp(
-    base = base,
-    dim = darken(base, DIM_FRACTION),
-    pressed = darken(base, PRESSED_FRACTION)
-)
-
-/**
- * The five role values, parsed from the settings' hex strings. Spec values are the defaults, so an
+/** The five role values, parsed from the settings' hex strings. Spec values are the defaults, so an
  * unparsable stored value can never lose a role (parse falls back to the spec default).
  */
 data class AccentRoles(

@@ -169,10 +169,6 @@ private fun OutwardWaves(color: Color, boxSize: Dp, modifier: Modifier = Modifie
     }
 }
 
-/**
- * Ring + state icon as one unit. [disc] adds the tinted circle behind the icon (expanded card); the collapsed pill
- * goes without. [pulse] is read in graphicsLayer blocks only.
- */
 @Composable
 fun BatteryBadge(
     visual: BatteryVisual,

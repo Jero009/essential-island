@@ -44,9 +44,6 @@ import com.jero009.essentialisland.util.deadZoneCue
 import com.jero009.essentialisland.util.stepFollowsFinger
 import com.jero009.essentialisland.model.CardDepth
 import com.jero009.essentialisland.model.pillCenterTapHit
-import com.jero009.essentialisland.model.WidgetTapAction
-import com.jero009.essentialisland.model.idleWidgetTapAction
-import com.jero009.essentialisland.model.pillTapZone
 import com.jero009.essentialisland.model.portraitCenterTapIsIdleControl
 import com.jero009.essentialisland.util.CARD_ENTER_WAIT_EVENT_MS
 import com.jero009.essentialisland.util.CARD_ENTER_WAIT_MS
@@ -107,8 +104,6 @@ internal fun Modifier.islandMainGestures(
                 val pillThresholdPx = sensitivity.scaled(PILL_SWIPE_THRESHOLD_DP) * displayMetrics.density
                 // The collapsed pill never locks: its own lock is never started, and the expanded island's lock does not reach it.
                 val pillArming = SwipeArming(sensitivity, pillThresholdPx).also { it.lockWhen = { false } }
-                // Idle widgets on the pill with no card: a sideways swipe steps through them, whether or not the pill swipe actions are on.
-                val idleWidgetSwipe: () -> Boolean = { cb.currentNotifications.isEmpty() && ui.idleWidgetCycle != null }
                 val expandedArming = SwipeArming(
                     sensitivity, sensitivity.scaled(SWIPE_THRESHOLD_DP) * displayMetrics.density, disarmFraction = 1f,
                     lock = ui.swipeLock,
@@ -361,7 +356,7 @@ internal fun Modifier.islandMainGestures(
                             }
                         } else {
                             if (!pillGestureTriggered) {
-                                val isPillSwipeEnabled = cb.currentSettings.enablePillSwipeActions || idleWidgetSwipe()
+                                val isPillSwipeEnabled = cb.currentSettings.enablePillSwipeActions
                                 val fireDirection = if (isPillSwipeEnabled) pillArming.direction else null
 
                                 if (fireDirection != null) {
@@ -372,29 +367,9 @@ internal fun Modifier.islandMainGestures(
                                     // and not a tap either (the dead zone: a drag under the swipe threshold does not expand the pill).
                                 } else {
                                     if (!isHoldRegistered) {
-                                        // What a tap does on an idle widget pill (glyph slot, value slot, middle
-                                        // band), see model/WidgetIsland.kt.
-                                        val widgetTap = if (cb.currentNotifications.isEmpty()) {
-                                            idleWidgetTapAction(
-                                                widgetOnPill = ui.idleWidgetCycle != null && ui.idleFrameNow != null,
-                                                compact = ui.idleFrameNow?.compact == true,
-                                                zone = pillTapZone(down.position.x, size.width.toFloat(), settings.width * displayMetrics.density),
-                                                hasStoredCards = cb.currentHasIdleStoredCards
-                                            )
-                                        } else {
-                                            WidgetTapAction.None
-                                        }
                                         if (settings.autoHidePill && ui.isAutoHidden) {
                                             ui.isAutoHidden = false
                                             ui.touch()
-                                        } else if (widgetTap == WidgetTapAction.GlyphTap && ui.onWidgetGlyphTap != null) {
-                                            // Idle widget pill, glyph slot: opens the semi-expanded widget island, or
-                                            // closes it when it is open.
-                                            ui.onWidgetGlyphTap?.invoke()
-                                        } else if (widgetTap == WidgetTapAction.ValueTap && ui.onWidgetValueTap != null) {
-                                            // Idle widget pill, value slot: same as the glyph slot, with its own
-                                            // hook. The middle band shows the stored cards (next branch).
-                                            ui.onWidgetValueTap?.invoke()
                                         } else if (cb.currentNotifications.isEmpty() && cb.currentHasIdleStoredCards) {
                                             cb.currentOnRevealIdleCards()
                                         } else if (portraitCenterTapIsIdleControl(isLandscape, settings.enableNotchMode, cb.currentNotifications.isNotEmpty()) &&
@@ -511,7 +486,7 @@ internal fun Modifier.islandMainGestures(
                             // Actions still fire on lift.
                             val pillFrozen = SwipeFeel.collapsedPillFrozen(
                                 hasCards = cb.currentNotifications.isNotEmpty(),
-                                widgetOnPill = ui.idleWidgetCycle != null && ui.idleFrameNow != null
+                                widgetOnPill = false
                             )
                             val pullAllowed = if (wasExpandedAtStart) {
                                 cb.currentSettings.enableSwipeActions && !pickerOpenAtStart &&
@@ -621,7 +596,7 @@ internal fun Modifier.islandMainGestures(
                                 if (abs(dragAccumulatorX) >= pillThresholdPx || abs(dragAccumulatorY) >= pillThresholdPx) {
                                     crossedOnce = true
                                 }
-                                if (!pillGestureTriggered && (cb.currentSettings.enablePillSwipeActions || idleWidgetSwipe())) {
+                                if (!pillGestureTriggered && cb.currentSettings.enablePillSwipeActions) {
                                     if (pillArming.update(dragAccumulatorX, dragAccumulatorY, android.os.SystemClock.uptimeMillis())) {
                                         holdJob.cancel()
                                         IslandHaptics.play(context, HapticStrength.fromId(cb.currentSettings.hapticStrength), HapticKind.Merge)
@@ -638,7 +613,7 @@ internal fun Modifier.islandMainGestures(
                                 cb.currentSettings.enableSwipeActions &&
                                     expandedSwipeFires(expandedArming.direction, stepsActive, cb)
                             } else {
-                                !pillGestureTriggered && (cb.currentSettings.enablePillSwipeActions || idleWidgetSwipe()) && pillArming.direction != null
+                                !pillGestureTriggered && cb.currentSettings.enablePillSwipeActions && pillArming.direction != null
                             }
                             // The dead-zone cue shrinks the island: also movement the pill must not do.
                             showDeadZone(!pillFrozen && !pillGestureTriggered && deadZoneCue(tapGuard.exceeded, liftFires, stepFollowsFinger(stepMode)))
@@ -765,22 +740,6 @@ private fun commitPillSwipe(
         PillSwipeDirection.Down -> com.jero009.essentialisland.model.FIXED_PILL_SWIPE_DOWN_ACTION
     }
     val sideways = direction == PillSwipeDirection.Left || direction == PillSwipeDirection.Right
-    // Idle widgets on the pill with no card: left = the next widget, right = the previous one.
-    if (sideways && cb.currentNotifications.isEmpty() && ui.idleWidgetCycle != null) {
-        val changed = ui.idleWidgetCycle?.invoke(direction == PillSwipeDirection.Left) == true
-        if (changed) ui.pendingEnterSign = if (dragX < 0f) 1 else -1
-        scope.launch {
-            if (changed) kotlinx.coroutines.delay(CARD_ENTER_WAIT_MS)
-            if (!changed || ui.pendingEnterSign != 0) {
-                ui.pendingEnterSign = 0
-                val start = ui.pillContentDragX
-                androidx.compose.animation.core.Animatable(start).animateTo(
-                    0f, swipeEaseBackSpring()
-                ) { ui.pillContentDragX = value }
-            }
-        }
-        return
-    }
     // Up and down (and a sideways swipe on a pill that has cards) keep the pill swipe actions, which are off when
     // only the widgets asked for the swipe.
     if (!settings.enablePillSwipeActions) return

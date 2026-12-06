@@ -810,10 +810,10 @@ private fun saveActionForGesture(
             ConfigurableGesture.PillSwipeLeft -> repository?.setPillSwipeLeftAction(action.id)
             ConfigurableGesture.PillSwipeRight -> repository?.setPillSwipeRightAction(action.id)
             ConfigurableGesture.PillSwipeUp -> repository?.setPillSwipeUpAction(action.id)
-            ConfigurableGesture.PillSwipeDown -> repository?.setPillSwipeDownAction(action.id)
+            // Pill/expanded swipe-down are FIXED gestures (never user-configurable): nothing to save.
+            ConfigurableGesture.PillSwipeDown, ConfigurableGesture.ExpandedSwipeDown -> Unit
             ConfigurableGesture.ExpandedSwipeUp -> repository?.setSwipeUpAction(action.id)
             ConfigurableGesture.ExpandedSwipeHoldUp -> repository?.setSwipeHoldUpAction(action.id)
-            ConfigurableGesture.ExpandedSwipeDown -> repository?.setSwipeDownAction(action.id)
             ConfigurableGesture.ExpandedSwipeLeft -> repository?.setSwipeLeftAction(action.id)
             ConfigurableGesture.ExpandedSwipeRight -> repository?.setSwipeRightAction(action.id)
             ConfigurableGesture.PillLongPress -> repository?.setLongPressAction(action.id)

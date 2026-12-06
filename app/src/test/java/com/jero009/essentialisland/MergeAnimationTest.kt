@@ -22,7 +22,6 @@ import com.jero009.essentialisland.ui.mergeNeckHeightFactor
 import com.jero009.essentialisland.ui.mergePillScaleX
 import com.jero009.essentialisland.ui.mergePillScaleY
 import com.jero009.essentialisland.ui.mergePush
-import com.jero009.essentialisland.ui.mergeEdgeDistanceDp
 import com.jero009.essentialisland.ui.mergeContactFraction
 import com.jero009.essentialisland.ui.mergeStretch
 import com.jero009.essentialisland.ui.mergeSwell
@@ -89,19 +88,6 @@ class MergeAnimationTest {
     fun bubbleStaysSolidUntilItIsInsideThePill() {
         assertEquals(1f, mergeBubbleAlpha(0.85f), 0.001f)
         assertEquals(0f, mergeBubbleAlpha(1f), 0.001f)
-    }
-
-    @Test
-    fun edgeDistanceIsHalfABubbleAtContact() {
-        val travel = mergeTravelDp(dist, pill, bubble)
-        val c = mergeContactFraction(dist, pill, bubble)
-        assertEquals(bubble / 2f, mergeEdgeDistanceDp(dist, pill, travel, c), 0.001f)
-        assertTrue(mergeEdgeDistanceDp(dist, pill, travel, 1f) < 0f)
-        assertEquals(
-            mergeEdgeDistanceDp(dist, pill, travel, 0.5f),
-            mergeEdgeDistanceDp(-dist, pill, travel, 0.5f),
-            0.001f
-        )
     }
 
     @Test

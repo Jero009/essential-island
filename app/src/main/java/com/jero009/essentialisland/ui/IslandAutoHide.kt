@@ -29,9 +29,8 @@ internal fun AutoHideEffects(
         ui.touch()
     }
 
-    LaunchedEffect(expanded, settings.autoHidePill, settings.autoHideTimeoutSeconds, ui.userInteractionTimestamp, ui.widgetIslandOpen) {
-        // An open widget island has its own close timer: the pill underneath stays until the island is gone.
-        if (expanded || ui.widgetIslandOpen || !settings.autoHidePill) {
+    LaunchedEffect(expanded, settings.autoHidePill, settings.autoHideTimeoutSeconds, ui.userInteractionTimestamp) {
+        if (expanded || !settings.autoHidePill) {
             ui.isAutoHidden = false
             return@LaunchedEffect
         }

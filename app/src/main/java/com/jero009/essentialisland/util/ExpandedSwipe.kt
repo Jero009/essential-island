@@ -45,12 +45,6 @@ fun swipeIsNoOp(action: SwipeAction, cards: List<IslandNotification>, index: Int
     (action == SwipeAction.NextSibling || action == SwipeAction.PreviousSibling) &&
         predictCardChange(action, cards, index) == SwipeCardOutcome.Stays
 
-/** Follow factor of a card that will stay (a rubber band): a fraction of the normal follow, never more than [RUBBER_BAND_MAX_DP]. */
-fun expandedCardRubberBand(drag: Float, density: Float): Float =
-    (drag * RUBBER_BAND_FOLLOW).coerceIn(-RUBBER_BAND_MAX_DP * density, RUBBER_BAND_MAX_DP * density)
-
-const val RUBBER_BAND_FOLLOW = 0.2f
-const val RUBBER_BAND_MAX_DP = 8f
 /** How long a swipe waits for a card to arrive: next / previous event may import from the shade first. */
 const val CARD_ENTER_WAIT_MS = 300L
 const val CARD_ENTER_WAIT_EVENT_MS = 600L
