@@ -168,8 +168,6 @@ data class SmartIslandSettings(
     val fingerprintAnimationEnabled: Boolean = true,
     /** App theme: "system" (follow the phone), "light" or "dark". */
     val themeMode: String = "dark",
-    /** App theme: the liquid glass look (translucent glass panels over a soft colour backdrop). Off gives the flat Material 3 look. */
-    val liquidGlassTheme: Boolean = false,
     /** App theme: take the colours from the phone's wallpaper (Material You, Android 12+). Off uses [accentColor]. */
     val materialYou: Boolean = false,
     /** App theme: the accent colour (ARGB) the whole palette is built from when Material You is off. */
@@ -590,7 +588,6 @@ data class SmartIslandSettings(
         settingsObj.put("appFaceIdStyle", appFaceIdStyle)
         settingsObj.put("fingerprintAnimationEnabled", fingerprintAnimationEnabled)
         settingsObj.put("themeMode", themeMode)
-        settingsObj.put("liquidGlassTheme", liquidGlassTheme)
         settingsObj.put("materialYou", materialYou)
         settingsObj.put("accentColor", accentColor)
         settingsObj.put("expandedTheme", expandedTheme)
@@ -1086,7 +1083,6 @@ data class SmartIslandSettings(
                 appFaceIdStyle = obj.optString("appFaceIdStyle", defaults.appFaceIdStyle).takeIf { it in setOf("square", "cutout", "square_tick") } ?: defaults.appFaceIdStyle,
                 fingerprintAnimationEnabled = obj.optBoolean("fingerprintAnimationEnabled", defaults.fingerprintAnimationEnabled),
                 themeMode = obj.optString("themeMode", defaults.themeMode).takeIf { it in setOf("system", "light", "dark") } ?: defaults.themeMode,
-                liquidGlassTheme = false, // Nothing theme: the liquid-glass look is retired — one flat dark theme.
                 materialYou = obj.optBoolean("materialYou", defaults.materialYou),
                 accentColor = safeColor("accentColor", defaults.accentColor),
                 expandedTheme = obj.optString("expandedTheme", defaults.expandedTheme).takeIf { it in VALID_EXPANDED_THEMES } ?: defaults.expandedTheme,

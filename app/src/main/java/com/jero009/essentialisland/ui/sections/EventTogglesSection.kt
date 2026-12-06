@@ -319,12 +319,6 @@ private fun EventTile(
                     if (checked) accent.copy(alpha = 0.14f)
                     else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                 )
-                .border(
-                    width = 1.dp,
-                    color = if (checked) accent.copy(alpha = 0.55f)
-                    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                    shape = shape
-                )
                 .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
                 .padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

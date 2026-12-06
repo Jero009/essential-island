@@ -191,6 +191,9 @@ class IslandPaletteReadabilityTest {
             assertReadable("$look onSurfaceVariant/surface", s.onSurfaceVariant, s.surface)
             assertReadable("$look onSurfaceVariant/surfaceContainer", s.onSurfaceVariant, s.surfaceContainer)
             assertReadable("$look onSurfaceVariant/surfaceContainerHigh", s.onSurfaceVariant, s.surfaceContainerHigh)
+            // Filled text-field insets (the settings text fields compose on surfaceContainerHighest).
+            assertReadable("$look onSurface/surfaceContainerHighest", s.onSurface, s.surfaceContainerHighest)
+            assertReadable("$look onSurfaceVariant/surfaceContainerHighest", s.onSurfaceVariant, s.surfaceContainerHighest)
             assertReadable("$look onPrimaryContainer/primaryContainer", s.onPrimaryContainer, s.primaryContainer)
             assertReadable("$look onSecondaryContainer/secondaryContainer", s.onSecondaryContainer, s.secondaryContainer)
             assertReadable("$look onTertiaryContainer/tertiaryContainer", s.onTertiaryContainer, s.tertiaryContainer)

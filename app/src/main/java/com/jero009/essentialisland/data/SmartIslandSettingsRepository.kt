@@ -134,7 +134,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val AppFaceIdStyle = stringPreferencesKey("app_face_id_style")
         val FingerprintAnimationEnabled = booleanPreferencesKey("fingerprint_animation_enabled")
         val ThemeMode = stringPreferencesKey("theme_mode")
-        val LiquidGlassTheme = booleanPreferencesKey("liquid_glass_theme")
         val MaterialYou = booleanPreferencesKey("material_you")
         val AccentColor = longPreferencesKey("accent_color")
         val ExpandedTheme = stringPreferencesKey("expanded_theme")
@@ -443,7 +442,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     ?.toSet()
                     ?: defaults.disabledSoundPackages,
                 disabledEvents = prefs[Keys.DisabledEvents]
-                    ?.filter { it.isNotBlank() && it.length <= 64 }
+                    ?.filter { it.isNotBlank() && it.length <= MAX_EVENT_ID_LENGTH }
                     ?.toSet()
                     ?: defaults.disabledEvents,
                 hideWhenIdle = prefs[Keys.HideWhenIdle] ?: defaults.hideWhenIdle,
@@ -499,7 +498,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 appFaceIdStyle = prefs[Keys.AppFaceIdStyle]?.takeIf { it in setOf("square", "cutout", "square_tick") } ?: defaults.appFaceIdStyle,
                 fingerprintAnimationEnabled = prefs[Keys.FingerprintAnimationEnabled] ?: defaults.fingerprintAnimationEnabled,
                 themeMode = prefs[Keys.ThemeMode] ?: defaults.themeMode,
-                liquidGlassTheme = prefs[Keys.LiquidGlassTheme] ?: defaults.liquidGlassTheme,
                 materialYou = prefs[Keys.MaterialYou] ?: defaults.materialYou,
                 accentColor = validColor(prefs[Keys.AccentColor], defaults.accentColor),
                 expandedTheme = prefs[Keys.ExpandedTheme]?.takeIf { it in SmartIslandSettings.VALID_EXPANDED_THEMES } ?: defaults.expandedTheme,
@@ -541,7 +539,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 landscapeCircleXAdjust = validDimension(prefs[Keys.LandscapeCircleXAdjust], defaults.landscapeCircleXAdjust, -SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET),
                 landscapeCircleYAdjust = validDimension(prefs[Keys.LandscapeCircleYAdjust], defaults.landscapeCircleYAdjust, -SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET),
                 disabledEventsLandscape = prefs[Keys.DisabledEventsLandscape]
-                    ?.filter { it.isNotBlank() && it.length <= 64 }
+                    ?.filter { it.isNotBlank() && it.length <= MAX_EVENT_ID_LENGTH }
                     ?.toSet()
                     ?: defaults.disabledEventsLandscape,
                 idleTimeoutMs = (prefs[Keys.IdleTimeoutMs] ?: defaults.idleTimeoutMs)
@@ -1342,7 +1340,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         it[Keys.EnableNotificationHistory] = value
     }
     suspend fun setNotificationHistoryRetentionHours(value: Int) = editSafely {
-        it[Keys.NotificationHistoryRetentionHours] = value
+        it[Keys.NotificationHistoryRetentionHours] = value.coerceIn(1, 720)
     }
     suspend fun setShowBluetoothBattery(value: Boolean) = editSafely {
         it[Keys.ShowBluetoothBattery] = value
@@ -1362,7 +1360,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
     suspend fun setThemeMode(value: String) = editSafely {
         it[Keys.ThemeMode] = value
     }
-    suspend fun setLiquidGlassTheme(value: Boolean) = editSafely { it[Keys.LiquidGlassTheme] = value }
     suspend fun setMaterialYou(value: Boolean) = editSafely { it[Keys.MaterialYou] = value }
     suspend fun setAccentColor(value: Long) = editSafely {
         it[Keys.AccentColor] = validColor(value, SmartIslandSettings.Default.accentColor)
@@ -1598,7 +1595,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.DisabledSoundPackages] = settings.disabledSoundPackages
         prefs[Keys.DisabledEvents] = settings.disabledEvents
             .asSequence()
-            .filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }
+            .filter { it.isNotBlank() && it.length <= MAX_EVENT_ID_LENGTH }
             .toSet()
         prefs[Keys.HideWhenIdle] = settings.hideWhenIdle
         prefs[Keys.AutoHidePill] = settings.autoHidePill
@@ -1652,7 +1649,6 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.AppFaceIdStyle] = settings.appFaceIdStyle
         prefs[Keys.FingerprintAnimationEnabled] = settings.fingerprintAnimationEnabled
         prefs[Keys.ThemeMode] = settings.themeMode
-        prefs[Keys.LiquidGlassTheme] = settings.liquidGlassTheme
         prefs[Keys.MaterialYou] = settings.materialYou
         prefs[Keys.AccentColor] = validColor(settings.accentColor, SmartIslandSettings.Default.accentColor)
         prefs[Keys.ExpandedTheme] = if (settings.expandedTheme in SmartIslandSettings.VALID_EXPANDED_THEMES) settings.expandedTheme else SmartIslandSettings.Default.expandedTheme
@@ -1684,25 +1680,25 @@ class SmartIslandSettingsRepository(private val context: Context) {
         }
         prefs[Keys.LandscapeShape] = settings.landscapeShape.takeIf { it in VALID_LANDSCAPE_SHAPES }
             ?: SmartIslandSettings.Default.landscapeShape
-        prefs[Keys.LandscapeWidth] = settings.landscapeWidth
-        prefs[Keys.LandscapeHeight] = settings.landscapeHeight
-        prefs[Keys.LandscapeXOffset] = settings.landscapeXOffset
-        prefs[Keys.LandscapeYOffset] = settings.landscapeYOffset
-        prefs[Keys.LandscapeCornerRadius] = settings.landscapeCornerRadius
-        prefs[Keys.LandscapeOpacity] = settings.landscapeOpacity
-        prefs[Keys.LandscapeCircleSize] = settings.landscapeCircleSize
-        prefs[Keys.LandscapeCircleOpacity] = settings.landscapeCircleOpacity
-        prefs[Keys.LandscapeCircleEdgeInset] = settings.landscapeCircleEdgeInset
-        prefs[Keys.LandscapeCircleYOffset] = settings.landscapeCircleYOffset
-        prefs[Keys.LandscapeCircleXAdjust] = settings.landscapeCircleXAdjust
-        prefs[Keys.LandscapeCircleYAdjust] = settings.landscapeCircleYAdjust
+        prefs[Keys.LandscapeWidth] = validDimension(settings.landscapeWidth, SmartIslandSettings.Default.landscapeWidth, SmartIslandSettings.MIN_WIDTH, SmartIslandSettings.MAX_WIDTH)
+        prefs[Keys.LandscapeHeight] = validDimension(settings.landscapeHeight, SmartIslandSettings.Default.landscapeHeight, SmartIslandSettings.MIN_HEIGHT, SmartIslandSettings.MAX_HEIGHT)
+        prefs[Keys.LandscapeXOffset] = validDimension(settings.landscapeXOffset, SmartIslandSettings.Default.landscapeXOffset, -SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET)
+        prefs[Keys.LandscapeYOffset] = validDimension(settings.landscapeYOffset, SmartIslandSettings.Default.landscapeYOffset, SmartIslandSettings.MIN_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET)
+        prefs[Keys.LandscapeCornerRadius] = validDimension(settings.landscapeCornerRadius, SmartIslandSettings.Default.landscapeCornerRadius, SmartIslandSettings.MIN_CORNER_RADIUS, SmartIslandSettings.MAX_CORNER_RADIUS)
+        prefs[Keys.LandscapeOpacity] = validDimension(settings.landscapeOpacity, SmartIslandSettings.Default.landscapeOpacity, SmartIslandSettings.MIN_OPACITY, SmartIslandSettings.MAX_OPACITY)
+        prefs[Keys.LandscapeCircleSize] = validDimension(settings.landscapeCircleSize, SmartIslandSettings.Default.landscapeCircleSize, SmartIslandSettings.MIN_CIRCLE_SIZE, SmartIslandSettings.MAX_CIRCLE_SIZE)
+        prefs[Keys.LandscapeCircleOpacity] = validDimension(settings.landscapeCircleOpacity, SmartIslandSettings.Default.landscapeCircleOpacity, SmartIslandSettings.MIN_CIRCLE_OPACITY, SmartIslandSettings.MAX_OPACITY)
+        prefs[Keys.LandscapeCircleEdgeInset] = validDimension(settings.landscapeCircleEdgeInset, SmartIslandSettings.Default.landscapeCircleEdgeInset, SmartIslandSettings.MIN_CIRCLE_EDGE_INSET, SmartIslandSettings.MAX_CIRCLE_EDGE_INSET)
+        prefs[Keys.LandscapeCircleYOffset] = validDimension(settings.landscapeCircleYOffset, SmartIslandSettings.Default.landscapeCircleYOffset, SmartIslandSettings.MIN_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET)
+        prefs[Keys.LandscapeCircleXAdjust] = validDimension(settings.landscapeCircleXAdjust, SmartIslandSettings.Default.landscapeCircleXAdjust, -SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_X_OFFSET)
+        prefs[Keys.LandscapeCircleYAdjust] = validDimension(settings.landscapeCircleYAdjust, SmartIslandSettings.Default.landscapeCircleYAdjust, -SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET, SmartIslandSettings.MAX_LANDSCAPE_Y_OFFSET)
         prefs[Keys.LandscapeCirclePosition] = settings.landscapeCirclePosition.takeIf { it in VALID_LANDSCAPE_POSITIONS }
             ?: SmartIslandSettings.Default.landscapeCirclePosition
         prefs[Keys.LandscapePillPosition] = settings.landscapePillPosition.takeIf { it in VALID_LANDSCAPE_POSITIONS }
             ?: SmartIslandSettings.Default.landscapePillPosition
         prefs[Keys.DisabledEventsLandscape] = settings.disabledEventsLandscape
             .asSequence()
-            .filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }
+            .filter { it.isNotBlank() && it.length <= MAX_EVENT_ID_LENGTH }
             .toSet()
         prefs[Keys.IdleTimeoutMs] = settings.idleTimeoutMs
             .coerceIn(SmartIslandSettings.MIN_IDLE_TIMEOUT_MS, SmartIslandSettings.MAX_IDLE_TIMEOUT_MS)
@@ -1871,6 +1867,9 @@ class SmartIslandSettingsRepository(private val context: Context) {
         const val TAG = "SmartIslandSettings"
         const val MAX_SHORTCUTS = 8
         const val MAX_PACKAGE_NAME_LENGTH = 255
+
+        /** Event ids share one cap everywhere: restore filters, DataStore reads, parse. */
+        const val MAX_EVENT_ID_LENGTH = 64
         val VALID_LOCK_SCREEN_PRIVACY_VALUES = setOf("AppIconOnly", "FullContent")
         val VALID_CIRCLE_POSITIONS = setOf(
             SmartIslandSettings.CIRCLE_POSITION_RIGHT,

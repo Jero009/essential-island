@@ -7,7 +7,6 @@
 
 package com.jero009.essentialisland.ui.sections
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -254,7 +253,6 @@ fun GesturesSection(
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -264,7 +262,6 @@ fun GesturesSection(
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -275,7 +272,6 @@ fun GesturesSection(
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
@@ -286,7 +282,6 @@ fun GesturesSection(
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth(),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
@@ -351,7 +346,6 @@ fun GesturesSection(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.25f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -450,15 +444,7 @@ fun GesturesSection(
                                 MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
                             } else {
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                            },
-                            border = BorderStroke(
-                                1.dp,
-                                if (isActionDisabled) {
-                                    MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
-                                } else {
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                                }
-                            )
+                            }
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -500,7 +486,6 @@ fun GesturesSection(
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth(),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
@@ -565,7 +550,6 @@ fun GesturesSection(
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.25f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -665,15 +649,7 @@ fun GesturesSection(
                                 MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
                             } else {
                                 MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
-                            },
-                            border = BorderStroke(
-                                1.dp,
-                                if (isActionDisabled) {
-                                    MaterialTheme.colorScheme.error.copy(alpha = 0.3f)
-                                } else {
-                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)
-                                }
-                            )
+                            }
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -919,7 +895,6 @@ private fun LongPressCard(
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
         modifier = Modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {

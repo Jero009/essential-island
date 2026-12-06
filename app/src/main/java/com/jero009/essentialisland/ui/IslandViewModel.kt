@@ -794,7 +794,7 @@ class IslandViewModel(
                             TAG,
                             "Open island closed: the screen recording ended ($shownKeyBefore)"
                         )
-                        autoExpandSuppressedUntilMs = System.currentTimeMillis() + RECORDER_END_NO_EXPAND_MS
+                        autoExpandSuppressedUntilMs = android.os.SystemClock.elapsedRealtime() + RECORDER_END_NO_EXPAND_MS
                         pendingSelectKey = null
                         collapse()
                     }
@@ -839,7 +839,7 @@ class IslandViewModel(
                             "Open island closed: the card it showed is gone ($shownKeyBefore), no replacement"
                         )
                         // Whatever arrives next must not open the island again at once (see the auto-expand collector).
-                        autoExpandSuppressedUntilMs = System.currentTimeMillis() + GONE_CARD_NO_EXPAND_MS
+                        autoExpandSuppressedUntilMs = android.os.SystemClock.elapsedRealtime() + GONE_CARD_NO_EXPAND_MS
                         pendingSelectKey = null
                         collapse()
                     }
@@ -863,7 +863,7 @@ class IslandViewModel(
                     }
                     val card = fresh ?: return@collect
                     if (expanded.value || isInputActive.value) return@collect
-                    if (System.currentTimeMillis() < popupSuppressedUntilMs) return@collect
+                    if (android.os.SystemClock.elapsedRealtime() < popupSuppressedUntilMs) return@collect
                     startPopup(card.key)
                 }
             }
@@ -897,13 +897,15 @@ class IslandViewModel(
                     else list.map { it.key }
                 }.distinctUntilChanged().collectLatest { keys ->
                     if (keys == null) return@collectLatest
-                    // Timeout set to "never": cards stay on the island until the app or the user removes them.
-                    if (settings.value.idleTimeoutMs >= SmartIslandSettings.IDLE_TIMEOUT_NEVER_MS) return@collectLatest
-                    delay(settings.value.idleTimeoutMs.toLong() + IDLE_TIMER_EXTRA_MS)
-                    val tokens = visibleNotifications.value
-                        .filter { IslandPriority.canIdleOut(it) }
-                        .map { it.idleToken() }
-                    idleHidden.update { it + tokens }
+                    // Timeout waits restart when the setting changes mid-countdown (including to "never").
+                    settings.map { it.idleTimeoutMs }.distinctUntilChanged().collectLatest { timeoutMs ->
+                        if (timeoutMs >= SmartIslandSettings.IDLE_TIMEOUT_NEVER_MS) return@collectLatest
+                        delay(timeoutMs.toLong() + IDLE_TIMER_EXTRA_MS)
+                        val tokens = visibleNotifications.value
+                            .filter { IslandPriority.canIdleOut(it) }
+                            .map { it.idleToken() }
+                        idleHidden.update { it + tokens }
+                    }
                 }
             }
         }
@@ -918,13 +920,15 @@ class IslandViewModel(
                         .takeIf { it.isNotEmpty() }
                 }.distinctUntilChanged().collectLatest { keys ->
                     if (keys == null) return@collectLatest
-                    // Timeout set to "never": cards stay on the island until the app or the user removes them.
-                    if (settings.value.idleTimeoutMs >= SmartIslandSettings.IDLE_TIMEOUT_NEVER_MS) return@collectLatest
-                    delay(settings.value.idleTimeoutMs.toLong() + IDLE_TIMER_EXTRA_MS)
-                    val tokens = visibleNotifications.value
-                        .filter { it.key in keys && liveMayTimeOut(it) }
-                        .map { it.awayToken() }
-                    if (tokens.isNotEmpty()) idleHidden.update { it + tokens }
+                    // Timeout waits restart when the setting changes mid-countdown (including to "never").
+                    settings.map { it.idleTimeoutMs }.distinctUntilChanged().collectLatest { timeoutMs ->
+                        if (timeoutMs >= SmartIslandSettings.IDLE_TIMEOUT_NEVER_MS) return@collectLatest
+                        delay(timeoutMs.toLong() + IDLE_TIMER_EXTRA_MS)
+                        val tokens = visibleNotifications.value
+                            .filter { it.key in keys && liveMayTimeOut(it) }
+                            .map { it.awayToken() }
+                        if (tokens.isNotEmpty()) idleHidden.update { it + tokens }
+                    }
                 }
             }
         }
@@ -941,7 +945,7 @@ class IslandViewModel(
                     if (shadeOpen.value) return@collect
                     // The island has just closed because the live event it showed ended: a new event or notification
                     // does not open it again right away.
-                    if (System.currentTimeMillis() < autoExpandSuppressedUntilMs) {
+                    if (android.os.SystemClock.elapsedRealtime() < autoExpandSuppressedUntilMs) {
                         val arrivingNow = notifications.value.firstOrNull { it.key == key }
                         if (!(arrivingNow?.mode == IslandMode.IncomingCall && arrivingNow.isCallRinging)) return@collect
                     }
@@ -1254,7 +1258,7 @@ class IslandViewModel(
         lastExpandImportMs = now
         // Cards the import brings in are old ones from the shade, not new alerts: no popup for them, even when the
         // island has closed again by the time the service delivers them.
-        popupSuppressedUntilMs = now + IMPORT_POPUP_GRACE_MS
+        popupSuppressedUntilMs = android.os.SystemClock.elapsedRealtime() + IMPORT_POPUP_GRACE_MS
         notificationRepo.sendCommand(SmartIslandCommand.ImportShadeNotifications)
     }
 
@@ -1267,7 +1271,7 @@ class IslandViewModel(
         if (current.packageName == lastSameAppRequestPkg && now - lastSameAppRequestMs < 3_000L) return
         lastSameAppRequestPkg = current.packageName
         lastSameAppRequestMs = now
-        popupSuppressedUntilMs = maxOf(popupSuppressedUntilMs, now + IMPORT_POPUP_GRACE_MS)
+        popupSuppressedUntilMs = maxOf(popupSuppressedUntilMs, android.os.SystemClock.elapsedRealtime() + IMPORT_POPUP_GRACE_MS)
         notificationRepo.sendCommand(SmartIslandCommand.ImportSameAppNotifications(current.packageName))
     }
 
@@ -1380,7 +1384,7 @@ class IslandViewModel(
                 // only has to be looked at now and then (it also costs a short wait).
                 if (now - lastShadeImportMs >= SHADE_IMPORT_INTERVAL_MS) {
                     lastShadeImportMs = now
-                    popupSuppressedUntilMs = now + SHADE_IMPORT_POPUP_GRACE_MS
+                    popupSuppressedUntilMs = android.os.SystemClock.elapsedRealtime() + SHADE_IMPORT_POPUP_GRACE_MS
                     val before = notifications.value
                     notificationRepo.sendCommand(SmartIslandCommand.ImportShadeNotifications)
                     withTimeoutOrNull(SHADE_IMPORT_WAIT_MS) { notifications.first { it != before } }

@@ -8,7 +8,6 @@
 package com.jero009.essentialisland.ui.sections
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +24,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import com.jero009.essentialisland.ui.glass.Switch
@@ -73,7 +74,6 @@ internal fun LedTickSettingsCard(settings: SmartIslandSettings, repository: Smar
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth().searchAnchor("idle.led_tick")
     ) {
@@ -127,6 +127,12 @@ internal fun LedTickSettingsCard(settings: SmartIslandSettings, repository: Smar
                         value = text,
                         onValueChange = { text = it.take(40) },
                         singleLine = true,
+colors = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    focusedBorderColor = Color.Transparent,
+    unfocusedBorderColor = Color.Transparent
+),
                         label = { Text(stringResource(R.string.led_tick_pattern_title)) },
                         supportingText = { Text(stringResource(R.string.led_tick_pattern_desc)) },
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),

@@ -77,17 +77,9 @@ private fun hueOf(argb: Long): Float {
 @Composable
 fun AppThemeOptions(
     settings: SmartIslandSettings,
-    onLiquidGlassChange: (Boolean) -> Unit,
     onAccentChange: (Long) -> Unit
 ) {
     Column {
-        ThemeToggleRow(
-            title = "Liquid glass",
-            subtitle = "Translucent glass panels over a neutral backdrop. Off gives the flat Nothing look (measured OS 5 behaviour).",
-            checked = settings.liquidGlassTheme,
-            onChange = onLiquidGlassChange
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         Column(
             modifier = Modifier
                 .fillMaxWidth()

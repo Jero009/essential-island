@@ -53,7 +53,7 @@ class PickerActivity : ComponentActivity() {
             )
             SmartIslandTheme(
                 themeMode = settings.themeMode,
-                liquidGlass = settings.liquidGlassTheme,
+                liquidGlass = false, // retired: one flat Nothing theme
                 materialYou = settings.materialYou,
                 accentColor = settings.accentColor
             ) {

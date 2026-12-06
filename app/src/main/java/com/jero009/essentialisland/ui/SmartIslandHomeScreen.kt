@@ -570,7 +570,6 @@ fun SmartIslandHomeScreen(
                                 onThemeModeChange = { mode ->
                                     scope.launch { resolvedRepository.setThemeMode(mode) }
                                 },
-                                onLiquidGlassChange = { on -> scope.launch { resolvedRepository.setLiquidGlassTheme(on) } },
                                 onAccentChange = { argb -> scope.launch { resolvedRepository.setAccentColor(argb) } },
                                 onIslandFontChange = { font ->
                                     scope.launch { resolvedRepository.setIslandFont(font) }
@@ -905,7 +904,6 @@ private fun SettingsOverviewSection(
     notificationGranted: Boolean,
     batteryIgnored: Boolean,
     onThemeModeChange: (String) -> Unit,
-    onLiquidGlassChange: (Boolean) -> Unit,
     onAccentChange: (Long) -> Unit,
     onIslandFontChange: (String) -> Unit,
     onFontMixChange: (Boolean, String, String, String) -> Unit,
@@ -979,7 +977,6 @@ private fun SettingsOverviewSection(
 
                 com.jero009.essentialisland.ui.sections.AppThemeOptions(
                     settings = settings,
-                    onLiquidGlassChange = onLiquidGlassChange,
                     onAccentChange = onAccentChange
                 )
 

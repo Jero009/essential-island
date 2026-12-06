@@ -199,8 +199,8 @@ fun SmartIslandTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     /** "system" follows [darkTheme]; "light" / "dark" force one. */
     themeMode: String = "system",
-    /** Liquid glass look (translucent panels over a neutral backdrop). Off gives the flat Nothing look. */
-    liquidGlass: Boolean = SmartIslandSettings.Default.liquidGlassTheme,
+    /** Retired: always false — one flat Nothing theme (no glass). */
+    liquidGlass: Boolean = false,
     /** Unused: dynamic (wallpaper) colour is disabled — the Nothing scheme is monochrome by design. */
     @Suppress("UNUSED_PARAMETER") materialYou: Boolean = SmartIslandSettings.Default.materialYou,
     /** The choosable accent (ARGB) for progress / selected fills. Nothing Yellow by default. */
