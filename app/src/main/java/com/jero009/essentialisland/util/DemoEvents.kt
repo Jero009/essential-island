@@ -135,9 +135,19 @@ object DemoEvents {
                 title = "Vibration", text = "Vibrate mode", category = "vibration",
                 mode = IslandMode.Bluetooth, timeMillis = now
             )
+            IslandEvent.MUTE -> IslandNotification(
+                key = key, packageName = "com.android.systemui", appName = "Sound",
+                title = "Mute", text = "Silent mode", category = "mute",
+                mode = IslandMode.Bluetooth, timeMillis = now
+            )
             IslandEvent.DND -> IslandNotification(
                 key = key, packageName = "com.android.systemui", appName = "Sound",
                 title = "Do Not Disturb", text = "Only priority interruptions", category = "dnd",
+                mode = IslandMode.Bluetooth, timeMillis = now
+            )
+            IslandEvent.NFC -> IslandNotification(
+                key = key, packageName = "com.android.systemui", appName = "NFC",
+                title = "NFC", text = "NFC is on", category = "nfc",
                 mode = IslandMode.Bluetooth, timeMillis = now
             )
 

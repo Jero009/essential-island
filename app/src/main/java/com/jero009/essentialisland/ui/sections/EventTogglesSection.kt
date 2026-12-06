@@ -40,6 +40,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.HeadsetOff
+import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.UsbOff
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.AvTimer
@@ -112,13 +113,15 @@ internal fun iconFor(event: IslandEvent): ImageVector = when (event) {
     IslandEvent.FULLY_CHARGED -> Icons.Rounded.BatteryFull
     IslandEvent.LOW_BATTERY -> Icons.Rounded.BatteryAlert
     IslandEvent.BATTERY_SAVER -> Icons.Rounded.BatterySaver
-    IslandEvent.VIBRATION -> Icons.Rounded.Vibration
-    IslandEvent.DND -> Icons.Rounded.DoNotDisturbOn
+    IslandEvent.VIBRATION -> com.jero009.essentialisland.ui.VibrateGlyph
+    IslandEvent.MUTE -> Icons.Rounded.VolumeOff
+    IslandEvent.DND -> com.jero009.essentialisland.ui.DndGlyph
     IslandEvent.WIFI -> Icons.Rounded.Wifi
     IslandEvent.VPN -> Icons.Rounded.VpnKey
     IslandEvent.WIFI_DISCONNECTED -> Icons.Rounded.WifiOff
     IslandEvent.VPN_DISCONNECTED -> Icons.Rounded.VpnKeyOff
-    IslandEvent.BLUETOOTH -> Icons.Rounded.BluetoothConnected
+    IslandEvent.BLUETOOTH -> com.jero009.essentialisland.ui.BluetoothGlyph
+    IslandEvent.NFC -> com.jero009.essentialisland.ui.NfcGlyph
     IslandEvent.USB_CONNECTED -> Icons.Rounded.Usb
     IslandEvent.USB_DISCONNECTED -> Icons.Rounded.UsbOff
     IslandEvent.HEADPHONES_CONNECTED -> Icons.Rounded.Headphones

@@ -48,6 +48,15 @@ class LandscapeSurfacingTest {
         }
     }
 
+    @Test fun modeStateCardsByCategoryNeverWake() {
+        // The vibration, DND and NFC cards ride the Bluetooth mode slot with a category: they are
+        // state cards and must never wake the hidden landscape island, whatever their category is.
+        listOf("vibration", "mute", "dnd", "nfc").forEach { category ->
+            val n = card(IslandMode.Bluetooth).copy(category = category)
+            assertFalse("category $category must not wake", LandscapeSurfacing.wakesHiddenIsland(n, allOn))
+        }
+    }
+
     @Test fun wakeCountCountsOnlyWakingCards() {
         val list = listOf(
             card(IslandMode.Notification),

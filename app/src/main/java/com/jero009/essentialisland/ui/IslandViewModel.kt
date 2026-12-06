@@ -198,8 +198,17 @@ class IslandViewModel(
         // device is connected the monitor keeps it in the repository and refreshed, and a put-away here
         // would hide it while it stays live — reading as "the card disappears / tapping does nothing"
         // (the v1.12.2 FroggerPro report). It leaves only via the monitor's disconnect removal.
+        // The mode cards (vibration, DND, NFC) are state cards too: the monitor keeps them live and
+        // refreshed while their state holds, so a put-away would hide a card that cannot come back
+        // until the state flips. Same rule as the connection card above.
+        val modeCardKeys = setOf(
+            com.jero009.essentialisland.util.ModeCardMonitor.KEY_VIBRATION,
+            com.jero009.essentialisland.util.ModeCardMonitor.KEY_MUTE,
+            com.jero009.essentialisland.util.ModeCardMonitor.KEY_DND,
+            com.jero009.essentialisland.util.ModeCardMonitor.KEY_NFC
+        )
         val tokens = visibleNotifications.value
-            .filterNot { it.key == CONNECTION_CARD_KEY }
+            .filterNot { it.key == CONNECTION_CARD_KEY || it.key in modeCardKeys }
             .map { it.awayToken() }
         if (tokens.isNotEmpty()) idleHidden.update { it + tokens }
     }

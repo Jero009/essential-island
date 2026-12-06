@@ -19,6 +19,7 @@ enum class IslandEvent(val id: String, val label: String, val shortLabel: String
     BATTERY_SAVER("battery_saver", "Battery saver", "Saver", "Power"),
 
     VIBRATION("vibration", "Vibration mode (card while the ringer vibrates)", "Vibration", "Modes"),
+    MUTE("mute", "Mute mode (card while the ringer is fully silent)", "Mute", "Modes"),
     DND("dnd", "Do Not Disturb (card while the mode is on)", "DND", "Modes"),
 
     WIFI("wifi", "Wi-Fi connected (shows network name)", "Wi-Fi", "Connectivity"),
@@ -26,6 +27,7 @@ enum class IslandEvent(val id: String, val label: String, val shortLabel: String
     WIFI_DISCONNECTED("wifi_disconnected", "Wi-Fi disconnected", "Wi-Fi lost", "Connectivity"),
     VPN_DISCONNECTED("vpn_disconnected", "VPN disconnected (traffic no longer protected)", "VPN lost", "Connectivity"),
     BLUETOOTH("bluetooth", "Bluetooth connected", "Bluetooth", "Connectivity"),
+    NFC("nfc", "NFC on (card while NFC is on)", "NFC", "Connectivity"),
     USB_CONNECTED("usb_connected", "USB device plugged in", "USB in", "Connectivity"),
     USB_DISCONNECTED("usb_disconnected", "USB device unplugged", "USB out", "Connectivity"),
     HEADPHONES_CONNECTED("headphones_connected", "Wired Headphone plugged in", "Headphone in", "Connectivity"),
@@ -56,7 +58,7 @@ enum class IslandEvent(val id: String, val label: String, val shortLabel: String
      * none. The vibration and Do Not Disturb cards are never expanded cards, so the switch would do nothing.
      */
     val canSwitchAutoExpand: Boolean
-        get() = this != CALL && this != FACE_UNLOCK && this != VIBRATION && this != DND
+        get() = this != CALL && this != FACE_UNLOCK && this != VIBRATION && this != MUTE && this != DND && this != NFC
 
     /**
      * True when the event has its own "hide on the lock screen" switch. Calls never do: a ringing call must stay

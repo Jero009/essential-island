@@ -1162,14 +1162,17 @@ fun BluetoothCollapsedRight(
             slashed = com.jero009.essentialisland.ui.expanded.isUnpluggedWired(notification?.category),
             modifier = Modifier.size(20.dp)
         )
-    } else if (notification?.category == "vibration" || notification?.category == "dnd") {
-        // The vibration / Do Not Disturb mode cards: device-state cards with one value — the ink
-        // glyph sits in the pill's left slot, a plain muted "ON" here. Red stays signal-only.
-        Text(
-            text = "ON",
-            color = LocalIslandPalette.current.text,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold
+    } else if (notification?.category == "vibration" || notification?.category == "mute" ||
+        notification?.category == "dnd" || notification?.category == "nfc"
+    ) {
+        // The vibration / mute / Do Not Disturb / NFC mode cards: device-state cards with one value —
+        // the ink glyph sits in the pill's left slot, the SAME glyph icon here (icon-only, like the
+        // system status bar). Red stays signal-only.
+        Icon(
+            imageVector = com.jero009.essentialisland.ui.expanded.connectivityIcon(notification?.category),
+            contentDescription = "Mode active",
+            tint = LocalIslandPalette.current.text,
+            modifier = Modifier.size(16.dp)
         )
     } else if (!settings.showBluetoothBattery || batteryLevel == null) {
         Image(

@@ -50,6 +50,44 @@ class ModeCardRulesTest {
     // --- The cards are collapsed-only ---
 
     @Test
+    fun muteIsActiveOnlyInSilentRingerMode() {
+        assertTrue(ModeCardRules.muteActive(ModeCardRules.RINGER_SILENT))
+        assertFalse(ModeCardRules.muteActive(ModeCardRules.RINGER_VIBRATE))
+        assertFalse(ModeCardRules.muteActive(ModeCardRules.RINGER_NORMAL))
+    }
+
+    @Test
+    fun muteAndVibrateAreMutuallyExclusive() {
+        // One ringer mode, one card: silence never shows the vibration card, vibrate never shows mute.
+        val silent = ModeCardRules.RINGER_SILENT
+        val vibrate = ModeCardRules.RINGER_VIBRATE
+        assertFalse(ModeCardRules.vibrationActive(silent) && ModeCardRules.muteActive(silent))
+        assertFalse(ModeCardRules.vibrationActive(vibrate) && ModeCardRules.muteActive(vibrate))
+        assertTrue(ModeCardRules.vibrationActive(vibrate))
+        assertTrue(ModeCardRules.muteActive(silent))
+    }
+
+    @Test
+    fun muteCardNeverExpandsLikeTheOtherModeCards() {
+        assertFalse(ModeCardRules.mayExpand(IslandMode.Bluetooth, ModeCardRules.CATEGORY_MUTE))
+        assertTrue(ModeCardRules.mayExpand(IslandMode.Notification, ModeCardRules.CATEGORY_MUTE))
+    }
+
+    @Test
+    fun nfcIsActiveOnlyWhileTheAdapterReportsEnabled() {
+        assertTrue(ModeCardRules.nfcActive(true))
+        assertFalse(ModeCardRules.nfcActive(false))
+        // A phone with no NFC adapter at all never shows the card (the reader maps null -> false).
+        assertFalse(ModeCardRules.nfcActive(false))
+    }
+
+    @Test
+    fun nfcCardNeverExpandsLikeTheOtherModeCards() {
+        assertFalse(ModeCardRules.mayExpand(IslandMode.Bluetooth, ModeCardRules.CATEGORY_NFC))
+        assertTrue(ModeCardRules.mayExpand(IslandMode.Notification, ModeCardRules.CATEGORY_NFC))
+    }
+
+    @Test
     fun vibrationAndDndCardsNeverExpand() {
         assertFalse(ModeCardRules.mayExpand(IslandMode.Bluetooth, ModeCardRules.CATEGORY_VIBRATION))
         assertFalse(ModeCardRules.mayExpand(IslandMode.Bluetooth, ModeCardRules.CATEGORY_DND))

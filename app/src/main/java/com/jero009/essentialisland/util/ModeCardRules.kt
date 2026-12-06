@@ -28,6 +28,12 @@ object ModeCardRules {
     /** Card category of the Do Not Disturb card. */
     const val CATEGORY_DND = "dnd"
 
+    /** Card category of the NFC card. */
+    const val CATEGORY_NFC = "nfc"
+
+    /** Card category of the mute card (full silence). */
+    const val CATEGORY_MUTE = "mute"
+
     /** Ringer-mode values, mirroring AudioManager.RINGER_MODE_* (kept local so the rules stay pure). */
     const val RINGER_SILENT = 0
     const val RINGER_VIBRATE = 1
@@ -38,6 +44,16 @@ object ModeCardRules {
 
     /** True when the ringer is in vibration mode. */
     fun vibrationActive(ringerMode: Int): Boolean = ringerMode == RINGER_VIBRATE
+
+    /**
+     * True when the ringer is fully silent (RINGER_MODE_SILENT). Mutually exclusive with
+     * [vibrationActive] by construction: the ringer mode is one value, so vibrate never shows the
+     * mute card and silence never shows the vibration card.
+     */
+    fun muteActive(ringerMode: Int): Boolean = ringerMode == RINGER_SILENT
+
+    /** True while NFC is switched on (false when the phone has no NFC adapter at all). */
+    fun nfcActive(adapterEnabled: Boolean): Boolean = adapterEnabled
 
     /** True when the interruption filter is one of the Do-Not-Disturb filters (see DndModes). */
     fun dndActive(filter: Int): Boolean =
@@ -56,7 +72,7 @@ object ModeCardRules {
      */
     fun mayExpand(mode: IslandMode, category: String?): Boolean =
         mode != IslandMode.Bluetooth ||
-            (category != CATEGORY_VIBRATION && category != CATEGORY_DND)
+            (category != CATEGORY_VIBRATION && category != CATEGORY_DND && category != CATEGORY_NFC && category != CATEGORY_MUTE)
 }
 
 /** What one mode's card should do after a state read. */

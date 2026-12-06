@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.BluetoothConnected
@@ -628,9 +629,11 @@ internal fun connectivityIcon(category: String?): androidx.compose.ui.graphics.v
     "headphones_disconnected" -> Icons.Rounded.Headphones
     "bt_earbuds" -> com.jero009.essentialisland.ui.EarbudsGlyph
     "bt_headphones" -> Icons.Rounded.Headphones
-    "vibration" -> Icons.Rounded.Vibration
-    "dnd" -> Icons.Rounded.DoNotDisturbOn
-    else -> Icons.Rounded.BluetoothConnected
+    "vibration" -> com.jero009.essentialisland.ui.VibrateGlyph
+    "dnd" -> com.jero009.essentialisland.ui.DndGlyph
+    "nfc" -> com.jero009.essentialisland.ui.NfcGlyph
+    "mute" -> Icons.Rounded.VolumeOff
+    else -> com.jero009.essentialisland.ui.BluetoothGlyph
 }
 
 /**

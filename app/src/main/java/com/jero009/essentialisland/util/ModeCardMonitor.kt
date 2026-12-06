@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
+import android.nfc.NfcAdapter
 import android.os.Build
 import com.jero009.essentialisland.data.INotificationRepository
 import com.jero009.essentialisland.data.SmartIslandSettings
@@ -54,7 +55,9 @@ class ModeCardMonitor(
     // Vibration removes INSTANTLY when the ringer leaves VIBRATE (ringer-mode broadcast / observer
     // / poll all tick at once, so no settle window is needed); DND keeps the coalescing settle.
     private val vibrationDecider = ModeCardDecider(instantOff = true)
+    private val muteDecider = ModeCardDecider(instantOff = true)
     private val dndDecider = ModeCardDecider()
+    private val nfcDecider = ModeCardDecider(instantOff = true)
 
     fun start() {
         if (job != null) return
@@ -67,6 +70,7 @@ class ModeCardMonitor(
             addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
             addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
             addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_CHANGED)
+            addAction(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED)
         }
         runCatchingLogged(TAG, "register mode-card receiver failed") {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -94,9 +98,24 @@ class ModeCardMonitor(
             )
         }
         job = scope.launch {
+            var round = 0
             while (isActive) {
-                runCatchingLogged(TAG, "mode-card poll failed") { tick() }
-                delay(POLL_MS)
+                // NFC gets the fast 1 s poll (its state change does not broadcast reliably to
+                // third-party apps); the ringer/DND modes keep the 5 s cadence — their broadcasts
+                // (and the ringer ContentObserver) already make them instant.
+                val modeTick = round % NFC_POLL_EVERY == 0
+                runCatchingLogged(TAG, "mode-card poll failed") {
+                    val settings = settingsProvider()
+                    if (settings == null || settings == SmartIslandSettings.Default) return@runCatchingLogged
+                    reconcileNfc(readNfcEnabled(), settings)
+                    if (modeTick) {
+                        reconcileVibration(readRingerMode(), settings)
+                        reconcileMute(readRingerMode(), settings)
+                        reconcileDnd(readDndMode(), settings)
+                    }
+                }
+                round++
+                delay(NFC_POLL_MS)
             }
         }
     }
@@ -109,18 +128,31 @@ class ModeCardMonitor(
         ringerObserver?.let { o -> runCatchingLogged(TAG, "unregister mode-card observer failed") { context.contentResolver.unregisterContentObserver(o) } }
         ringerObserver = null
         vibrationDecider.reset()
+        muteDecider.reset()
         dndDecider.reset()
+        nfcDecider.reset()
         repository.removeNotification(KEY_VIBRATION)
+        repository.removeNotification(KEY_MUTE)
         repository.removeNotification(KEY_DND)
+        repository.removeNotification(KEY_NFC)
     }
 
-    /** Reads both modes and reconciles the two cards. */
+    /** Broadcast/observer tick: reconciles every card (the broadcast tells us which, the read confirms). */
     internal fun tick() {
+        tickModes()
+        val settings = settingsProvider()
+        if (settings == null || settings == SmartIslandSettings.Default) return
+        reconcileNfc(readNfcEnabled(), settings)
+    }
+
+    /** Reconciles the ringer/DND cards (the 5 s mode cadence; NFC polls on its own faster one). */
+    private fun tickModes() {
         val settings = settingsProvider()
         // DataStore has not delivered the real settings yet (async load): deciding anything now
         // would act on the unloaded default. The next tick decides (BluetoothConnectionMonitor's rule).
         if (settings == null || settings == SmartIslandSettings.Default) return
         reconcileVibration(readRingerMode(), settings)
+        reconcileMute(readRingerMode(), settings)
         reconcileDnd(readDndMode(), settings)
     }
 
@@ -168,6 +200,73 @@ class ModeCardMonitor(
         }
     }
 
+    private fun readNfcEnabled(): Boolean =
+        runCatching { NfcAdapter.getDefaultAdapter(context)?.isEnabled == true }.getOrDefault(false)
+
+    private fun reconcileNfc(enabled: Boolean, settings: SmartIslandSettings) {
+        val active = ModeCardRules.nfcActive(enabled)
+        val cardShown = repository.notifications.value.any { it.key == KEY_NFC }
+        if (!settings.enabled || !settings.isEventEnabled(IslandEvent.NFC.id)) {
+            // The event is switched off (island or its own toggle): no card, whatever the adapter says.
+            nfcDecider.reset()
+            if (cardShown) repository.removeNotification(KEY_NFC)
+            return
+        }
+        when (nfcDecider.decide(active, cardShown)) {
+            ModeCardAction.Post -> postNfcCard()
+            ModeCardAction.Remove -> repository.removeNotification(KEY_NFC)
+            ModeCardAction.Keep -> Unit
+        }
+    }
+
+    private fun postNfcCard() {
+        repository.postNotification(
+            IslandNotification(
+                key = KEY_NFC,
+                packageName = "com.android.systemui",
+                appName = "NFC",
+                title = "NFC",
+                text = "NFC is on",
+                category = ModeCardRules.CATEGORY_NFC,
+                mode = IslandMode.Bluetooth,
+                timeMillis = System.currentTimeMillis()
+            ),
+            autoExpand = false
+        )
+    }
+
+    private fun reconcileMute(ringerMode: Int, settings: SmartIslandSettings) {
+        val active = ModeCardRules.muteActive(ringerMode)
+        val cardShown = repository.notifications.value.any { it.key == KEY_MUTE }
+        if (!settings.enabled || !settings.isEventEnabled(IslandEvent.MUTE.id)) {
+            // The event is switched off (island or its own toggle): no card, whatever the ringer says.
+            muteDecider.reset()
+            if (cardShown) repository.removeNotification(KEY_MUTE)
+            return
+        }
+        when (muteDecider.decide(active, cardShown)) {
+            ModeCardAction.Post -> postMuteCard()
+            ModeCardAction.Remove -> repository.removeNotification(KEY_MUTE)
+            ModeCardAction.Keep -> Unit
+        }
+    }
+
+    private fun postMuteCard() {
+        repository.postNotification(
+            IslandNotification(
+                key = KEY_MUTE,
+                packageName = "com.android.systemui",
+                appName = "Sound",
+                title = "Mute",
+                text = "Silent mode",
+                category = ModeCardRules.CATEGORY_MUTE,
+                mode = IslandMode.Bluetooth,
+                timeMillis = System.currentTimeMillis()
+            ),
+            autoExpand = false
+        )
+    }
+
     private fun postVibrationCard() {
         repository.postNotification(
             IslandNotification(
@@ -210,12 +309,24 @@ class ModeCardMonitor(
 
     internal companion object {
         private const val TAG = "ModeCardMonitor"
-        private const val POLL_MS = 5_000L
+        private const val MODE_POLL_MS = 5_000L
+
+        /** The NFC check runs every tick of the 1 s loop (NFC toggles have no reliable broadcast). */
+        private const val NFC_POLL_MS = 1_000L
+
+        /** How many NFC ticks pass before the ringer/DND modes get their (5 s) poll pass. */
+        private const val NFC_POLL_EVERY = 5
 
         /** The vibration mode card's repository key — a state card, exempt from idle put-aways. */
         const val KEY_VIBRATION = "system_vibration"
 
         /** The Do Not Disturb mode card's repository key — a state card, exempt from idle put-aways. */
         const val KEY_DND = "system_dnd"
+
+        /** The NFC card's repository key — a state card, exempt from idle put-aways. */
+        const val KEY_NFC = "system_nfc"
+
+        /** The mute card's repository key — a state card, exempt from idle put-aways. */
+        const val KEY_MUTE = "system_mute"
     }
 }
