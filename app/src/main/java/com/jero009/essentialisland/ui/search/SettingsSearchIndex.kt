@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
@@ -437,6 +438,36 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     add(
         "shortcuts.screen", shortcutScreen, shortcuts, shortcutScreen, Icons.Rounded.Apps,
         str(R.string.card_app_shortcuts_desc), listOf("launcher", "quick launch", "pinned", "apps")
+    )
+
+    val glyphMatrix = detail(FeatureDetailSection.GlyphMatrix)
+    add(
+        "glyph.screen", str(R.string.card_glyph_matrix_title), glyphMatrix, home, Icons.Rounded.GridOn,
+        str(R.string.glyph_master_desc), listOf("glyph matrix", "nothing", "led", "rear", "notification rules", "glyph")
+    )
+    val glyphRules = detail(FeatureDetailSection.GlyphMatrixRules)
+    add(
+        "glyph.rules", str(R.string.glyph_rules_title), glyphRules, home, Icons.Rounded.GridOn,
+        str(R.string.glyph_rules_empty), listOf("glyph rule", "essential notifications", "per-app", "keyword", "contact", "flash")
+    )
+    val glyphRuleEditor = detail(FeatureDetailSection.GlyphMatrixRuleEditor)
+    add(
+        "glyph.rule_editor", str(R.string.detail_title_glyph_rule_editor), glyphRuleEditor, home, Icons.Rounded.GridOn,
+        str(R.string.glyph_rules_empty), listOf("edit glyph rule", "rule editing", "glyph rule")
+    )
+    val glyphIconPicker = detail(FeatureDetailSection.GlyphMatrixIconPicker)
+    add(
+        "glyph.icon_picker", str(R.string.detail_title_glyph_icon_picker), glyphIconPicker, home, Icons.Rounded.GridOn,
+        str(R.string.glyph_picker_custom_hint), listOf("choose an icon", "glyph icon", "pixel glyph")
+    )
+    val glyphDraw = detail(FeatureDetailSection.GlyphMatrixGlyphEditor)
+    add(
+        "glyph.draw", str(R.string.detail_title_glyph_draw), glyphDraw, home, Icons.Rounded.GridOn,
+        str(R.string.glyph_draw_hint), listOf("draw glyph", "custom glyph", "pixel editor", "draw")
+    )
+    add(
+        "glyph.tab", str(R.string.tab_glyph), SearchTarget.Tab(StudioTab.Glyph), str(R.string.tab_glyph),
+        Icons.Rounded.GridOn, str(R.string.glyph_master_desc), listOf("glyph", "matrix", "nothing")
     )
     add(
         "shortcuts.enable", str(R.string.toggle_enable_shortcuts_title), shortcuts, shortcutScreen, Icons.Rounded.Apps,

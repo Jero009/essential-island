@@ -72,6 +72,24 @@ data class SmartIslandSettings(
      */
     val callCardEnabled: Boolean = false,
     /**
+     * Glyph Matrix (Nothing Phone (4a) Pro rear 13x13) — the Essential Notifications rules
+     * engine. Default OFF: hardware-gated (no-op on non-Nothing devices), lights the phone's
+     * back at night, and pushes frames that interact with the user's own toy queue — opting
+     * in is a deliberate act (same discipline as [callCardEnabled]). When off, zero SDK calls
+     * are made and the island notification pipeline behaves exactly as before.
+     */
+    val glyphMatrixEnabled: Boolean = false,
+    /** 0-100 UI setting, mapped to 40-255 raw brightness with a floor so a flash is never invisible. */
+    val glyphBrightness: Int = 60,
+    /** How long one rule-glyph flash blinks on the matrix. */
+    val glyphFlashSeconds: Float = 1.5f,
+    /** How long after the last flash the SDK connection is released (matrix fully dark). */
+    val glyphIdleCloseSeconds: Int = 10,
+    /** Serialized rules list — parse via [GlyphNotificationRulesCodec.parseRules]; never throws. */
+    val glyphNotificationRulesJson: String = "[]",
+    /** Serialized user-drawn glyphs ([GlyphCustomGlyphs.parse]); never throws. */
+    val customGlyphsJson: String = "[]",
+    /**
      * The Nothing-spec accent roles, user-changeable hex strings ("#RRGGBB"). Defaults are the
      * spec values; parsing falls back per-field (see ui/theme/AccentRoles.parseHex). Signal = red
      * (alarm), data = yellow (data encoding), positive/goal = the data encodings, error = the
@@ -498,6 +516,12 @@ data class SmartIslandSettings(
         settingsObj.put("hideFromNotificationShade", hideFromNotificationShade)
         settingsObj.put("keepSilentCopyInShade", keepSilentCopyInShade)
         settingsObj.put("callCardEnabled", callCardEnabled)
+        settingsObj.put("glyphMatrixEnabled", glyphMatrixEnabled)
+        settingsObj.put("glyphBrightness", glyphBrightness)
+        settingsObj.put("glyphFlashSeconds", glyphFlashSeconds.toDouble())
+        settingsObj.put("glyphIdleCloseSeconds", glyphIdleCloseSeconds)
+        settingsObj.put("glyphNotificationRulesJson", glyphNotificationRulesJson)
+        settingsObj.put("customGlyphsJson", customGlyphsJson)
         settingsObj.put("accentSignalColor", accentSignalColor)
         settingsObj.put("accentDataColor", accentDataColor)
         settingsObj.put("accentPositiveColor", accentPositiveColor)
@@ -869,6 +893,11 @@ data class SmartIslandSettings(
         const val MIN_CORNER_RADIUS = 8f
         const val MAX_CORNER_RADIUS = 40f
         const val MIN_OPACITY = 0.2f
+        /** Glyph Matrix flash/idle clamps (see the glyphMatrix* fields). */
+        const val MIN_GLYPH_FLASH_SECONDS = 0.5f
+        const val MAX_GLYPH_FLASH_SECONDS = 5f
+        const val MIN_GLYPH_IDLE_CLOSE_SECONDS = 5
+        const val MAX_GLYPH_IDLE_CLOSE_SECONDS = 120
         /** The landscape idle circle may go all the way to invisible; every other opacity keeps [MIN_OPACITY]. */
         const val MIN_CIRCLE_OPACITY = 0f
         const val MIN_EXPANDED_BLUR = 4f
@@ -991,6 +1020,13 @@ data class SmartIslandSettings(
                 hideFromNotificationShade = obj.optBoolean("hideFromNotificationShade", defaults.hideFromNotificationShade),
                 keepSilentCopyInShade = obj.optBoolean("keepSilentCopyInShade", defaults.keepSilentCopyInShade),
                 callCardEnabled = obj.optBoolean("callCardEnabled", defaults.callCardEnabled),
+                glyphMatrixEnabled = obj.optBoolean("glyphMatrixEnabled", defaults.glyphMatrixEnabled),
+                glyphBrightness = obj.optInt("glyphBrightness", defaults.glyphBrightness).coerceIn(0, 100),
+                glyphFlashSeconds = safeFloat("glyphFlashSeconds", defaults.glyphFlashSeconds, MIN_GLYPH_FLASH_SECONDS, MAX_GLYPH_FLASH_SECONDS),
+                glyphIdleCloseSeconds = obj.optInt("glyphIdleCloseSeconds", defaults.glyphIdleCloseSeconds)
+                    .coerceIn(MIN_GLYPH_IDLE_CLOSE_SECONDS, MAX_GLYPH_IDLE_CLOSE_SECONDS),
+                glyphNotificationRulesJson = obj.optString("glyphNotificationRulesJson", defaults.glyphNotificationRulesJson),
+                customGlyphsJson = obj.optString("customGlyphsJson", defaults.customGlyphsJson),
                 accentSignalColor = safeColorHex("accentSignalColor", defaults.accentSignalColor),
                 accentDataColor = safeColorHex("accentDataColor", defaults.accentDataColor),
                 accentPositiveColor = safeColorHex("accentPositiveColor", defaults.accentPositiveColor),

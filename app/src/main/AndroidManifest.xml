@@ -8,10 +8,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- GlyphMatrixSDK.aar declares minSdk 33; the app supports older devices and the glyph
+         path degrades to a no-op there via GlyphCapability (the ketchum service cannot exist
+         below 33), so the manifest check is overridden rather than raising the app's minSdk. -->
+    <uses-sdk tools:overrideLibrary="com.nothing.thirdparty" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Nothing Glyph Matrix (app-driven frames need this; harmless on non-Nothing devices). -->
+    <uses-permission android:name="com.nothing.ketchum.permission.ENABLE" />
     <uses-permission
         android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
         tools:ignore="ProtectedPermissions" />

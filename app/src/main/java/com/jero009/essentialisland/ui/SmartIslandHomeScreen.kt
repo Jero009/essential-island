@@ -57,6 +57,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.GridOn
 import com.jero009.essentialisland.ui.sections.UpdatesAndDownloadsSection
 import com.jero009.essentialisland.ui.sections.SupportSection
 import com.jero009.essentialisland.ui.sections.DeveloperOptionsSection
@@ -185,12 +186,18 @@ internal enum class StudioTab {
     Studio,
     Position,
     Demo,
+    Glyph,
     Settings
 }
 
 internal enum class FeatureDetailSection {
     NotificationRules,
     AppShortcuts,
+    GlyphMatrix,
+    GlyphMatrixRules,
+    GlyphMatrixRuleEditor,
+    GlyphMatrixIconPicker,
+    GlyphMatrixGlyphEditor,
     NotificationHistory,
     ColorStudio,
     GesturesGuide,
@@ -536,6 +543,17 @@ fun SmartIslandHomeScreen(
                             DemoSection(
                                 settings = settings,
                                 notificationRepository = resolvedNotificationRepository
+                            )
+                        }
+
+                        StudioTab.Glyph -> {
+                            com.jero009.essentialisland.ui.sections.GlyphMatrixSection(
+                                settings = settings,
+                                repository = resolvedRepository,
+                                onNavigateTo = { section ->
+                                    transitionDirection = 1
+                                    activeDetailSection = section
+                                }
                             )
                         }
 
@@ -1007,6 +1025,15 @@ private fun SettingsOverviewSection(
                 )
 
                 FeatureStudioNavigationCard(
+                    title = stringResource(R.string.card_glyph_matrix_title),
+                    subtitle = "Essential notifications on the Nothing rear matrix",
+                    icon = Icons.Rounded.GridOn,
+                    statusText = if (settings.glyphMatrixEnabled) stringResource(R.string.status_active) else null,
+                    statusColor = if (settings.glyphMatrixEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    onClick = { onNavigateTo(FeatureDetailSection.GlyphMatrix) }
+                )
+
+                FeatureStudioNavigationCard(
                     title = stringResource(R.string.card_app_shortcuts_title),
                     subtitle = "Launch favourite apps from the island",
                     icon = Icons.Rounded.Apps,
@@ -1200,6 +1227,19 @@ private fun StudioBottomNavigationBar(
             )
         )
         NavigationBarItem(
+            selected = selectedTab == StudioTab.Glyph,
+            onClick = { onTabSelected(StudioTab.Glyph) },
+            icon = { Icon(Icons.Rounded.GridOn, contentDescription = stringResource(R.string.tab_glyph)) },
+            label = { Text(stringResource(R.string.tab_glyph), fontWeight = FontWeight.SemiBold) },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = Color.Transparent,
+                selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        )
+        NavigationBarItem(
             selected = selectedTab == StudioTab.Settings,
             onClick = { onTabSelected(StudioTab.Settings) },
             icon = { Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.tab_settings)) },
@@ -1275,6 +1315,11 @@ private fun DetailScreenHost(
             val title = when (section) {
                 FeatureDetailSection.NotificationRules -> stringResource(R.string.detail_title_notifications_privacy)
                 FeatureDetailSection.AppShortcuts -> stringResource(R.string.detail_title_app_shortcuts)
+                FeatureDetailSection.GlyphMatrix -> stringResource(R.string.detail_title_glyph_matrix)
+                FeatureDetailSection.GlyphMatrixRules -> stringResource(R.string.detail_title_glyph_rules)
+                FeatureDetailSection.GlyphMatrixRuleEditor -> stringResource(R.string.detail_title_glyph_rule_editor)
+                FeatureDetailSection.GlyphMatrixIconPicker -> stringResource(R.string.detail_title_glyph_icon_picker)
+                FeatureDetailSection.GlyphMatrixGlyphEditor -> stringResource(R.string.detail_title_glyph_draw)
                 FeatureDetailSection.NotificationHistory -> stringResource(R.string.detail_title_notification_history)
                 FeatureDetailSection.ColorStudio -> stringResource(R.string.detail_title_color_studio)
                 FeatureDetailSection.GesturesGuide -> stringResource(R.string.detail_title_gestures_guide)
@@ -1296,7 +1341,15 @@ private fun DetailScreenHost(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                // Nothing's rule pages set their titles in a light serif; the bundled Lora is the
+                // closest face — applied to the Glyph screens only, other sections unchanged.
+                fontFamily = if (section == com.jero009.essentialisland.ui.FeatureDetailSection.GlyphMatrix ||
+                    section == com.jero009.essentialisland.ui.FeatureDetailSection.GlyphMatrixRules ||
+                    section == com.jero009.essentialisland.ui.FeatureDetailSection.GlyphMatrixRuleEditor ||
+                    section == com.jero009.essentialisland.ui.FeatureDetailSection.GlyphMatrixIconPicker ||
+                    section == com.jero009.essentialisland.ui.FeatureDetailSection.GlyphMatrixGlyphEditor
+                ) com.jero009.essentialisland.ui.GlyphNothingTitleFamily else null,
             )
         }
 
@@ -1306,6 +1359,45 @@ private fun DetailScreenHost(
             }
             FeatureDetailSection.AppShortcuts -> {
                 AppShortcutsSection(settings = settings, repository = repository)
+            }
+            FeatureDetailSection.GlyphMatrix -> {
+                com.jero009.essentialisland.ui.sections.GlyphMatrixSection(
+                    settings = settings,
+                    repository = repository,
+                    onNavigateTo = onNavigateTo,
+                )
+            }
+            FeatureDetailSection.GlyphMatrixRules -> {
+                com.jero009.essentialisland.ui.sections.GlyphRulesListSection(
+                    settings = settings,
+                    repository = repository,
+                    onBack = onBack,
+                    onNavigateTo = onNavigateTo,
+                )
+            }
+            FeatureDetailSection.GlyphMatrixRuleEditor -> {
+                com.jero009.essentialisland.ui.sections.GlyphRuleEditorSection(
+                    settings = settings,
+                    repository = repository,
+                    onBack = onBack,
+                    onNavigateTo = onNavigateTo,
+                )
+            }
+            FeatureDetailSection.GlyphMatrixIconPicker -> {
+                com.jero009.essentialisland.ui.sections.GlyphIconPickerSection(
+                    settings = settings,
+                    repository = repository,
+                    onBack = onBack,
+                    onNavigateTo = onNavigateTo,
+                )
+            }
+            FeatureDetailSection.GlyphMatrixGlyphEditor -> {
+                com.jero009.essentialisland.ui.sections.GlyphGlyphDrawSection(
+                    settings = settings,
+                    repository = repository,
+                    onBack = onBack,
+                    onNavigateTo = onNavigateTo,
+                )
             }
             FeatureDetailSection.NotificationHistory -> {
                 Box(

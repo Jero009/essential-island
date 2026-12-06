@@ -83,6 +83,12 @@ class SmartIslandSettingsRepository(private val context: Context) {
         val AccentPositiveColor = stringPreferencesKey("accent_positive_color")
         val AccentGoalColor = stringPreferencesKey("accent_goal_color")
         val AccentErrorColor = stringPreferencesKey("accent_error_color")
+        val GlyphMatrixEnabled = booleanPreferencesKey("glyph_matrix_enabled")
+        val GlyphBrightness = intPreferencesKey("glyph_brightness")
+        val GlyphFlashSeconds = floatPreferencesKey("glyph_flash_seconds")
+        val GlyphIdleCloseSeconds = intPreferencesKey("glyph_idle_close_seconds")
+        val GlyphNotificationRulesJson = stringPreferencesKey("glyph_notification_rules_json")
+        val CustomGlyphsJson = stringPreferencesKey("custom_glyphs_json")
         val LiveActivitiesEnabled = booleanPreferencesKey("live_activities_enabled")
         val NavigationEnabled = booleanPreferencesKey("navigation_enabled")
         val DisabledNotificationPackages = stringSetPreferencesKey("disabled_notification_packages")
@@ -407,6 +413,16 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 accentPositiveColor = prefs[Keys.AccentPositiveColor] ?: defaults.accentPositiveColor,
                 accentGoalColor = prefs[Keys.AccentGoalColor] ?: defaults.accentGoalColor,
                 accentErrorColor = prefs[Keys.AccentErrorColor] ?: defaults.accentErrorColor,
+                glyphMatrixEnabled = prefs[Keys.GlyphMatrixEnabled] ?: defaults.glyphMatrixEnabled,
+                glyphBrightness = (prefs[Keys.GlyphBrightness] ?: defaults.glyphBrightness)
+                    .coerceIn(0, 100),
+                glyphFlashSeconds = (prefs[Keys.GlyphFlashSeconds] ?: defaults.glyphFlashSeconds)
+                    .coerceIn(SmartIslandSettings.MIN_GLYPH_FLASH_SECONDS, SmartIslandSettings.MAX_GLYPH_FLASH_SECONDS),
+                glyphIdleCloseSeconds = (prefs[Keys.GlyphIdleCloseSeconds] ?: defaults.glyphIdleCloseSeconds)
+                    .coerceIn(SmartIslandSettings.MIN_GLYPH_IDLE_CLOSE_SECONDS, SmartIslandSettings.MAX_GLYPH_IDLE_CLOSE_SECONDS),
+                glyphNotificationRulesJson = prefs[Keys.GlyphNotificationRulesJson]
+                    ?: defaults.glyphNotificationRulesJson,
+                customGlyphsJson = prefs[Keys.CustomGlyphsJson] ?: defaults.customGlyphsJson,
                 liveActivitiesEnabled = prefs[Keys.LiveActivitiesEnabled]
                     ?: defaults.liveActivitiesEnabled,
                 navigationEnabled = prefs[Keys.NavigationEnabled]
@@ -933,6 +949,28 @@ class SmartIslandSettingsRepository(private val context: Context) {
         it[Keys.AccentPositiveColor] = SmartIslandSettings.Default.accentPositiveColor
         it[Keys.AccentGoalColor] = SmartIslandSettings.Default.accentGoalColor
         it[Keys.AccentErrorColor] = SmartIslandSettings.Default.accentErrorColor
+    }
+
+    // Glyph Matrix (Essential Notifications rules engine) — parse-clamped on read; setters coerce too.
+    suspend fun setGlyphMatrixEnabled(value: Boolean) = editSafely {
+        it[Keys.GlyphMatrixEnabled] = value
+    }
+    suspend fun setGlyphBrightness(value: Int) = editSafely {
+        it[Keys.GlyphBrightness] = value.coerceIn(0, 100)
+    }
+    suspend fun setGlyphFlashSeconds(value: Float) = editSafely {
+        it[Keys.GlyphFlashSeconds] = value
+            .coerceIn(SmartIslandSettings.MIN_GLYPH_FLASH_SECONDS, SmartIslandSettings.MAX_GLYPH_FLASH_SECONDS)
+    }
+    suspend fun setGlyphIdleCloseSeconds(value: Int) = editSafely {
+        it[Keys.GlyphIdleCloseSeconds] = value
+            .coerceIn(SmartIslandSettings.MIN_GLYPH_IDLE_CLOSE_SECONDS, SmartIslandSettings.MAX_GLYPH_IDLE_CLOSE_SECONDS)
+    }
+    suspend fun setGlyphNotificationRulesJson(value: String) = editSafely {
+        it[Keys.GlyphNotificationRulesJson] = value
+    }
+    suspend fun setCustomGlyphsJson(value: String) = editSafely {
+        it[Keys.CustomGlyphsJson] = value
     }
     suspend fun setDisabledNotificationPackages(value: Set<String>) = editSafely {
         it[Keys.DisabledNotificationPackages] = value
@@ -1541,6 +1579,12 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.AccentPositiveColor] = settings.accentPositiveColor
         prefs[Keys.AccentGoalColor] = settings.accentGoalColor
         prefs[Keys.AccentErrorColor] = settings.accentErrorColor
+        prefs[Keys.GlyphMatrixEnabled] = settings.glyphMatrixEnabled
+        prefs[Keys.GlyphBrightness] = settings.glyphBrightness
+        prefs[Keys.GlyphFlashSeconds] = settings.glyphFlashSeconds
+        prefs[Keys.GlyphIdleCloseSeconds] = settings.glyphIdleCloseSeconds
+        prefs[Keys.GlyphNotificationRulesJson] = settings.glyphNotificationRulesJson
+        prefs[Keys.CustomGlyphsJson] = settings.customGlyphsJson
         prefs[Keys.LiveActivitiesEnabled] = settings.liveActivitiesEnabled
         prefs[Keys.NavigationEnabled] = settings.navigationEnabled
         prefs[Keys.DisabledNotificationPackages] = settings.disabledNotificationPackages

@@ -82,6 +82,7 @@ import com.jero009.essentialisland.BuildConfig
 import com.jero009.essentialisland.R
 import com.jero009.essentialisland.data.SmartIslandSettings
 import com.jero009.essentialisland.data.SmartIslandSettingsRepository
+import com.jero009.essentialisland.ui.components.GlyphMatrixPreviewDemoCard
 import com.jero009.essentialisland.util.AppLogRecorder
 import com.jero009.essentialisland.util.OemDeviceRules
 import com.jero009.essentialisland.util.ShizukuManager
@@ -150,6 +151,56 @@ fun DeveloperOptionsSection(
 
         // Face ID unlock: the "face unlock only / any unlock" choice and the log capture helper.
         FaceUnlockSection(settings = settings, repository = repository)
+
+        // Glyph Matrix debug preview (Phase 0): the emulator has no rear matrix, so every rule
+        // glyph is eyeballed here at the 4a Pro's 13x13 before it ever reaches a device.
+        // Standing card language: container tone only, NO BorderStroke.
+        Card(
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Code,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = stringResource(R.string.dev_glyph_preview_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.dev_glyph_preview_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                GlyphMatrixPreviewDemoCard()
+            }
+        }
 
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

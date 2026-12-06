@@ -42,8 +42,8 @@ android {
         applicationId = "com.jero009.essentialisland"
         minSdk = 26
         targetSdk = 36
-        versionCode = 54
-        versionName = "1.27.0"
+        versionCode = 55
+        versionName = "1.28.0"
     }
 
     buildFeatures {
@@ -140,6 +140,9 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.02.01")
 
     implementation(composeBom)
+    // Nothing Glyph Matrix SDK (GlyphMatrix-Developer-Kit main, sdk 2.0 — the only aar that
+    // registers Glyph.DEVICE_25111p for the Phone (4a) Pro). V1.1's aar predates the 4a Pro.
+    implementation(files("libs/GlyphMatrixSDK.aar"))
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.foundation:foundation")

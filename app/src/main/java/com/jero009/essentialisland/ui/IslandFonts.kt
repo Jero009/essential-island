@@ -30,6 +30,9 @@ private val LoraFamily = FontFamily(
     Font(R.font.lora_700, FontWeight.Bold)
 )
 
+/** The bundled serif closest to Nothing's rule-page title face (Glyph screens use it). */
+internal val GlyphNothingTitleFamily: FontFamily = LoraFamily
+
 private val InterDisplayFamily = FontFamily(
     Font(R.font.inter_display_400, FontWeight.Normal),
     Font(R.font.inter_display_500, FontWeight.Medium),

@@ -87,6 +87,98 @@ class IslandPaletteReadabilityTest {
     }
 
     @Test
+    fun glyphPickerTilePixelsAndConnectorLineRead() {
+        // The "Choose an icon" picker draws dim grey pixels on a theme-derived tile panel
+        // (surfaceVariant at 45% over the page background); the rule editor's connector lines
+        // and rule-card dividers are ink at 35% over the page. Both must stay visible on BOTH
+        // looks (no black on black / white on white).
+        val dimPixel = Color(0xFF6A6A6A)
+        val darkPanel = composited(Color(0xFF1B1B1B).copy(alpha = 0.45f), Color(0xFF000000))
+        val lightPanel = composited(Color(0xFFF1F1F1).copy(alpha = 0.45f), Color(0xFFF1F1F1))
+        assertTrue(
+            "dim picker pixel reads on the dark tile panel",
+            dark.contrastRatio(dimPixel, darkPanel) >= MIN_TEXT_CONTRAST,
+        )
+        assertTrue(
+            "dim picker pixel reads on the light tile panel",
+            light.contrastRatio(dimPixel, lightPanel) >= MIN_TEXT_CONTRAST,
+        )
+        val darkConnector = composited(Color.White.copy(alpha = 0.35f), Color(0xFF000000))
+        val lightConnector = composited(Color(0xFF0A0A0A).copy(alpha = 0.35f), Color(0xFFF1F1F1))
+        assertTrue(
+            "connector line reads on the dark page",
+            dark.contrastRatio(darkConnector, Color(0xFF000000)) >= MIN_TEXT_CONTRAST,
+        )
+        assertTrue(
+            "connector line reads on the light page",
+            light.contrastRatio(lightConnector, Color(0xFFF1F1F1)) >= MIN_TEXT_CONTRAST,
+        )
+    }
+
+    @Test
+    fun glyphMatrixAccentsReadOnTheirPanelAndBothIslandLooks() {
+        // Glyph Matrix (Phase 3) colored elements, per the standing no-black-on-black rule:
+        // the debug preview draws dark lit cells on its own light panel (never theme-dependent),
+        // the glyph-picker selection ring and the capability-banner accent are NothingRed.
+        val preview = com.jero009.essentialisland.ui.components.GlyphMatrixPreviewColors
+        listOf(dark, light).forEach { look ->
+            val lookName = if (look === dark) "dark" else "light"
+            assertTrue(
+                "preview lit cell reads on the panel ($lookName)",
+                look.contrastRatio(preview.lit, preview.panel) >= IslandPalette.MIN_ACCENT_CONTRAST,
+            )
+            assertTrue(
+                "selection ring reads on the preview panel ($lookName)",
+                look.contrastRatio(preview.selectionRing, preview.panel) >= IslandPalette.MIN_ACCENT_CONTRAST,
+            )
+            assertTrue(
+                "banner/ring red reads on the $lookName island surface",
+                look.contrastRatio(preview.selectionRing, look.surface) >= IslandPalette.MIN_ACCENT_CONTRAST,
+            )
+            assertTrue(
+                "NothingRed banner accent reads on the $lookName island surface",
+                look.contrastRatio(NothingRed, look.surface) >= IslandPalette.MIN_ACCENT_CONTRAST,
+            )
+        }
+    }
+
+    @Test
+    fun glyphMatrixIllustrationAndChipsRead() {
+        // The phone-back illustration: lit glyph pixels must read on the dark matrix panel.
+        val illustration = com.jero009.essentialisland.ui.sections.GlyphMatrixIllustrationColors
+        val preview = com.jero009.essentialisland.ui.components.GlyphMatrixPreviewColors
+        assertTrue(
+            "illustration lit dot reads on the matrix panel",
+            dark.contrastRatio(illustration.litDot, illustration.matrixBg) >= IslandPalette.MIN_ACCENT_CONTRAST,
+        )
+        // Contact-letter chips: near-black letter on the WHITE circle (screenshot 2), readable
+        // over both surfaces where the circle meets the card.
+        listOf(true, false).forEach { isDark ->
+            val look = if (isDark) dark else light
+            val lookName = if (isDark) "dark" else "light"
+            assertTrue(
+                "letter reads on the white chip ($lookName)",
+                look.contrastRatio(preview.chipLetter, preview.chipBg) >= IslandPalette.MIN_ACCENT_CONTRAST,
+            )
+        }
+    }
+
+    @Test
+    fun glyphEditorDrawingSurfaceReads() {
+        // The draw screen reuses the preview constants: lit pixel vs the light panel must clear
+        // the accent bar, and the grid guide lines must stay visible (text floor).
+        val preview = com.jero009.essentialisland.ui.components.GlyphMatrixPreviewColors
+        assertTrue(
+            "drawn pixel reads on the editor panel",
+            dark.contrastRatio(preview.lit, preview.panel) >= IslandPalette.MIN_ACCENT_CONTRAST,
+        )
+        assertTrue(
+            "grid guide lines stay visible on the editor panel",
+            dark.contrastRatio(preview.border, preview.panel) >= MIN_TEXT_CONTRAST,
+        )
+    }
+
+    @Test
     fun everyAppSchemePairReadsOnBothLooks() {
         // The "no black on black" standing rule: sweep every foreground / background pair the app
         // composes with, in both the dark and the light scheme. Any new pair added to a screen must

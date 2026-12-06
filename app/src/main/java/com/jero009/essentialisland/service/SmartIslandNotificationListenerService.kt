@@ -100,6 +100,9 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         super.onCreate()
         com.jero009.essentialisland.util.AppLogRecorder.restore(applicationContext)
         com.jero009.essentialisland.util.AppLogRecorder.i("ListenerLifecycle", "onCreate: notification listener service created (pid=${android.os.Process.myPid()})")
+        // Glyph Matrix rules engine bootstrap: observes settings; no SDK work happens until the
+        // first rule match on a supported device with the master switch on.
+        GlyphMatrixCoordinator.attach(applicationContext, repository)
         androidx.core.content.ContextCompat.registerReceiver(
             this,
             viewButtonReceiver,
@@ -1046,6 +1049,26 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             )
             return
         }
+
+        // ── Glyph Matrix rules engine (Phase 2) — READ-ONLY hook ─────────────────────────────
+        // Everything below this line keeps building the island card exactly as before, whether
+        // or not a rule matches; this hook only OBSERVES the already-classified notification.
+        // It fires solely for posts the classifier labelled Notification (music/voip/timer/recorder
+        // modes never reach the matcher — consistent with the history recorder's skip), and only
+        // when the Glyph Matrix master switch is on: off means zero new work in this hot path.
+        // Non-matching notifications stay silent on the matrix by design. Contact matching falls
+        // back to sender-title contains until a contact source is wired in (documented in the
+        // settings section). Cooldown above already throttled repeats, so chatty apps cannot
+        // strobe the matrix.
+        if (settings.glyphMatrixEnabled && mode == IslandMode.Notification) {
+            val glyphTitle = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+            GlyphMatrixCoordinator.onNotificationMatch(
+                packageName = sbn.packageName,
+                title = glyphTitle,
+                text = notification.expandedText(),
+            )
+        }
+        // ──────────────────────────────────────────────────────────────────────────────────────
 
         val shouldIslandOnly = shouldBeIslandOnly(notification, mode)
 
