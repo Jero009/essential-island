@@ -443,25 +443,29 @@ private fun AudioVisualizer(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val infiniteTransition = rememberInfiniteTransition(label = "audio_visualizer")
         val heights = listOf(0.3f to 0.9f, 0.5f to 1.0f, 0.2f to 0.7f)
+        // The infinite transition only runs while playing: paused, it used to invalidate the pill's
+        // draw every frame forever (three bars that never move anyway).
+        val infiniteTransition = rememberInfiniteTransition(label = "audio_visualizer")
 
         heights.forEachIndexed { index, (min, max) ->
-            val heightFraction by infiniteTransition.animateFloat(
-                initialValue = min,
-                targetValue = if (isPlaying) max else min,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 350 + index * 80, easing = FastOutSlowInEasing),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "bar_$index"
-            )
+            val heightFraction = if (isPlaying) {
+                infiniteTransition.animateFloat(
+                    initialValue = min,
+                    targetValue = max,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 350 + index * 80, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "bar_$index"
+                ).value
+            } else min
 
             Box(
                 modifier = Modifier
                     .size(width = 3.dp, height = 14.dp)
                     .graphicsLayer {
-                        scaleY = if (isPlaying) heightFraction else min
+                        scaleY = heightFraction
                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.5f)
                     }
                     .clip(RoundedCornerShape(1.dp))

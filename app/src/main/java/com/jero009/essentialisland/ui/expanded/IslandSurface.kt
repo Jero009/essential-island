@@ -36,15 +36,13 @@ internal fun expandedSurfaceColor(settings: SmartIslandSettings, palette: Island
     if (palette.isLight) palette.surface else Color(settings.pillColor)
 
 /**
- * Draws one island surface (shadow, rounded clip, pill colour at [alpha]) behind this element, for the two-island
+ * Draws one island surface (rounded clip, pill colour at [alpha]) behind this element, for the two-island
  * layout where the overlay's single surface is off.
  */
 internal fun Modifier.islandSurface(
     settings: SmartIslandSettings,
     alpha: Float,
     shape: Shape = RoundedCornerShape(SPLIT_ISLAND_CORNER),
-    /** When set (landscape split), the shadow is drawn at this 0..1 share of its strength, read at draw time; null = a plain shadow. */
-    shadowStrength: (() -> Float)? = null,
     palette: IslandPalette = IslandPalette.Dark
 ): Modifier {
     val surfaceColor = expandedSurfaceColor(settings, palette)

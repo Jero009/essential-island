@@ -14,6 +14,33 @@ import android.service.notification.StatusBarNotification
 import com.jero009.essentialisland.model.IslandMode
 import com.jero009.essentialisland.model.TransferKind
 
+// Hot-path constants: the classifier runs on every notification post, so keyword lists and
+// regexes are hoisted to file level instead of being re-allocated per call.
+private val CALL_ENDED_KEYWORDS = listOf(
+    "call ended", "call finished", "call declined", "call rejected",
+    "missed call", "missed video call", "missed voice call", "missed group call", "call disconnected", "hung up",
+    "call duration"
+)
+private val ENDED_WORD = Regex("""(?<![\p{L}])ended(?![\p{L}])""")
+private val COMPLETION_KEYWORDS = listOf(
+    "complete", "completed", "finished", "downloaded", "uploaded", "exported",
+    "saved", "successful", "successfully", "done", "tap to open", "tap to view",
+    "file saved", "sent successfully"
+)
+private val PAST_TENSE_KEYWORDS = listOf("backed up", "synced", "copied", "moved", "deleted", "installed", "restored")
+private val ACTIVE_TEXT_WORDS =
+    TransferClassifier.ACTIVE_WORDS + TransferClassifier.ACTIVE_WORDS_I18N + listOf("saving", "fetching")
+private val SYNC_PHRASES = listOf(
+    "syncing messages", "syncing message", "checking for messages", "checking for new messages",
+    "syncing chats", "syncing chat", "updating messages", "updating chat", "updating chats",
+    "waiting for messages", "waiting for message", "looking for messages", "looking for new messages",
+    "connecting to chat", "connecting to messages", "refreshing messages", "refreshing chats",
+    "sync in progress", "message sync", "chat sync", "syncing...", "checking messages",
+    "checking message", "syncing snaps", "checking snaps", "syncing snapchat", "synchronizing messages",
+    "synchronizing chats", "synchronizing...", "backup in progress", "syncing backup",
+    "checking for updates", "checking for chats", "connecting..."
+)
+
 object NotificationFilter {
     private val SYSTEM_LEVEL_PACKAGES = setOf(
         "android",
@@ -28,6 +55,9 @@ object NotificationFilter {
     )
 
     private val TRANSFER_ALLOWED_SYSTEM_PACKAGES = setOf("com.android.bluetooth")
+
+    /** Per-process cache of the is-system-app verdict: saves a binder call per unknown-sender post. */
+    private val systemPackageCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
     fun shouldSuppressFromIsland(
         sbn: StatusBarNotification,
@@ -191,11 +221,16 @@ object NotificationFilter {
     private fun isSystemLevelPackage(packageName: String, packageManager: PackageManager): Boolean {
         if (packageName in SYSTEM_LEVEL_PACKAGES) return true
 
+        // Binder calls are not free and every notification from an unknown sender pays one — cache
+        // the verdict per package for the process lifetime (FLAG_SYSTEM never changes in-place).
+        systemPackageCache[packageName]?.let { return it }
+
         // User-facing apps (Chrome, DownloadManager, Play Store) are not internal OS components
         if (packageName == "com.android.chrome" ||
             packageName == "com.android.providers.downloads" ||
             packageName == "com.android.vending"
         ) {
+            systemPackageCache[packageName] = false
             return false
         }
 
@@ -203,15 +238,20 @@ object NotificationFilter {
             packageManager.getApplicationInfo(packageName, 0).flags
         } ?: 0
         val isSystemFlag = (flags and ApplicationInfo.FLAG_SYSTEM) != 0
-        if (!isSystemFlag) return false
+        if (!isSystemFlag) {
+            systemPackageCache[packageName] = false
+            return false
+        }
 
         // System-level packages are internal OS frameworks & UI, not browser or user apps
-        return packageName == "android" ||
+        val verdict = packageName == "android" ||
             packageName.startsWith("com.android.systemui") ||
             packageName.startsWith("com.android.settings") ||
             packageName.startsWith("com.android.keyguard") ||
             packageName.startsWith("com.android.permissioncontroller") ||
             packageName.startsWith("com.android.shell")
+        systemPackageCache[packageName] = verdict
+        return verdict
     }
 }
 
@@ -332,18 +372,12 @@ fun Notification.isDownloadComplete(): Boolean {
     if (progressMax > 0 && progressCurrent >= progressMax) return true
 
     val titleText = "${extras.getCharSequence(Notification.EXTRA_TITLE)} ${extras.getCharSequence(Notification.EXTRA_TEXT)} ${extras.getCharSequence(Notification.EXTRA_BIG_TEXT)}".lowercase()
-    val completionKeywords = listOf(
-        "complete", "completed", "finished", "downloaded", "uploaded", "exported",
-        "saved", "successful", "successfully", "done", "tap to open", "tap to view",
-        "file saved", "sent successfully"
-    )
-    if (completionKeywords.any { titleText.contains(it) }) return true
+    if (COMPLETION_KEYWORDS.any { titleText.contains(it) }) return true
     if (TransferClassifier.COMPLETE_WORDS_I18N.any { titleText.contains(it) }) return true
     // Past-tense words also appear in running counters ("3 of 10 backed up"), so they only count
     // once the progress bar is gone.
     val stillRunning = (progressMax > 0 && progressCurrent < progressMax) || isIndeterminate
-    val pastTenseKeywords = listOf("backed up", "synced", "copied", "moved", "deleted", "installed", "restored")
-    if (!stillRunning && pastTenseKeywords.any { titleText.contains(it) }) return true
+    if (!stillRunning && PAST_TENSE_KEYWORDS.any { titleText.contains(it) }) return true
 
     // No bar (Android 16 progress style, or an app that only writes "45% - 2 MB/s" in the text):
     // a speed, an ETA or a percentage below 100 means it is still running; 100% means it is done.
@@ -355,8 +389,7 @@ fun Notification.isDownloadComplete(): Boolean {
     }
 
     // If progress bar is gone (progressMax == 0 && !isIndeterminate) and text does not say "downloading/uploading", it's complete
-    val isCurrentlyActiveText = (TransferClassifier.ACTIVE_WORDS + TransferClassifier.ACTIVE_WORDS_I18N + listOf("saving", "fetching"))
-        .any { titleText.contains(it) }
+    val isCurrentlyActiveText = ACTIVE_TEXT_WORDS.any { titleText.contains(it) }
     if (progressMax == 0 && !isIndeterminate && !isCurrentlyActiveText) {
         return true
     }
@@ -382,14 +415,9 @@ fun Notification.isCallEnded(): Boolean {
     val titleText = "${extras.getCharSequence(Notification.EXTRA_TITLE)} ${extras.getCharSequence(Notification.EXTRA_TEXT)} ${extras.getCharSequence(Notification.EXTRA_BIG_TEXT)}".lowercase()
     val isOngoing = (flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE)) != 0
 
-    val callEndedKeywords = listOf(
-        "call ended", "call finished", "call declined", "call rejected",
-        "missed call", "missed video call", "missed voice call", "missed group call", "call disconnected", "hung up",
-        "call duration"
-    )
-    if (callEndedKeywords.any { titleText.contains(it) }) return true
+    if (CALL_ENDED_KEYWORDS.any { titleText.contains(it) }) return true
     // "ended" only as a whole word, so "extended" or "attended" do not end a call.
-    if (Regex("""(?<![\p{L}])ended(?![\p{L}])""").containsMatchIn(titleText)) return true
+    if (ENDED_WORD.containsMatchIn(titleText)) return true
 
     // A ringing call (WhatsApp, Telegram, Signal ...) is usually a heads-up / full-screen
     // notification that is NOT flagged ongoing, so "not ongoing" must not mean "ended" for it.
@@ -403,15 +431,5 @@ fun Notification.isCallEnded(): Boolean {
 }
 
 fun isMessageSyncNotification(text: String): Boolean {
-    val syncPhrases = listOf(
-        "syncing messages", "syncing message", "checking for messages", "checking for new messages",
-        "syncing chats", "syncing chat", "updating messages", "updating chat", "updating chats",
-        "waiting for messages", "waiting for message", "looking for messages", "looking for new messages",
-        "connecting to chat", "connecting to messages", "refreshing messages", "refreshing chats",
-        "sync in progress", "message sync", "chat sync", "syncing...", "checking messages",
-        "checking message", "syncing snaps", "checking snaps", "syncing snapchat", "synchronizing messages",
-        "synchronizing chats", "synchronizing...", "backup in progress", "syncing backup",
-        "checking for updates", "checking for chats", "connecting..."
-    )
-    return syncPhrases.any { text.contains(it) }
+    return SYNC_PHRASES.any { text.contains(it) }
 }

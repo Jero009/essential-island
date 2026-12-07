@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -375,6 +376,7 @@ private fun TimerExpandedMiui(
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun TimerExpandedCurrent(
     notification: IslandNotification?,
     bottomPadding: Dp,
@@ -561,9 +563,13 @@ private fun TimerExpandedCurrent(
             }
         }
 
-        Row(
+        // Wrap instead of clip: several app-provided buttons (plus the fixed ones) overflow a plain
+        // Row on a narrow card.
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically
         ) {
             // Pause / Resume: only shown when the timer app offers that button.
             val toggleAction = if (isPaused) notification.actionWithRole(ActionRole.Resume)

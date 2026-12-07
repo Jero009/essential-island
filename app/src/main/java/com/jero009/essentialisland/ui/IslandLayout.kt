@@ -399,8 +399,10 @@ internal fun rememberIslandLayout(
     val isHiding = (isIdleHiding || (settings.autoHidePill && isAutoHidden))
     val hidingAlphaState = animateFloatAsState(
         targetValue = if (isHiding) 0f else 1f,
+        // alphaMs is already speed-scaled (line above); scaling it again made the hide fade run at
+        // the square of the user's animation speed (4x at "slow", 0.25x at "fast").
         animationSpec = tween(
-            durationMillis = animSpeed.durationMs(alphaMs),
+            durationMillis = alphaMs,
             easing = FastOutSlowInEasing
         ),
         label = "hidingAlpha"

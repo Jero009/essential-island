@@ -99,6 +99,11 @@ internal class IslandInteractionState {
     /** The ease-back and the "no card came" timer of the last expanded swipe; a new touch cancels them. */
     var cardBackJob: kotlinx.coroutines.Job? = null
     /**
+     * The "no card came" timer of the last collapsed pill swipe: if no new card arrived in time it eases
+     * [pillContentDragX] back. A new touch cancels it so it cannot animate the content under the finger.
+     */
+    var pillEnterWaitJob: kotlinx.coroutines.Job? = null
+    /**
      * The one ease-back of the collapsed pill's drag (shell, lean, content, pull); a new touch cancels it so it
      * cannot fight the finger.
      */

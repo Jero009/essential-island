@@ -1519,6 +1519,7 @@ class IslandViewModel(
         internal fun liveMayTimeOut(n: IslandNotification, isLandscape: Boolean): Boolean =
             n.key != CONNECTION_CARD_KEY &&
                 n.key != MODE_VIBRATION_CARD_KEY && n.key != MODE_DND_CARD_KEY &&
+                n.key != MODE_MUTE_CARD_KEY && n.key != MODE_NFC_CARD_KEY &&
                 !IslandPriority.canIdleOut(n) && n.mode != IslandMode.IncomingCall &&
                 // Navigation stays until the trip ends or the user puts it away; it never times out by itself.
                 n.mode != IslandMode.Navigation &&
@@ -1531,8 +1532,14 @@ class IslandViewModel(
         /** The vibration mode card's key — a state card, exempt from idle put-aways. */
         const val MODE_VIBRATION_CARD_KEY = "system_vibration"
 
+        /** The mute mode card's key — a state card, exempt from idle put-aways (same rule as vibration / DND). */
+        const val MODE_MUTE_CARD_KEY = com.jero009.essentialisland.util.ModeCardMonitor.KEY_MUTE
+
         /** The Do Not Disturb mode card's key — a state card, exempt from idle put-aways. */
         const val MODE_DND_CARD_KEY = "system_dnd"
+
+        /** The NFC mode card's key — a state card, exempt from idle put-aways (same rule as vibration / DND). */
+        const val MODE_NFC_CARD_KEY = com.jero009.essentialisland.util.ModeCardMonitor.KEY_NFC
 
         private const val AUTO_COLLAPSE_DELAY_MS = 5000L
         private const val OUTSIDE_CLOSE_DELAY_MS = 800L

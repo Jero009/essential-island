@@ -355,7 +355,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
                     ?: defaults.disabledEvents,
                 hideWhenIdle = prefs[Keys.HideWhenIdle] ?: defaults.hideWhenIdle,
                 autoHidePill = prefs[Keys.AutoHidePill] ?: defaults.autoHidePill,
-                autoHideTimeoutSeconds = prefs[Keys.AutoHideTimeoutSeconds] ?: defaults.autoHideTimeoutSeconds,
+                autoHideTimeoutSeconds = (prefs[Keys.AutoHideTimeoutSeconds] ?: defaults.autoHideTimeoutSeconds)
+                    .coerceIn(1, 120),
                 showInLandscape = prefs[Keys.ShowInLandscape] ?: defaults.showInLandscape,
                 showNotificationCardsInLandscape = prefs[Keys.ShowNotificationCardsInLandscape] ?: defaults.showNotificationCardsInLandscape,
                 autoExpandOnNotification = prefs[Keys.AutoExpandOnNotification] ?: defaults.autoExpandOnNotification,
@@ -373,11 +374,14 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 allowNetworkChecks = prefs[Keys.AllowNetworkChecks] ?: defaults.allowNetworkChecks,
                 detectTransfersBySpeed = prefs[Keys.DetectTransfersBySpeed] ?: defaults.detectTransfersBySpeed,
                 enableNotificationHistory = prefs[Keys.EnableNotificationHistory] ?: defaults.enableNotificationHistory,
-                notificationHistoryRetentionHours = prefs[Keys.NotificationHistoryRetentionHours] ?: defaults.notificationHistoryRetentionHours,
+                notificationHistoryRetentionHours = (prefs[Keys.NotificationHistoryRetentionHours] ?: defaults.notificationHistoryRetentionHours)
+                    .coerceIn(1, 720),
                 showBluetoothBattery = prefs[Keys.ShowBluetoothBattery] ?: defaults.showBluetoothBattery,
                 enableNotificationCooldown = prefs[Keys.EnableNotificationCooldown] ?: defaults.enableNotificationCooldown,
-                notificationCooldownDurationMinutes = prefs[Keys.NotificationCooldownDurationMinutes] ?: defaults.notificationCooldownDurationMinutes,
-                notificationCooldownThreshold = prefs[Keys.NotificationCooldownThreshold] ?: defaults.notificationCooldownThreshold,
+                notificationCooldownDurationMinutes = (prefs[Keys.NotificationCooldownDurationMinutes] ?: defaults.notificationCooldownDurationMinutes)
+                    .coerceIn(1, 60),
+                notificationCooldownThreshold = (prefs[Keys.NotificationCooldownThreshold] ?: defaults.notificationCooldownThreshold)
+                    .coerceIn(2, 20),
                 notificationCooldownExcludedPackages = prefs[Keys.NotificationCooldownExcludedPackages] ?: defaults.notificationCooldownExcludedPackages,
                 notificationCooldownSystemEvents = prefs[Keys.NotificationCooldownSystemEvents] ?: defaults.notificationCooldownSystemEvents,
                 developerModeEnabled = prefs[Keys.DeveloperModeEnabled] ?: defaults.developerModeEnabled,
@@ -387,7 +391,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 appFaceIdEnabled = prefs[Keys.AppFaceIdEnabled] ?: defaults.appFaceIdEnabled,
                 appFaceIdStyle = prefs[Keys.AppFaceIdStyle]?.takeIf { it in setOf("square", "cutout", "square_tick") } ?: defaults.appFaceIdStyle,
                 fingerprintAnimationEnabled = prefs[Keys.FingerprintAnimationEnabled] ?: defaults.fingerprintAnimationEnabled,
-                themeMode = prefs[Keys.ThemeMode] ?: defaults.themeMode,
+                themeMode = prefs[Keys.ThemeMode]?.takeIf { it in SmartIslandSettings.VALID_THEME_MODES } ?: defaults.themeMode,
                 accentColor = validColor(prefs[Keys.AccentColor], defaults.accentColor),
                 islandFont = prefs[Keys.IslandFont]?.takeIf { SmartIslandSettings.isValidFont(it) } ?: defaults.islandFont,
                 enableNotchMode = prefs[Keys.EnableNotchMode] ?: defaults.enableNotchMode,
@@ -677,11 +681,30 @@ class SmartIslandSettingsRepository(private val context: Context) {
     suspend fun setCallCardEnabled(value: Boolean) = editSafely {
         it[Keys.CallCardEnabled] = value
     }
-    suspend fun setAccentSignalColor(value: String) = editSafely { it[Keys.AccentSignalColor] = value }
-    suspend fun setAccentDataColor(value: String) = editSafely { it[Keys.AccentDataColor] = value }
-    suspend fun setAccentPositiveColor(value: String) = editSafely { it[Keys.AccentPositiveColor] = value }
-    suspend fun setAccentGoalColor(value: String) = editSafely { it[Keys.AccentGoalColor] = value }
-    suspend fun setAccentErrorColor(value: String) = editSafely { it[Keys.AccentErrorColor] = value }
+    // Accent roles: parse validates "#RRGGBB" per field (safeColorHex); the setters mirror that so a malformed
+    // value never reaches disk — an invalid pick keeps what was stored before.
+    private fun validAccentHex(value: String, current: String?, fallback: String): String {
+        val parsed = com.jero009.essentialisland.ui.theme.AccentRoles.parseHex(value, -1L)
+        if (parsed == -1L) return current?.takeIf { stored ->
+            com.jero009.essentialisland.ui.theme.AccentRoles.parseHex(stored, -1L) != -1L
+        } ?: fallback
+        return "#" + java.lang.Long.toHexString(parsed and 0xFFFFFFL).uppercase().padStart(6, '0')
+    }
+    suspend fun setAccentSignalColor(value: String) = editSafely {
+        it[Keys.AccentSignalColor] = validAccentHex(value, it[Keys.AccentSignalColor], SmartIslandSettings.Default.accentSignalColor)
+    }
+    suspend fun setAccentDataColor(value: String) = editSafely {
+        it[Keys.AccentDataColor] = validAccentHex(value, it[Keys.AccentDataColor], SmartIslandSettings.Default.accentDataColor)
+    }
+    suspend fun setAccentPositiveColor(value: String) = editSafely {
+        it[Keys.AccentPositiveColor] = validAccentHex(value, it[Keys.AccentPositiveColor], SmartIslandSettings.Default.accentPositiveColor)
+    }
+    suspend fun setAccentGoalColor(value: String) = editSafely {
+        it[Keys.AccentGoalColor] = validAccentHex(value, it[Keys.AccentGoalColor], SmartIslandSettings.Default.accentGoalColor)
+    }
+    suspend fun setAccentErrorColor(value: String) = editSafely {
+        it[Keys.AccentErrorColor] = validAccentHex(value, it[Keys.AccentErrorColor], SmartIslandSettings.Default.accentErrorColor)
+    }
     suspend fun resetAccentColors() = editSafely {
         it[Keys.AccentSignalColor] = SmartIslandSettings.Default.accentSignalColor
         it[Keys.AccentDataColor] = SmartIslandSettings.Default.accentDataColor
@@ -752,7 +775,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         it[Keys.AutoExpandOnLockScreen] = value
     }
     suspend fun setIdleTimeoutMs(value: Int) = editSafely {
-        it[Keys.IdleTimeoutMs] = value
+        it[Keys.IdleTimeoutMs] = value.coerceIn(SmartIslandSettings.MIN_IDLE_TIMEOUT_MS, SmartIslandSettings.MAX_IDLE_TIMEOUT_MS)
     }
     suspend fun setBatteryWarningMs(value: Int) = editSafely {
         it[Keys.BatteryWarningMs] = value.coerceIn(SmartIslandSettings.MIN_BATTERY_WARNING_MS, SmartIslandSettings.MAX_BATTERY_WARNING_MS)
@@ -950,10 +973,16 @@ class SmartIslandSettingsRepository(private val context: Context) {
         it[Keys.NotificationCooldownThreshold] = value.coerceIn(2, 20)
     }
     suspend fun setNotificationCooldownExcludedPackages(packages: Set<String>) = editSafely {
+        // Same package hygiene as every other package set (parse's safeStringSet filters blank / over-long names).
         it[Keys.NotificationCooldownExcludedPackages] = packages
+            .asSequence()
+            .filter { pkg -> pkg.isNotBlank() && pkg.length <= MAX_PACKAGE_NAME_LENGTH }
+            .toSet()
     }
     suspend fun setThemeMode(value: String) = editSafely {
-        it[Keys.ThemeMode] = value
+        // Mirrors the parse-side VALID_THEME_MODES check: an unknown mode would leave the app theme unset at read.
+        it[Keys.ThemeMode] = value.takeIf { mode -> mode in SmartIslandSettings.VALID_THEME_MODES }
+            ?: SmartIslandSettings.Default.themeMode
     }
     suspend fun setAccentColor(value: Long) = editSafely {
         it[Keys.AccentColor] = validColor(value, SmartIslandSettings.Default.accentColor)
@@ -1082,6 +1111,7 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.NotificationCooldownSystemEvents] = if (eventId in current) current - eventId else current + eventId
     }
     suspend fun toggleNotificationCooldownExcludedPackage(packageName: String) = editSafely { prefs ->
+        if (packageName.isBlank() || packageName.length > MAX_PACKAGE_NAME_LENGTH) return@editSafely
         val current = prefs[Keys.NotificationCooldownExcludedPackages] ?: emptySet()
         prefs[Keys.NotificationCooldownExcludedPackages] = if (packageName in current) {
             current - packageName
@@ -1180,6 +1210,9 @@ class SmartIslandSettingsRepository(private val context: Context) {
             .filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }
             .toSet()
         prefs[Keys.DisabledSoundPackages] = settings.disabledSoundPackages
+            .asSequence()
+            .filter { pkg -> pkg.isNotBlank() && pkg.length <= MAX_PACKAGE_NAME_LENGTH }
+            .toSet()
         prefs[Keys.DisabledEvents] = settings.disabledEvents
             .asSequence()
             .filter { it.isNotBlank() && it.length <= MAX_EVENT_ID_LENGTH }
@@ -1204,23 +1237,31 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.AllowNetworkChecks] = settings.allowNetworkChecks
         prefs[Keys.DetectTransfersBySpeed] = settings.detectTransfersBySpeed
         prefs[Keys.EnableNotificationHistory] = settings.enableNotificationHistory
-        prefs[Keys.NotificationHistoryRetentionHours] = settings.notificationHistoryRetentionHours
+        prefs[Keys.NotificationHistoryRetentionHours] = settings.notificationHistoryRetentionHours.coerceIn(1, 720)
         prefs[Keys.ShowBluetoothBattery] = settings.showBluetoothBattery
         prefs[Keys.EnableNotificationCooldown] = settings.enableNotificationCooldown
         prefs[Keys.NotificationCooldownDurationMinutes] = settings.notificationCooldownDurationMinutes
         prefs[Keys.NotificationCooldownThreshold] = settings.notificationCooldownThreshold
         prefs[Keys.NotificationCooldownExcludedPackages] = settings.notificationCooldownExcludedPackages
+            .asSequence()
+            .filter { pkg -> pkg.isNotBlank() && pkg.length <= MAX_PACKAGE_NAME_LENGTH }
+            .toSet()
         prefs[Keys.NotificationCooldownSystemEvents] = settings.notificationCooldownSystemEvents
         prefs[Keys.DeveloperModeEnabled] = settings.developerModeEnabled
         prefs[Keys.RecordLogs] = settings.recordLogs
-        prefs[Keys.FaceUnlockMode] = settings.faceUnlockMode
-        prefs[Keys.FaceIdStyle] = settings.faceIdStyle
+        prefs[Keys.FaceUnlockMode] = settings.faceUnlockMode.takeIf { it in setOf("face_only", "any", "fingerprint_only") }
+            ?: SmartIslandSettings.Default.faceUnlockMode
+        prefs[Keys.FaceIdStyle] = settings.faceIdStyle.takeIf { it in setOf("square", "cutout", "square_tick") }
+            ?: SmartIslandSettings.Default.faceIdStyle
         prefs[Keys.AppFaceIdEnabled] = settings.appFaceIdEnabled
-        prefs[Keys.AppFaceIdStyle] = settings.appFaceIdStyle
+        prefs[Keys.AppFaceIdStyle] = settings.appFaceIdStyle.takeIf { it in setOf("square", "cutout", "square_tick") }
+            ?: SmartIslandSettings.Default.appFaceIdStyle
         prefs[Keys.FingerprintAnimationEnabled] = settings.fingerprintAnimationEnabled
-        prefs[Keys.ThemeMode] = settings.themeMode
+        prefs[Keys.ThemeMode] = settings.themeMode.takeIf { it in SmartIslandSettings.VALID_THEME_MODES }
+            ?: SmartIslandSettings.Default.themeMode
         prefs[Keys.AccentColor] = validColor(settings.accentColor, SmartIslandSettings.Default.accentColor)
-        prefs[Keys.IslandFont] = settings.islandFont
+        prefs[Keys.IslandFont] = settings.islandFont.takeIf { SmartIslandSettings.isValidFont(it) }
+            ?: SmartIslandSettings.Default.islandFont
         prefs[Keys.EnableNotchMode] = settings.enableNotchMode
         prefs[Keys.CameraCutoutManual] = settings.cameraCutoutManual
         prefs[Keys.CameraCutoutX] = validDimension(settings.cameraCutoutX, SmartIslandSettings.Default.cameraCutoutX, SmartIslandSettings.MIN_X_OFFSET, SmartIslandSettings.MAX_X_OFFSET)
@@ -1271,19 +1312,20 @@ class SmartIslandSettingsRepository(private val context: Context) {
         prefs[Keys.TransferExpiryMinutes] = settings.transferExpiryMinutes
             .coerceIn(0, SmartIslandSettings.MAX_TRANSFER_EXPIRY_MINUTES)
         prefs[Keys.ContentPillSameAsIdle] = settings.contentPillSameAsIdle
-        prefs[Keys.ContentPillWidthPercent] = settings.contentPillWidthPercent
+        prefs[Keys.ContentPillWidthPercent] = if (settings.contentPillWidthPercent.isNaN()) SmartIslandSettings.DEFAULT_CONTENT_PILL_PERCENT
+        else settings.contentPillWidthPercent.coerceIn(SmartIslandSettings.MIN_CONTENT_PILL_PERCENT, SmartIslandSettings.MAX_CONTENT_PILL_PERCENT)
         prefs[Keys.IslandExemptApps] = settings.islandExemptApps.filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }.toSet()
         prefs[Keys.IslandExemptAppsLandscape] = settings.islandExemptAppsLandscape
             .filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }.toSet()
         prefs[Keys.IslandExemptAppsStatic] = settings.islandExemptAppsStatic
             .filter { it.isNotBlank() && it.length <= MAX_PACKAGE_NAME_LENGTH }.toSet()
         prefs[Keys.ContentPillSameAsIdleLandscape] = settings.contentPillSameAsIdleLandscape
-        prefs[Keys.ContentPillWidthPercentLandscape] = settings.contentPillWidthPercentLandscape
+        prefs[Keys.ContentPillWidthPercentLandscape] = if (settings.contentPillWidthPercentLandscape.isNaN()) SmartIslandSettings.DEFAULT_CONTENT_PILL_PERCENT
+        else settings.contentPillWidthPercentLandscape.coerceIn(SmartIslandSettings.MIN_CONTENT_PILL_PERCENT, SmartIslandSettings.MAX_CONTENT_PILL_PERCENT)
         prefs[Keys.FontMixEnabled] = settings.fontMixEnabled
         prefs[Keys.FontMixLight] = settings.fontMixLight.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: ""
         prefs[Keys.FontMixRegular] = settings.fontMixRegular.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: ""
         prefs[Keys.FontMixMedium] = settings.fontMixMedium.takeIf { it.isEmpty() || SmartIslandSettings.isValidFont(it) } ?: ""
-        // A restore does not carry the API key (backups never hold it); keep the one already on the device.
         prefs[Keys.SecondaryMergeMs] = settings.secondaryMergeMs
             .coerceIn(SmartIslandSettings.MIN_SECONDARY_MERGE_MS, SmartIslandSettings.MAX_SECONDARY_MERGE_MS)
         prefs[Keys.AnimSpeedPortrait] = settings.animSpeedPortrait

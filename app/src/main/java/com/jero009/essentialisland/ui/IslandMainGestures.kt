@@ -94,6 +94,7 @@ internal fun Modifier.islandMainGestures(
                 ui.cardBackJob?.cancel()
                 ui.cardWaitJob?.cancel()
                 ui.pillReleaseJob?.cancel()
+                ui.pillEnterWaitJob?.cancel()
                 // Read once per touch so the distances do not change under the finger.
                 val sensitivity = GestureSensitivity.fromId(cb.currentSettings.gestureSensitivity)
                 val tapSlop = sensitivity.scaled(10f) * displayMetrics.density
@@ -746,7 +747,10 @@ private fun commitPillSwipe(
     if (sideways && swipeChangesCard(action)) {
         // Swiped left: the old card left to the left, the new one comes from the right (and the other way round).
         ui.pendingEnterSign = if (dragX < 0f) 1 else -1
-        scope.launch {
+        // Tracked so a new touch can cancel it: firing it mid-touch would ease the pill's content
+        // back while the finger is dragging it (and clear a pending enter that the new card needs).
+        ui.pillEnterWaitJob?.cancel()
+        ui.pillEnterWaitJob = scope.launch {
             kotlinx.coroutines.delay(CARD_ENTER_WAIT_MS)
             if (ui.pendingEnterSign != 0) {
                 ui.pendingEnterSign = 0

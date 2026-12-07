@@ -22,6 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -46,6 +49,10 @@ internal fun SecondaryBubble(
         secondary.secondaryNotification != null
     ) {
         val bubbleMerge = settings.mergeStyleKind() == com.jero009.essentialisland.util.MergeStyle.BUBBLE
+        // TalkBack label for the whole cutout: what the carried card is (expanded, it is the sibling list button).
+        val bubbleA11yLabel = secondary.secondaryNotification.title.ifBlank {
+            secondary.secondaryNotification.appName
+        }.ifBlank { secondary.secondaryNotification.text }
         // The outline is built where it is drawn (graphicsLayer blocks below), so the springs behind it do not
         // recompose this function on every frame.
         val bubbleShape: () -> androidx.compose.ui.graphics.Shape = {
@@ -113,9 +120,13 @@ internal fun SecondaryBubble(
                     clip = true
                 }
                 .background(layout.pillBackgroundColor.copy(alpha = settings.opacity))
+                // The content inside is icon-only (merged away by clickable otherwise), so the cutout
+                // carries its own label for screen readers.
+                .semantics { contentDescription = bubbleA11yLabel }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = null
+                    indication = null,
+                    role = Role.Button
                 ) {
                     // A real touch (not just a timer restart): an auto-expanded island that was never touched would otherwise
                     // close again 0.8 s after this tap.

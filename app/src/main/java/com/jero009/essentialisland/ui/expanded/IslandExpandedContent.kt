@@ -535,7 +535,6 @@ fun IslandExpandedContent(
                         // No fixed height: as tall as the card at its drawn width.
                         .islandSurface(
                             settings, settings.forCard(splitCard.mode == IslandMode.Music).opacity,
-                            shadowStrength = { com.jero009.essentialisland.model.SplitMotion.shadowStrength(splitRaw()) },
                             palette = LocalIslandPalette.current
                         )
                         .layout { measurable, constraints ->
@@ -643,7 +642,6 @@ fun IslandExpandedContent(
                         // through over a light page. The island is clipped by its shrinking width instead.
                         .islandSurface(
                             settings, maxOf(settings.opacity, SIBLING_PICKER_SURFACE_OPACITY),
-                            shadowStrength = { com.jero009.essentialisland.model.SplitMotion.shadowStrength(splitRaw()) },
                             palette = LocalIslandPalette.current
                         )
                         .layout { measurable, constraints ->
@@ -683,7 +681,6 @@ fun IslandExpandedContent(
                         }
                         .islandSurface(
                             settings, maxOf(settings.opacity, SIBLING_PICKER_SURFACE_OPACITY),
-                            shadowStrength = { com.jero009.essentialisland.model.SplitMotion.shadowStrength(splitRaw()) },
                             palette = LocalIslandPalette.current
                         )
                         .layout { measurable, constraints ->
@@ -969,7 +966,8 @@ internal fun ExpandedCardPage(
             .onSizeChanged { size -> onHeightChanged(with(density) { size.height.toDp() }) }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null
+                indication = null,
+                role = androidx.compose.ui.semantics.Role.Button
             ) {
                 onOpenNotification(notification)
             }

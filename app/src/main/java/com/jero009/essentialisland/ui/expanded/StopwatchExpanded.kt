@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -374,6 +375,7 @@ private fun StopwatchExpandedMiui(
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun StopwatchExpandedCurrent(
     notification: IslandNotification?,
     bottomPadding: Dp,
@@ -472,9 +474,13 @@ private fun StopwatchExpandedCurrent(
             }
         }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // Wrap instead of clip: several app-provided buttons (plus the fixed ones) overflow a plain
+        // Row on a narrow card; the container takes the remaining width and grows a second line.
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.weight(1f, fill = false),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically
         ) {
             // Lap: only shown when the stopwatch app offers a Lap button. The app owns the lap list.
             val lapAction = notification.actionWithRole(ActionRole.Lap)

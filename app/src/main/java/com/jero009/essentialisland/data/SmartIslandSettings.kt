@@ -157,10 +157,8 @@ data class SmartIslandSettings(
     val fingerprintAnimationEnabled: Boolean = true,
     /** App theme: "system" (follow the phone), "light" or "dark". */
     val themeMode: String = "dark",
-    /** App theme: take the colours from the phone's wallpaper (Material You, Android 12+). Off uses [accentColor]. */
     /** App theme: the accent colour (ARGB) the whole palette is built from when Material You is off. */
     val accentColor: Long = DEFAULT_ACCENT_COLOR,
-    /** Look of the expanded island: "dark", "light", or "system" (follows the phone's light / dark setting). */
     /** Font of the island's text: one of [VALID_FONTS] ("serif" is the phone's serif font) or a custom font id (`custom:<file name>`). */
     val islandFont: String = FONT_GEIST,
     /** Mix fonts (see model/FontMix.kt): the island text uses up to three fonts, picked by the weight each piece of text asks for. */
@@ -294,10 +292,6 @@ data class SmartIslandSettings(
     private fun notificationsSwitchedOff(eventId: String): Boolean =
         !notificationsEnabled && eventId == com.jero009.essentialisland.model.IslandEvent.NOTIFICATION.id
 
-    /**
-     * True when the event must stay out of the pill while the phone is locked: the universal lock-screen switch or
-     * the event's own. Calls are never hidden (a ringing call has to stay reachable).
-     */
     /**
      * True when a card of [packageName] must stay out of the pill while the phone is locked because of the per-app
      * rule. Calls are never hidden, whatever app they come from.
@@ -539,12 +533,6 @@ data class SmartIslandSettings(
         val timestamp: Long,
         val settingsCount: Int
     )
-
-    /**
-     * The settings the media (music) card draws with: the shared blur and opacity fields hold the media values, so
-     * every existing helper (`cardBackgroundBlur`, `islandSurface`) works unchanged on this copy.
-     */
-
 
     /** The settings the media (music) card draws with: the media opacity replaces the shared one (the blur is read directly from the media fields). */
     fun forMedia(): SmartIslandSettings = copy(opacity = mediaOpacity)

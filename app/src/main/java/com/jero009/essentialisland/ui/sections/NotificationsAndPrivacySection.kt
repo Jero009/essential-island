@@ -83,6 +83,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -595,14 +598,21 @@ fun NotificationsAndPrivacySection(
                             }
                         }
 
+                        // Local draft: dragging is smooth and only the final value is written (a write per
+                        // tick here was storming the settings DataStore on every slider step). The draft
+                        // follows the stored value again whenever that changes (chips, reset, restore).
+                        var autoHideDraft by remember(settings.autoHideTimeoutSeconds) {
+                            mutableFloatStateOf(settings.autoHideTimeoutSeconds.toFloat())
+                        }
                         SliderSettingItem(
                             label = stringResource(R.string.auto_hide_timeout_label),
-                            value = settings.autoHideTimeoutSeconds.toFloat(),
+                            value = autoHideDraft,
                             range = 1f..60f,
                             step = 1f,
                             suffix = "s",
-                            onValueChange = { newVal ->
-                                scope.launch { repository.setAutoHideTimeoutSeconds(newVal.roundToInt()) }
+                            onValueChange = { autoHideDraft = it },
+                            onValueChangeFinished = {
+                                scope.launch { repository.setAutoHideTimeoutSeconds(autoHideDraft.roundToInt()) }
                             }
                         )
                     }
@@ -724,14 +734,18 @@ fun NotificationsAndPrivacySection(
                                 }
                             }
 
+                            var durationDraft by remember(settings.notificationCooldownDurationMinutes) {
+                                mutableFloatStateOf(settings.notificationCooldownDurationMinutes.toFloat())
+                            }
                             SliderSettingItem(
                                 label = stringResource(R.string.cooldown_duration_slider),
-                                value = settings.notificationCooldownDurationMinutes.toFloat(),
+                                value = durationDraft,
                                 range = 1f..30f,
                                 step = 1f,
                                 suffix = " min",
-                                onValueChange = { newVal ->
-                                    scope.launch { repository.setNotificationCooldownDurationMinutes(newVal.roundToInt()) }
+                                onValueChange = { durationDraft = it },
+                                onValueChangeFinished = {
+                                    scope.launch { repository.setNotificationCooldownDurationMinutes(durationDraft.roundToInt()) }
                                 }
                             )
                         }
@@ -765,14 +779,18 @@ fun NotificationsAndPrivacySection(
                                 }
                             }
 
+                            var thresholdDraft by remember(settings.notificationCooldownThreshold) {
+                                mutableFloatStateOf(settings.notificationCooldownThreshold.toFloat())
+                            }
                             SliderSettingItem(
                                 label = stringResource(R.string.cooldown_threshold_slider),
-                                value = settings.notificationCooldownThreshold.toFloat(),
+                                value = thresholdDraft,
                                 range = 2f..10f,
                                 step = 1f,
                                 suffix = " alerts",
-                                onValueChange = { newVal ->
-                                    scope.launch { repository.setNotificationCooldownThreshold(newVal.roundToInt()) }
+                                onValueChange = { thresholdDraft = it },
+                                onValueChangeFinished = {
+                                    scope.launch { repository.setNotificationCooldownThreshold(thresholdDraft.roundToInt()) }
                                 }
                             )
                         }

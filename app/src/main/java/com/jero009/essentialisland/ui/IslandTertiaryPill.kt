@@ -23,6 +23,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -40,6 +43,10 @@ internal fun TertiaryPill(
     cb: IslandCallbacks
 ) {
     if (!settings.enableNotchMode && secondary.tertiaryShown && secondary.tertiaryNotification != null) {
+        // TalkBack label for the whole third cutout: what the carried card is.
+        val tertiaryA11yLabel = secondary.tertiaryNotification.title.ifBlank {
+            secondary.tertiaryNotification.appName
+        }.ifBlank { secondary.tertiaryNotification.text }
         Box(
             modifier = Modifier
                 .absoluteOffset {
@@ -57,9 +64,12 @@ internal fun TertiaryPill(
                 }
                 .clip(RoundedCornerShape(settings.cornerRadius.dp))
                 .background(layout.pillBackgroundColor.copy(alpha = settings.opacity))
+                // Icon-only content, so the cutout carries its own screen-reader label.
+                .semantics { contentDescription = tertiaryA11yLabel }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = null
+                    indication = null,
+                    role = Role.Button
                 ) {
                     if (secondary.tertiaryIndex >= 0) {
                         onPageSelected(secondary.tertiaryIndex)
